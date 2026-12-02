@@ -7,13 +7,14 @@ import { CATEGORIES, Category, categoryIcon, categoryLabel } from '@/src/lib/cat
 import { haptics } from '@/src/lib/haptics';
 import { AppText } from '../ui/AppText';
 import { PressableScale } from '../ui/PressableScale';
+import { t } from '@/src/i18n';
 
 export type OwnerFilter = 'all' | 'mine' | 'friends';
 
 const OWNERS: { key: OwnerFilter; label: string; dot?: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'mine', label: 'Yours', dot: colors.markerMine },
-  { key: 'friends', label: 'Friends', dot: colors.markerFriend },
+  { key: 'all', label: t.map.filterAll },
+  { key: 'mine', label: t.map.yours, dot: colors.markerMine },
+  { key: 'friends', label: t.common.friends, dot: colors.markerFriend },
 ];
 
 function Glass({ style, children }: { style?: object; children: React.ReactNode }) {
@@ -66,7 +67,7 @@ export function OwnerSwitch({ value, onChange }: { value: OwnerFilter; onChange:
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              accessibilityLabel={o.key === 'all' ? 'All places' : o.key === 'mine' ? 'Your places' : "Friends' places"}
+              accessibilityLabel={o.key === 'all' ? t.map.allPlaces : o.key === 'mine' ? t.map.yourPlaces : t.map.friendsPlaces}
               style={styles.segment}
             >
               {o.dot && <View style={[styles.dot, { backgroundColor: o.dot }, selected && styles.dotOnDark]} />}
@@ -97,7 +98,7 @@ export function CategoryRail({ value, onChange }: { value: Category | null; onCh
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.rail}
       style={styles.railScroll}
-      accessibilityLabel="Categories"
+      accessibilityLabel={t.map.categories}
     >
       {CATEGORIES.filter((c) => c !== 'Other').map((c) => {
         const selected = value === c;

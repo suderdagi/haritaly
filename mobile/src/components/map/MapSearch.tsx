@@ -10,6 +10,7 @@ import { Place } from '@/src/types';
 import { AppText } from '../ui/AppText';
 import { PressableScale } from '../ui/PressableScale';
 import { PlaceRow } from '../place/PlaceRow';
+import { t } from '@/src/i18n';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -20,14 +21,14 @@ export function SearchPill({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       scaleTo={0.98}
       accessibilityRole="search"
-      accessibilityLabel="Search places"
+      accessibilityLabel={t.search.pillLabel}
       style={styles.pillShadow}
     >
       <View style={styles.pill}>
         <BlurView intensity={40} tint="light" style={[StyleSheet.absoluteFill, { backgroundColor: colors.glass }]} />
         <Ionicons name="search" size={18} color={colors.textSecondary} />
         <AppText variant="callout" tone="secondary" numberOfLines={1} maxFontSizeMultiplier={1.4}>
-          Search places and friends’ picks
+          {t.search.pillText}
         </AppText>
       </View>
     </PressableScale>
@@ -115,7 +116,7 @@ export function SearchPanel({
             autoFocus
             value={query}
             onChangeText={setQuery}
-            placeholder="Places, dishes, addresses"
+            placeholder={t.search.placeholder}
             placeholderTextColor={colors.textTertiary}
             selectionColor={colors.accent}
             returnKeyType="search"
@@ -123,13 +124,13 @@ export function SearchPanel({
             autoCorrect={false}
             clearButtonMode="while-editing"
             style={styles.input}
-            accessibilityLabel="Search"
+            accessibilityLabel={t.search.label}
           />
           {searching && <ActivityIndicator size="small" color={colors.textSecondary} />}
         </View>
         <PressableScale onPress={onClose} hitSlop={8} accessibilityRole="button" style={styles.cancel}>
           <AppText variant="bodyMedium" tone="accent">
-            Cancel
+            {t.common.cancel}
           </AppText>
         </PressableScale>
       </View>
@@ -138,14 +139,14 @@ export function SearchPanel({
         {q.length < 2 ? (
           <View style={styles.hint}>
             <AppText variant="callout" tone="secondary">
-              Search everything you and your friends saved: names, addresses, even a favorite dish.
+              {t.search.hint}
             </AppText>
           </View>
         ) : (
           <>
             {results.length > 0 && (
               <AppText variant="overline" tone="secondary" style={styles.sectionLabel}>
-                Saved places
+                {t.search.savedPlaces}
               </AppText>
             )}
             {results.map((place) => (
@@ -161,14 +162,14 @@ export function SearchPanel({
             ))}
             {!searching && results.length === 0 && (
               <AppText variant="callout" tone="secondary" style={styles.noResults}>
-                No saved places match “{q}”.
+                {t.search.noMatch(q)}
               </AppText>
             )}
 
             {Platform.OS !== 'web' && (
               <>
                 <AppText variant="overline" tone="secondary" style={styles.sectionLabel}>
-                  On the map
+                  {t.search.onTheMap}
                 </AppText>
                 <PressableScale onPress={goToAddress} scaleTo={0.985} style={styles.goRow} accessibilityRole="button">
                   <View style={styles.goIcon}>
@@ -176,10 +177,10 @@ export function SearchPanel({
                   </View>
                   <View style={styles.goText}>
                     <AppText variant="headline" numberOfLines={1}>
-                      Go to “{q}”
+                      {t.search.goTo(q)}
                     </AppText>
                     <AppText variant="footnote" tone={addressMiss ? 'danger' : 'secondary'}>
-                      {addressMiss ? 'No address found. Try adding the city.' : 'Find this address or area on the map'}
+                      {addressMiss ? t.search.addressNotFound : t.search.findOnMap}
                     </AppText>
                   </View>
                   {geocoding && <ActivityIndicator size="small" color={colors.textSecondary} />}

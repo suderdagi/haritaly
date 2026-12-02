@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, space } from '@/src/theme';
 import { assetUrl } from '@/src/api/client';
 import { distanceInMeters, Coordinates } from '@/src/lib/geo';
-import { firstName, formatDistance, joinNames } from '@/src/lib/format';
+import { firstName, formatDistance } from '@/src/lib/format';
 import { categoryLabel } from '@/src/lib/categories';
 import { sharePlace } from '@/src/lib/maps';
 import { Spot } from '@/src/lib/spots';
@@ -19,6 +19,7 @@ import { Tag } from '../ui/Tag';
 import { PlaceGlyph } from '../place/PlaceGlyph';
 import { RecommendationCard } from '../place/Recommendation';
 import { DirectionsButton, FavoriteButton } from '../place/PlaceActions';
+import { t } from '@/src/i18n';
 
 /** What you see when a place is selected on the map. Collapsed, only the header row shows. */
 export function PlaceSheet({
@@ -49,15 +50,15 @@ export function PlaceSheet({
   const photos = spot.places.flatMap((p) => p.photos ?? []);
   const shared = spot.places.length > 1;
   const people = spot.places.map((p) => p.user).filter((u): u is NonNullable<Place['user']> => !!u);
-  const names = spot.places.map((p) => (p.userId === myId ? 'You' : firstName(p.user)));
+  const names = spot.places.map((p) => (p.userId === myId ? t.common.you : firstName(p.user)));
 
   // Each friend's entry can be reported, and the friend blocked (App Store guideline 1.2)
   const entryMenu = (entry: Place) => {
     const owner = entry.user;
-    chooseOption(owner ? `${displayName(owner)}’s entry` : 'This entry', [
-      { label: 'Report Place or Note', onPress: () => reportPlace(entry.id) },
+    chooseOption(t.placeSheet.entryOf(owner ? displayName(owner) : null), [
+      { label: t.placeSheet.reportPlaceOrNote, onPress: () => reportPlace(entry.id) },
       ...(owner
-        ? [{ label: `Block ${displayName(owner)}`, destructive: true, onPress: () => confirmBlock(owner, onBlocked) }]
+        ? [{ label: t.common.block(displayName(owner)), destructive: true, onPress: () => confirmBlock(owner, onBlocked) }]
         : []),
     ]);
   };
@@ -71,17 +72,17 @@ export function PlaceSheet({
             {place.name}
           </AppText>
           <AppText variant="subhead" tone="secondary" numberOfLines={2} style={styles.meta}>
-            {[categoryLabel(place.category), district, distance && `${distance} away`].filter(Boolean).join(' · ')}
+            {[categoryLabel(place.category), district, distance && t.common.away(distance)].filter(Boolean).join(' · ')}
           </AppText>
         </View>
-        <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} size={32} iconSize={17} />
+        <IconButton icon="close" accessibilityLabel={t.common.close} onPress={onClose} size={32} iconSize={17} />
       </View>
 
       <View style={styles.actions}>
         {/* The distance is already in the header, so the button keeps room for larger text */}
         <DirectionsButton place={place} style={styles.directions} />
         <FavoriteButton active={isFavorite(place.id)} onPress={() => onToggleFavorite(place)} />
-        <IconButton icon="share-outline" accessibilityLabel="Share" onPress={() => sharePlace(place)} size={52} iconSize={22} />
+        <IconButton icon="share-outline" accessibilityLabel={t.common.share} onPress={() => sharePlace(place)} size={52} iconSize={22} />
       </View>
 
       {shared ? (
@@ -89,7 +90,7 @@ export function PlaceSheet({
           <View style={styles.sharedHead}>
             <AvatarStack users={people} size={26} />
             <AppText variant="headline" tone="social" style={styles.sharedTitle} numberOfLines={2}>
-              {joinNames(names)} saved this
+              {t.placeSheet.savedThis(names)}
             </AppText>
           </View>
           <View style={styles.entries}>
@@ -105,7 +106,7 @@ export function PlaceSheet({
                   >
                     {entry.user && <Avatar user={entry.user} size={30} />}
                     <AppText variant="headline" numberOfLines={1} style={styles.entryName}>
-                      {mine ? 'You' : entry.user ? displayName(entry.user) : 'A friend'}
+                      {mine ? t.common.you : entry.user ? displayName(entry.user) : t.common.aFriend}
                     </AppText>
                   </PressableScale>
                   {entry.notes || entry.favoriteFood || entry.favoriteDrink ? (
@@ -121,7 +122,7 @@ export function PlaceSheet({
                       hitSlop={10}
                       style={styles.entryMore}
                       accessibilityRole="button"
-                      accessibilityLabel={`Report or block, ${entry.user ? displayName(entry.user) : 'this entry'}`}
+                      accessibilityLabel={t.placeSheet.reportOrBlockLabel(entry.user ? displayName(entry.user) : null)}
                     >
                       <Ionicons name="ellipsis-horizontal" size={16} color={colors.textTertiary} />
                     </PressableScale>
@@ -140,7 +141,7 @@ export function PlaceSheet({
             onPressPerson={!spot.hasMine && place.user ? () => onOpenPerson(place.user!.id) : undefined}
           />
           {place.isPrivate && place.userId === myId ? (
-            <Tag label="Only you can see this place" icon="lock-closed" style={styles.privateTag} />
+            <Tag label={t.common.onlyYouCanSee} icon="lock-closed" style={styles.privateTag} />
           ) : null}
         </View>
       )}
@@ -148,17 +149,17 @@ export function PlaceSheet({
       {photos.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
           {photos.map((photo) => (
-            <Image key={photo.id} source={{ uri: assetUrl(photo.url) }} style={styles.photo} accessibilityLabel="Place photo" />
+            <Image key={photo.id} source={{ uri: assetUrl(photo.url) }} style={styles.photo} accessibilityLabel={t.placeSheet.placePhoto} />
           ))}
         </ScrollView>
       )}
 
       <PressableScale onPress={() => onOpenDetails(place)} scaleTo={0.985} style={styles.more} accessibilityRole="button">
-        <AppText variant="bodyMedium">See all details</AppText>
+        <AppText variant="bodyMedium">{t.placeSheet.seeAllDetails}</AppText>
         <View style={styles.moreRight}>
           {!spot.hasMine && (
             <AppText variant="footnote" tone="tertiary">
-              Report or block inside
+              {t.placeSheet.reportInside}
             </AppText>
           )}
           <Ionicons name="chevron-forward" size={17} color={colors.textTertiary} />

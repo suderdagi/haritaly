@@ -3,6 +3,7 @@ import { Alert, AppState, Linking } from 'react-native';
 import * as Location from 'expo-location';
 import { Coordinates } from '@/src/lib/geo';
 import { LocationExplainer } from '@/src/components/LocationExplainer';
+import { t } from '@/src/i18n';
 
 /**
  * Location, shared by the whole signed-in app.
@@ -97,11 +98,11 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
 
   const explainDenied = useCallback(() => {
     Alert.alert(
-      'Location is turned off',
-      'To see places around you, allow Haritaly to use your location while you use the app. You can change this in Settings.',
+      t.location.turnedOffTitle,
+      t.location.turnedOffMessage,
       [
-        { text: 'Not now', style: 'cancel' },
-        { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        { text: t.common.notNow, style: 'cancel' },
+        { text: t.common.openSettings, onPress: () => Linking.openSettings() },
       ]
     );
   }, []);

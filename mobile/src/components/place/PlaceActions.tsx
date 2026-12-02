@@ -7,6 +7,7 @@ import { openDirections } from '@/src/lib/maps';
 import { Place } from '@/src/types';
 import { AppText } from '../ui/AppText';
 import { PressableScale } from '../ui/PressableScale';
+import { t } from '@/src/i18n';
 
 /** The main action of a place: directions in Apple Maps, with how far it is. */
 export function DirectionsButton({
@@ -25,13 +26,13 @@ export function DirectionsButton({
         openDirections(place);
       }}
       accessibilityRole="button"
-      accessibilityLabel={distance ? `Directions, ${distance} away` : 'Directions'}
-      accessibilityHint="Opens Apple Maps"
+      accessibilityLabel={t.placeActions.directionsLabel(distance ?? null)}
+      accessibilityHint={t.placeActions.opensMaps}
       style={[styles.directions, style]}
     >
       <Ionicons name="navigate" size={18} color={palette.white} />
       <AppText variant="headline" style={styles.directionsText} maxFontSizeMultiplier={1.5} numberOfLines={1}>
-        Directions
+        {t.placeActions.directions}
       </AppText>
       {distance ? (
         <>
@@ -73,7 +74,7 @@ export function FavoriteButton({
       onPress={onPress}
       scaleTo={0.9}
       accessibilityRole="button"
-      accessibilityLabel={active ? 'Remove from favorites' : 'Add to favorites'}
+      accessibilityLabel={active ? t.common.removeFromFavorites : t.common.addToFavorites}
       accessibilityState={{ selected: active }}
       style={[
         styles.round,

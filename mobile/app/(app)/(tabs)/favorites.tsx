@@ -6,10 +6,10 @@ import { placesAPI } from '@/src/api/places';
 import { useAuth } from '@/src/store/auth';
 import { useUserLocation } from '@/src/store/location';
 import { distanceInMeters } from '@/src/lib/geo';
-import { plural } from '@/src/lib/format';
 import { Place } from '@/src/types';
 import { EmptyState, LargeTitle, ScreenHeader, SkeletonRow, useScrollTitle } from '@/src/components/ui';
 import { PlaceRow } from '@/src/components/place/PlaceRow';
+import { t } from '@/src/i18n';
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -43,7 +43,7 @@ export default function FavoritesScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Favorites" scrollY={scrollY} />
+      <ScreenHeader title={t.favorites.title} scrollY={scrollY} />
       <Animated.FlatList
         data={loading ? [] : places}
         keyExtractor={(item) => String(item.id)}
@@ -62,8 +62,8 @@ export default function FavoritesScreen() {
         }
         ListHeaderComponent={
           <LargeTitle
-            title="Favorites"
-            subtitle={!loading && places.length > 0 ? `${plural(places.length, 'place')} you love` : undefined}
+            title={t.favorites.title}
+            subtitle={!loading && places.length > 0 ? t.favorites.subtitle(places.length) : undefined}
           />
         }
         ListEmptyComponent={
@@ -76,16 +76,16 @@ export default function FavoritesScreen() {
           ) : error ? (
             <EmptyState
               icon="cloud-offline-outline"
-              title="Couldn’t load favorites"
-              message="Check your connection and pull down to try again."
+              title={t.favorites.loadError}
+              message={t.favorites.loadErrorMessage}
             />
           ) : (
             <EmptyState
               icon="heart-outline"
               tint="favorite"
-              title="Nothing here yet"
-              message="Tap the heart on any place, yours or a friend’s, to keep it close."
-              actionLabel="Explore the map"
+              title={t.favorites.emptyTitle}
+              message={t.favorites.emptyMessage}
+              actionLabel={t.favorites.exploreMap}
               onAction={() => router.navigate('/map')}
             />
           )

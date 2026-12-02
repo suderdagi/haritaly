@@ -26,6 +26,7 @@ import { RecommendationCard } from '@/src/components/place/Recommendation';
 import { DirectionsButton } from '@/src/components/place/PlaceActions';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { t } from '@/src/i18n';
 
 export default function PlaceDetailsScreen() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function PlaceDetailsScreen() {
             setError(null);
           }
         })
-        .catch((err) => active && setError(getErrorMessage(err, 'Could not load this place')))
+        .catch((err) => active && setError(getErrorMessage(err, t.placeDetails.loadError)))
         .finally(() => active && setLoading(false));
       return () => {
         active = false;
@@ -75,7 +76,7 @@ export default function PlaceDetailsScreen() {
       else await placesAPI.removeFavorite(place.id);
     } catch (err) {
       setPlace({ ...place, isFavorite: !next });
-      Alert.alert('Could not update favorites', getErrorMessage(err, 'Please try again.'));
+      Alert.alert(t.common.couldNotUpdateFavorites, getErrorMessage(err, t.common.pleaseTryAgain));
     } finally {
       setSavingFavorite(false);
     }
@@ -83,10 +84,10 @@ export default function PlaceDetailsScreen() {
 
   const confirmDelete = () => {
     if (!place) return;
-    Alert.alert(`Delete ${place.name}?`, 'The place and its photos are removed for you and your friends. This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t.placeDetails.deleteTitle(place.name), t.placeDetails.deleteMessage, [
+      { text: t.common.cancel, style: 'cancel' },
       {
-        text: 'Delete',
+        text: t.common.delete,
         style: 'destructive',
         onPress: async () => {
           try {
@@ -94,7 +95,7 @@ export default function PlaceDetailsScreen() {
             haptics.success();
             router.back();
           } catch (err) {
-            Alert.alert('Could not delete', getErrorMessage(err, 'Please try again.'));
+            Alert.alert(t.placeDetails.deleteError, getErrorMessage(err, t.common.pleaseTryAgain));
           }
         },
       },
@@ -106,16 +107,16 @@ export default function PlaceDetailsScreen() {
     if (!place) return;
     if (isOwner) {
       chooseOption(place.name, [
-        { label: 'Edit place', onPress: () => router.push({ pathname: '/add-place', params: { placeId: place.id } }) },
-        { label: 'Delete place', destructive: true, onPress: confirmDelete },
+        { label: t.placeDetails.editPlace, onPress: () => router.push({ pathname: '/add-place', params: { placeId: place.id } }) },
+        { label: t.placeDetails.deletePlace, destructive: true, onPress: confirmDelete },
       ]);
       return;
     }
     const owner = place.user;
     chooseOption(place.name, [
-      { label: 'Report this place', onPress: () => reportPlace(place.id) },
+      { label: t.safety.reportPlace, onPress: () => reportPlace(place.id) },
       ...(owner
-        ? [{ label: `Block ${displayName(owner)}`, destructive: true, onPress: () => confirmBlock(owner, () => router.back()) }]
+        ? [{ label: t.common.block(displayName(owner)), destructive: true, onPress: () => confirmBlock(owner, () => router.back()) }]
         : []),
     ]);
   };
@@ -133,9 +134,9 @@ export default function PlaceDetailsScreen() {
       <View style={styles.center}>
         <EmptyState
           icon="location-outline"
-          title="This place isn’t available"
-          message={error ?? 'It may have been deleted or made private.'}
-          actionLabel="Go back"
+          title={t.placeDetails.unavailableTitle}
+          message={error ?? t.placeDetails.unavailableMessage}
+          actionLabel={t.common.goBack}
           onAction={() => router.back()}
         />
       </View>
@@ -157,7 +158,7 @@ export default function PlaceDetailsScreen() {
                 onPress={() => sharePlace(place)}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel="Share"
+                accessibilityLabel={t.common.share}
                 style={styles.headerButton}
               >
                 <Ionicons name="share-outline" size={21} color={colors.text} />
@@ -166,7 +167,7 @@ export default function PlaceDetailsScreen() {
                 onPress={toggleFavorite}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={place.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                accessibilityLabel={place.isFavorite ? t.common.removeFromFavorites : t.common.addToFavorites}
                 accessibilityState={{ selected: !!place.isFavorite }}
                 style={styles.headerButton}
               >
@@ -180,7 +181,7 @@ export default function PlaceDetailsScreen() {
                 onPress={showMenu}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={isOwner ? 'Edit or delete' : 'Report or block'}
+                accessibilityLabel={isOwner ? t.placeDetails.ownerMenu : t.placeDetails.friendMenu}
                 style={styles.headerButton}
               >
                 <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
@@ -198,7 +199,7 @@ export default function PlaceDetailsScreen() {
           <Pressable
             onPress={() => openInMaps(place)}
             accessibilityRole="button"
-            accessibilityLabel={`Map of ${place.name}. Opens in Maps`}
+            accessibilityLabel={t.placeDetails.mapLabel(place.name)}
           >
             <MapView
               style={styles.mapHero}
@@ -236,10 +237,10 @@ export default function PlaceDetailsScreen() {
             <View style={styles.metaRow}>
               {distance && (
                 <AppText variant="subhead" tone="secondary">
-                  {distance} away
+                  {t.common.away(distance)}
                 </AppText>
               )}
-              {isOwner && place.isPrivate ? <Tag label="Only you" icon="lock-closed" /> : null}
+              {isOwner && place.isPrivate ? <Tag label={t.placeDetails.onlyYou} icon="lock-closed" /> : null}
             </View>
           )}
 
@@ -259,27 +260,27 @@ export default function PlaceDetailsScreen() {
           {/* Where it is */}
           <View style={styles.section}>
             <AppText variant="overline" tone="secondary" style={styles.sectionTitle}>
-              Location
+              {t.placeDetails.location}
             </AppText>
             <PressableScale onPress={() => openInMaps(place)} scaleTo={0.985} style={styles.locationCard} accessibilityRole="button">
               <View style={styles.locationIcon}>
                 <Ionicons name="location-outline" size={18} color={colors.text} />
               </View>
               <View style={styles.locationText}>
-                <AppText variant="body">{place.address || 'Pinned on the map'}</AppText>
+                <AppText variant="body">{place.address || t.placeDetails.pinnedOnMap}</AppText>
                 <AppText variant="footnote" tone="tertiary" selectable>
                   {place.latitude.toFixed(5)}, {place.longitude.toFixed(5)}
                 </AppText>
                 {/* With large text there is no room beside the address, so the link goes under it */}
                 {largeText && (
                   <AppText variant="subheadMedium" tone="accent" style={styles.openInMapsStacked}>
-                    Open in Maps
+                    {t.placeDetails.openInMaps}
                   </AppText>
                 )}
               </View>
               {!largeText && (
                 <AppText variant="subheadMedium" tone="accent">
-                  Open in Maps
+                  {t.placeDetails.openInMaps}
                 </AppText>
               )}
             </PressableScale>
@@ -289,7 +290,7 @@ export default function PlaceDetailsScreen() {
             <PressableScale onPress={showMenu} style={styles.report} accessibilityRole="button">
               <Ionicons name="flag-outline" size={14} color={colors.textTertiary} />
               <AppText variant="footnote" tone="tertiary">
-                Report this place or block {place.user ? displayName(place.user) : 'the person who saved it'}
+                {t.placeDetails.reportOrBlock(place.user ? displayName(place.user) : null)}
               </AppText>
             </PressableScale>
           )}

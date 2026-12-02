@@ -10,6 +10,7 @@ import { openWebPage } from '@/src/utils/openWebPage';
 import { AppText, Button, PressableScale, TextField } from '@/src/components/ui';
 import { AuthScaffold } from '@/src/components/auth/AuthScaffold';
 import { PasswordField } from '@/src/components/auth/PasswordField';
+import { t } from '@/src/i18n';
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -30,7 +31,7 @@ export default function RegisterScreen() {
     if (!canSubmit) return;
     if (form.password.length < MIN_PASSWORD_LENGTH) {
       haptics.warning();
-      setError(`Your password needs at least ${MIN_PASSWORD_LENGTH} characters.`);
+      setError(t.auth.passwordTooShort(MIN_PASSWORD_LENGTH));
       return;
     }
     setLoading(true);
@@ -47,7 +48,7 @@ export default function RegisterScreen() {
       router.replace('/map');
     } catch (err) {
       haptics.warning();
-      setError(getErrorMessage(err, 'Registration failed'));
+      setError(getErrorMessage(err, t.auth.registrationFailed));
     } finally {
       setLoading(false);
     }
@@ -55,12 +56,12 @@ export default function RegisterScreen() {
 
   return (
     <AuthScaffold
-      title="Create your account"
-      subtitle="Save the places you love and see the ones your friends recommend."
+      title={t.auth.createYourAccount}
+      subtitle={t.auth.registerSubtitle}
     >
       <View style={styles.row}>
         <TextField
-          placeholder="First name"
+          placeholder={t.common.firstName}
           value={form.firstName}
           onChangeText={update('firstName')}
           autoComplete="given-name"
@@ -72,7 +73,7 @@ export default function RegisterScreen() {
         />
         <TextField
           ref={lastNameRef}
-          placeholder="Last name"
+          placeholder={t.common.lastName}
           value={form.lastName}
           onChangeText={update('lastName')}
           autoComplete="family-name"
@@ -86,7 +87,7 @@ export default function RegisterScreen() {
       <TextField
         ref={emailRef}
         icon="mail-outline"
-        placeholder="Email"
+        placeholder={t.common.email}
         value={form.email}
         onChangeText={update('email')}
         keyboardType="email-address"
@@ -97,20 +98,20 @@ export default function RegisterScreen() {
         returnKeyType="next"
         onSubmitEditing={() => passwordRef.current?.focus()}
         containerStyle={styles.gap}
-        accessibilityLabel="Email"
+        accessibilityLabel={t.common.email}
       />
       <PasswordField
         ref={passwordRef}
-        placeholder="Password"
+        placeholder={t.common.password}
         value={form.password}
         onChangeText={update('password')}
         autoComplete="new-password"
         textContentType="newPassword"
         returnKeyType="go"
         onSubmitEditing={register}
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters`}
+        hint={t.auth.passwordHint(MIN_PASSWORD_LENGTH)}
         containerStyle={styles.gap}
-        accessibilityLabel="Password"
+        accessibilityLabel={t.common.password}
       />
 
       {error && (
@@ -119,28 +120,28 @@ export default function RegisterScreen() {
         </AppText>
       )}
 
-      <Button title="Create Account" onPress={register} loading={loading} disabled={!canSubmit} fullWidth haptic style={styles.submit} />
+      <Button title={t.auth.createAccount} onPress={register} loading={loading} disabled={!canSubmit} fullWidth haptic style={styles.submit} />
 
       {/* The terms say there is no tolerance for objectionable content (App Store guideline 1.2) */}
       <AppText variant="footnote" tone="secondary" align="center" style={styles.legal}>
-        By creating an account you agree to the{' '}
+        {t.auth.agreeBefore}
         <AppText variant="footnote" tone="accent" style={styles.link} onPress={() => openWebPage('/terms')} accessibilityRole="link">
-          Terms of Use
-        </AppText>{' '}
-        and the{' '}
-        <AppText variant="footnote" tone="accent" style={styles.link} onPress={() => openWebPage('/privacy')} accessibilityRole="link">
-          Privacy Policy
+          {t.common.termsOfUse}
         </AppText>
-        .
+        {t.auth.agreeMiddle}
+        <AppText variant="footnote" tone="accent" style={styles.link} onPress={() => openWebPage('/privacy')} accessibilityRole="link">
+          {t.common.privacyPolicy}
+        </AppText>
+        {t.auth.agreeAfter}
       </AppText>
 
       <View style={styles.switchRow}>
         <AppText variant="callout" tone="secondary">
-          Already have an account?
+          {t.auth.haveAccount}
         </AppText>
         <PressableScale onPress={() => router.replace('/(auth)/login')} hitSlop={10} accessibilityRole="link">
           <AppText variant="calloutMedium" tone="accent">
-            Log in
+            {t.auth.logInLink}
           </AppText>
         </PressableScale>
       </View>

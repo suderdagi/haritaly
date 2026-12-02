@@ -22,6 +22,7 @@ import { SearchPanel, SearchPill } from '@/src/components/map/MapSearch';
 import { PlaceSheet } from '@/src/components/map/PlaceSheet';
 import { AreaSheet } from '@/src/components/map/AreaSheet';
 import { DraftSheet } from '@/src/components/map/DraftSheet';
+import { t } from '@/src/i18n';
 
 // Istanbul, until the user's location or their own places are known
 const INITIAL_REGION: MapRegion = {
@@ -248,12 +249,7 @@ export default function MapScreen() {
   // Sheet title when filters are on: "Your cafés", "Friends' places", "Parks"
   const filterLabel =
     category || owner !== 'all'
-      ? (() => {
-          const what = category ? categoryPlural(category) : 'places';
-          if (owner === 'mine') return `Your ${what}`;
-          if (owner === 'friends') return `Friends’ ${what}`;
-          return what[0].toUpperCase() + what.slice(1);
-        })()
+      ? t.map.filterTitle(owner, category ? categoryPlural(category) : t.categories.allPlural)
       : null;
 
   return (
@@ -307,7 +303,7 @@ export default function MapScreen() {
             variant="glass"
             size={SEARCH_HEIGHT}
             iconSize={24}
-            accessibilityLabel="Add a place"
+            accessibilityLabel={t.map.addPlace}
             onPress={() => openAddPlace()}
           />
         </View>
@@ -324,7 +320,7 @@ export default function MapScreen() {
           variant="glass"
           size={44}
           iconSize={20}
-          accessibilityLabel="Show my location"
+          accessibilityLabel={t.map.showMyLocation}
           onPress={locate}
         />
       </View>
@@ -343,7 +339,7 @@ export default function MapScreen() {
             enablePanDownToClose={false}
             backgroundStyle={styles.sheetBackground}
             handleIndicatorStyle={styles.handle}
-            accessibilityLabel="Places"
+            accessibilityLabel={t.map.places}
           >
             <BottomSheetScrollView contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
               {draft ? (

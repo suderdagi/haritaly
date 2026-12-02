@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiResponse } from '@/src/types';
+import { localizeServerError, t } from '@/src/i18n';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 /** The backend also serves the website (privacy policy, terms, support) at its root. */
@@ -54,11 +55,15 @@ export const api = {
     request<T>({ method: 'DELETE', url, params, data }),
 };
 
-/** Human readable message for alerts, using the API's error text when there is one. */
-export function getErrorMessage(error: unknown, fallback = 'Something went wrong'): string {
+/**
+ * Human readable message for alerts, using the API's error text when there is one. The server writes
+ * in English; in Turkish its message is translated, or the screen's own fallback is shown instead.
+ */
+export function getErrorMessage(error: unknown, fallback: string = t.errors.generic): string {
   if (axios.isAxiosError(error)) {
-    if (!error.response) return 'Could not reach the server. Check your connection.';
-    return (error.response.data as ApiResponse<unknown>)?.error ?? fallback;
+    if (!error.response) return t.errors.offline;
+    const message = (error.response.data as ApiResponse<unknown>)?.error;
+    return (message && localizeServerError(message)) || fallback;
   }
   return fallback;
 }

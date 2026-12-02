@@ -4,6 +4,7 @@ import { placesAPI } from '@/src/api/places';
 import { usersAPI } from '@/src/api/users';
 import { displayName, ReportReason, User } from '@/src/types';
 import { chooseOption } from './chooseOption';
+import { t } from '@/src/i18n';
 
 /**
  * Report and block flows, shared by the place and friends screens.
@@ -12,19 +13,19 @@ import { chooseOption } from './chooseOption';
 
 export function confirmBlock(user: Pick<User, 'id' | 'firstName' | 'lastName' | 'email'>, onBlocked: () => void) {
   Alert.alert(
-    `Block ${displayName(user)}?`,
-    "You will stop being friends, and you won't see each other's places or find each other in search. You can unblock them later in Profile.",
+    t.safety.blockTitle(displayName(user)),
+    t.safety.blockMessage,
     [
-      { text: 'Cancel', style: 'cancel' },
+      { text: t.common.cancel, style: 'cancel' },
       {
-        text: 'Block',
+        text: t.safety.block,
         style: 'destructive',
         onPress: async () => {
           try {
             await usersAPI.block(user.id);
             onBlocked();
           } catch (error) {
-            Alert.alert('Error', getErrorMessage(error, 'Could not block this user'));
+            Alert.alert(t.common.error, getErrorMessage(error, t.safety.blockError));
           }
         },
       },
@@ -36,19 +37,19 @@ export function reportPlace(placeId: number) {
   const send = async (reason: ReportReason) => {
     try {
       await placesAPI.reportPlace(placeId, reason);
-      Alert.alert('Thanks for reporting', 'We review reports within 24 hours and remove content that breaks our rules.');
+      Alert.alert(t.safety.reportThanksTitle, t.safety.reportThanksMessage);
     } catch (error) {
-      Alert.alert('Error', getErrorMessage(error, 'Could not send the report'));
+      Alert.alert(t.common.error, getErrorMessage(error, t.safety.reportError));
     }
   };
 
   chooseOption(
-    'Report this place',
+    t.safety.reportPlace,
     [
-      { label: 'Offensive or inappropriate', onPress: () => send('INAPPROPRIATE') },
-      { label: 'Spam or misleading', onPress: () => send('SPAM') },
-      { label: 'Something else', onPress: () => send('OTHER') },
+      { label: t.safety.reasonInappropriate, onPress: () => send('INAPPROPRIATE') },
+      { label: t.safety.reasonSpam, onPress: () => send('SPAM') },
+      { label: t.safety.reasonOther, onPress: () => send('OTHER') },
     ],
-    'Why are you reporting it?'
+    t.safety.reportQuestion
   );
 }

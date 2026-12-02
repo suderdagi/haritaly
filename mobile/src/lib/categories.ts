@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { t } from '@/src/i18n';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -38,25 +39,13 @@ export function categoryIconOutline(category?: string | null): IconName {
   return `${categoryIcon(category)}-outline` as IconName;
 }
 
-/** How a category is written in the interface; the stored value stays "Cafe". */
+/** How a category is written in the interface ("Café", "Kafe"); the stored value stays "Cafe". */
 export function categoryLabel(category?: string | null): string {
-  if (!category) return 'Place';
-  return category === 'Cafe' ? 'Café' : category;
+  if (!category) return t.categories.place;
+  return t.categories.labels[category as Category] ?? category;
 }
 
-const PLURALS: Record<Category, string> = {
-  Restaurant: 'restaurants',
-  Cafe: 'cafés',
-  Bar: 'bars',
-  Park: 'parks',
-  Museum: 'museums',
-  Shop: 'shops',
-  Hotel: 'hotels',
-  Attraction: 'sights',
-  Other: 'places',
-};
-
-/** "cafés", "parks" */
+/** "cafés", "parks"; in Turkish "kafeler", "parklar" */
 export function categoryPlural(category: Category): string {
-  return PLURALS[category];
+  return t.categories.plurals[category];
 }

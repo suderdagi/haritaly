@@ -1,3 +1,5 @@
+import { toUpper } from '@/src/i18n';
+
 export interface User {
   id: number;
   email: string;
@@ -131,4 +133,4 @@ export const displayName = (user: Pick<User, 'firstName' | 'lastName' | 'email'>
   [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email;
 
 export const initials = (user: Pick<User, 'firstName' | 'lastName' | 'email'>) =>
-  ((user.firstName?.[0] ?? '') + (user.lastName?.[0] ?? '') || user.email[0]).toUpperCase();
+  toUpper((user.firstName?.[0] ?? '') + (user.lastName?.[0] ?? '') || user.email[0]);

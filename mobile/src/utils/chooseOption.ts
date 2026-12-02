@@ -1,4 +1,5 @@
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { t } from '@/src/i18n';
 
 export interface Option {
   label: string;
@@ -16,7 +17,7 @@ export function chooseOption(title: string, options: Option[], message?: string)
       {
         title,
         message,
-        options: [...options.map((o) => o.label), 'Cancel'],
+        options: [...options.map((o) => o.label), t.common.cancel],
         cancelButtonIndex: options.length,
         destructiveButtonIndex: options.flatMap((o, i) => (o.destructive ? [i] : [])),
       },
@@ -31,6 +32,6 @@ export function chooseOption(title: string, options: Option[], message?: string)
       style: o.destructive ? ('destructive' as const) : ('default' as const),
       onPress: o.onPress,
     })),
-    { text: 'Cancel', style: 'cancel' as const },
+    { text: t.common.cancel, style: 'cancel' as const },
   ]);
 }

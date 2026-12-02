@@ -3,6 +3,7 @@ import { Redirect, Stack } from 'expo-router';
 import { useAuth } from '@/src/store/auth';
 import { LocationProvider } from '@/src/store/location';
 import { colors, type } from '@/src/theme';
+import { t } from '@/src/i18n';
 
 /**
  * Signed-in area: the tab bar plus screens pushed on top of it.
@@ -31,7 +32,7 @@ export default function AppLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="add-place" options={{ title: 'New place' }} />
+        <Stack.Screen name="add-place" options={{ title: t.screens.newPlace }} />
         <Stack.Screen
           name="pick-location"
           // Full screen, so dragging the map can never be mistaken for dismissing a sheet
@@ -39,9 +40,9 @@ export default function AppLayout() {
         />
         <Stack.Screen name="place-details" options={{ title: '' }} />
         <Stack.Screen name="friend" options={{ title: '' }} />
-        <Stack.Screen name="edit-profile" options={{ title: 'Edit profile', presentation: 'modal' }} />
-        <Stack.Screen name="blocked-users" options={{ title: 'Blocked people' }} />
-        <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+        <Stack.Screen name="edit-profile" options={{ title: t.screens.editProfile, presentation: 'modal' }} />
+        <Stack.Screen name="blocked-users" options={{ title: t.screens.blockedPeople }} />
+        <Stack.Screen name="privacy" options={{ title: t.screens.privacy }} />
       </Stack>
     </LocationProvider>
   );

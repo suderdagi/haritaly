@@ -9,12 +9,12 @@ import { friendsAPI } from '@/src/api/friends';
 import { getErrorMessage } from '@/src/api/client';
 import { useUserLocation } from '@/src/store/location';
 import { distanceInMeters } from '@/src/lib/geo';
-import { plural } from '@/src/lib/format';
 import { chooseOption } from '@/src/utils/chooseOption';
 import { confirmBlock } from '@/src/utils/safety';
 import { displayName, Place, User } from '@/src/types';
 import { AppText, Avatar, EmptyState, SectionHeader } from '@/src/components/ui';
 import { PlaceRow } from '@/src/components/place/PlaceRow';
+import { t } from '@/src/i18n';
 
 /** A friend's profile: who they are and the places they share. */
 export default function FriendScreen() {
@@ -55,25 +55,25 @@ export default function FriendScreen() {
     const name = displayName(person);
     chooseOption(name, [
       {
-        label: 'Remove Friend',
+        label: t.friend.removeFriend,
         onPress: () =>
-          Alert.alert(`Remove ${name}?`, 'You will no longer see each other’s places.', [
-            { text: 'Cancel', style: 'cancel' },
+          Alert.alert(t.friend.removeTitle(name), t.friend.removeMessage, [
+            { text: t.common.cancel, style: 'cancel' },
             {
-              text: 'Remove',
+              text: t.friend.remove,
               style: 'destructive',
               onPress: async () => {
                 try {
                   await friendsAPI.remove(person.id);
                   router.back();
                 } catch (error) {
-                  Alert.alert('Couldn’t remove friend', getErrorMessage(error, 'Please try again.'));
+                  Alert.alert(t.friend.removeError, getErrorMessage(error, t.common.pleaseTryAgain));
                 }
               },
             },
           ]),
       },
-      { label: `Block ${name}`, destructive: true, onPress: () => confirmBlock(person, () => router.back()) },
+      { label: t.common.block(name), destructive: true, onPress: () => confirmBlock(person, () => router.back()) },
     ]);
   };
 
@@ -91,15 +91,15 @@ export default function FriendScreen() {
         <EmptyState
           icon={problem === 'not-friends' ? 'lock-closed-outline' : 'person-outline'}
           tint="social"
-          title={problem === 'not-friends' ? 'Only for friends' : 'Profile unavailable'}
+          title={problem === 'not-friends' ? t.friend.onlyFriendsTitle : t.friend.unavailableTitle}
           message={
             problem === 'not-friends'
-              ? 'You can see someone’s places once you are friends.'
+              ? t.friend.onlyFriendsMessage
               : problem === 'missing'
-                ? 'This person can’t be found.'
-                : 'Check your connection and try again.'
+                ? t.friend.missingMessage
+                : t.common.checkConnection
           }
-          actionLabel="Go back"
+          actionLabel={t.common.goBack}
           onAction={() => router.back()}
         />
       </View>
@@ -113,7 +113,7 @@ export default function FriendScreen() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable onPress={showMenu} hitSlop={12} accessibilityRole="button" accessibilityLabel="Remove or block" style={styles.headerButton}>
+            <Pressable onPress={showMenu} hitSlop={12} accessibilityRole="button" accessibilityLabel={t.friend.menuLabel} style={styles.headerButton}>
               <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
             </Pressable>
           ),
@@ -133,19 +133,19 @@ export default function FriendScreen() {
           <View style={styles.stat}>
             <Ionicons name="location-outline" size={14} color={colors.social} />
             <AppText variant="subheadMedium" tone="social">
-              {plural(places.length, 'shared place')}
+              {t.friend.sharedPlaces(places.length)}
             </AppText>
           </View>
         </View>
 
         <View style={styles.list}>
-          <SectionHeader title="Their places" />
+          <SectionHeader title={t.friend.theirPlaces} />
           {places.length === 0 ? (
             <EmptyState
               icon="map-outline"
               tint="social"
-              title="No places yet"
-              message={`When ${person.firstName ?? 'they'} save a place, it shows up here and on your map.`}
+              title={t.friend.emptyTitle}
+              message={t.friend.emptyMessage(person.firstName ?? null)}
             />
           ) : (
             places.map((place, i) => (

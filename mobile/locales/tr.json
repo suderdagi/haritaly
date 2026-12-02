@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Haritaly, uygulamayı kullanırken konumunu haritayı sana göre ortalamak, yerlerin ne kadar uzakta olduğunu göstermek ve bulunduğun yeri kaydetmek için kullanır. Konumun hiçbir zaman arkadaşlarınla paylaşılmaz.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Haritaly konumunu yalnızca uygulamayı kullanırken; haritayı sana göre ortalamak, yerlerin ne kadar uzakta olduğunu göstermek ve bulunduğun yeri kaydetmek için kullanır. Hiçbir zaman arka planda kullanılmaz ve arkadaşlarınla paylaşılmaz.",
+    "NSLocationAlwaysUsageDescription": "Haritaly konumunu yalnızca uygulamayı kullanırken; haritayı sana göre ortalamak, yerlerin ne kadar uzakta olduğunu göstermek ve bulunduğun yeri kaydetmek için kullanır. Hiçbir zaman arka planda kullanılmaz ve arkadaşlarınla paylaşılmaz.",
+    "NSPhotoLibraryUsageDescription": "Haritaly, kaydettiğin yerlere eklemek için fotoğraf seçmene izin verir.",
+    "NSCameraUsageDescription": "Haritaly, kaydettiğin yerlerin fotoğrafını çekebilmen için kamerayı kullanır."
+  }
+}

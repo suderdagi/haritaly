@@ -3,6 +3,7 @@ import { TextInput } from 'react-native';
 import { colors } from '@/src/theme';
 import { IconButton } from '../ui/IconButton';
 import { TextField, TextFieldProps } from '../ui/TextField';
+import { t } from '@/src/i18n';
 
 /** Password input with a button to show what was typed. */
 export const PasswordField = forwardRef<TextInput, TextFieldProps>(function PasswordField(props, ref) {
@@ -22,7 +23,7 @@ export const PasswordField = forwardRef<TextInput, TextFieldProps>(function Pass
           size={32}
           iconSize={18}
           color={colors.textTertiary}
-          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+          accessibilityLabel={visible ? t.auth.hidePassword : t.auth.showPassword}
           onPress={() => setVisible((v) => !v)}
         />
       }

@@ -5,6 +5,7 @@ import { colors, radius, space } from '@/src/theme';
 import { LocationStatus } from '@/src/store/location';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
+import { t } from '@/src/i18n';
 
 /**
  * Explains what location is used for before the system asks (Apple HIG: give context first).
@@ -21,14 +22,12 @@ export function LocationCard({ status, onContinue }: { status: LocationStatus; o
         <Ionicons name="navigate" size={18} color={colors.accent} />
       </View>
       <View style={styles.text}>
-        <AppText variant="headline">{denied ? 'Location is off' : 'See what’s around you'}</AppText>
+        <AppText variant="headline">{denied ? t.location.offTitle : t.location.seeAround}</AppText>
         <AppText variant="footnote" tone="secondary" style={styles.body}>
-          {denied
-            ? 'You can still explore by moving the map or searching. Turn location on in Settings to see what’s near you.'
-            : 'Haritaly uses your location only while you use the app, to center the map and sort places by distance. Friends never see it.'}
+          {denied ? t.location.offCard : t.location.askCard}
         </AppText>
         <Button
-          title={denied ? 'Open Settings' : 'Continue'}
+          title={denied ? t.common.openSettings : t.common.continue}
           onPress={onContinue}
           variant="tinted"
           size="sm"

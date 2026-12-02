@@ -6,6 +6,7 @@ import { describeLocation } from '@/src/lib/address';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
+import { t } from '@/src/i18n';
 
 /** After a long press on the map: confirm saving a new place at that spot. */
 export function DraftSheet({
@@ -32,14 +33,14 @@ export function DraftSheet({
     <View>
       <View style={styles.header}>
         <View style={styles.text}>
-          <AppText variant="title2">Dropped pin</AppText>
+          <AppText variant="title2">{t.map.droppedPin}</AppText>
           <AppText variant="subhead" tone="secondary" numberOfLines={2} style={styles.address}>
             {address ?? `${coordinate.latitude.toFixed(5)}, ${coordinate.longitude.toFixed(5)}`}
           </AppText>
         </View>
-        <IconButton icon="close" accessibilityLabel="Remove pin" onPress={onCancel} size={32} iconSize={17} />
+        <IconButton icon="close" accessibilityLabel={t.map.removePin} onPress={onCancel} size={32} iconSize={17} />
       </View>
-      <Button title="Save a place here" icon="add" onPress={() => onAdd(address)} haptic fullWidth style={styles.add} />
+      <Button title={t.map.savePlaceHere} icon="add" onPress={() => onAdd(address)} haptic fullWidth style={styles.add} />
     </View>
   );
 }

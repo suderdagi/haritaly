@@ -4,6 +4,7 @@ import { Place } from '@/src/types';
 import { placesAPI } from '@/src/api/places';
 import { getErrorMessage } from '@/src/api/client';
 import { haptics } from '@/src/lib/haptics';
+import { t } from '@/src/i18n';
 
 /** The places the map shows: your own, your friends' in the visible area, and which ones are favorites. */
 export const usePlaces = () => {
@@ -71,7 +72,7 @@ export const usePlaces = () => {
         else await placesAPI.removeFavorite(place.id);
       } catch (error) {
         update(!next);
-        Alert.alert('Could not update favorites', getErrorMessage(error, 'Please try again.'));
+        Alert.alert(t.common.couldNotUpdateFavorites, getErrorMessage(error, t.common.pleaseTryAgain));
       }
     },
     [favoriteIds]

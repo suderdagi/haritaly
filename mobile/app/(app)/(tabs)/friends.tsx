@@ -6,7 +6,6 @@ import { colors, radius, screenPadding, space, type } from '@/src/theme';
 import { friendsAPI } from '@/src/api/friends';
 import { getErrorMessage } from '@/src/api/client';
 import { haptics } from '@/src/lib/haptics';
-import { plural } from '@/src/lib/format';
 import { chooseOption } from '@/src/utils/chooseOption';
 import { confirmBlock } from '@/src/utils/safety';
 import { displayName, Friend, FriendRequest, UserSearchResult } from '@/src/types';
@@ -24,6 +23,7 @@ import {
   Tag,
   useScrollTitle,
 } from '@/src/components/ui';
+import { t } from '@/src/i18n';
 
 const SEARCH_DELAY_MS = 350;
 const AVATAR = 44;
@@ -48,7 +48,7 @@ export default function FriendsScreen() {
       setFriends(friendList);
       setRequests(requestList);
     } catch (error) {
-      Alert.alert('Couldn’t load friends', getErrorMessage(error, 'Please try again.'));
+      Alert.alert(t.friends.loadError, getErrorMessage(error, t.common.pleaseTryAgain));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -93,14 +93,14 @@ export default function FriendsScreen() {
       await load();
       return true;
     } catch (error) {
-      Alert.alert(errorTitle, getErrorMessage(error, 'Please try again.'));
+      Alert.alert(errorTitle, getErrorMessage(error, t.common.pleaseTryAgain));
       return false;
     }
   };
 
   const addFriend = async (person: UserSearchResult) => {
     haptics.tap();
-    const done = await run(() => friendsAPI.sendRequest(person.id), 'Couldn’t send the request');
+    const done = await run(() => friendsAPI.sendRequest(person.id), t.friends.sendError);
     if (done) {
       setResults((prev) =>
         prev.map((u) =>
@@ -112,15 +112,15 @@ export default function FriendsScreen() {
 
   const accept = async (request: FriendRequest) => {
     setBusyRequest(request.id);
-    if (await run(() => friendsAPI.accept(request.id), 'Couldn’t accept the request')) haptics.success();
+    if (await run(() => friendsAPI.accept(request.id), t.friends.acceptError)) haptics.success();
     setBusyRequest(null);
   };
 
   // Declining also offers blocking, so nobody can keep sending unwanted requests
   const decline = (request: FriendRequest) => {
-    chooseOption(`Decline ${displayName(request.sender)}’s request?`, [
-      { label: 'Decline', onPress: () => run(() => friendsAPI.reject(request.id), 'Couldn’t decline the request') },
-      { label: 'Decline and Block', destructive: true, onPress: () => confirmBlock(request.sender, load) },
+    chooseOption(t.friends.declineTitle(displayName(request.sender)), [
+      { label: t.friends.decline, onPress: () => run(() => friendsAPI.reject(request.id), t.friends.declineError) },
+      { label: t.friends.declineAndBlock, destructive: true, onPress: () => confirmBlock(request.sender, load) },
     ]);
   };
 
@@ -128,7 +128,7 @@ export default function FriendsScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Friends" scrollY={scrollY} />
+      <ScreenHeader title={t.friends.title} scrollY={scrollY} />
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -147,8 +147,8 @@ export default function FriendsScreen() {
         }
       >
         <LargeTitle
-          title="Friends"
-          subtitle={!loading && friends.length > 0 ? `${plural(friends.length, 'friend')} sharing places with you` : undefined}
+          title={t.friends.title}
+          subtitle={!loading && friends.length > 0 ? t.friends.subtitle(friends.length) : undefined}
         />
 
         <View style={styles.searchWrap}>
@@ -157,7 +157,7 @@ export default function FriendsScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Find people by name or email"
+              placeholder={t.friends.searchPlaceholder}
               placeholderTextColor={colors.textTertiary}
               selectionColor={colors.accent}
               autoCapitalize="none"
@@ -165,7 +165,7 @@ export default function FriendsScreen() {
               clearButtonMode="while-editing"
               returnKeyType="search"
               style={styles.searchInput}
-              accessibilityLabel="Find people by name or email"
+              accessibilityLabel={t.friends.searchPlaceholder}
             />
             {searching && <ActivityIndicator size="small" color={colors.textTertiary} />}
           </View>
@@ -173,7 +173,7 @@ export default function FriendsScreen() {
 
         {isSearching ? (
           <View style={styles.block}>
-            <SectionHeader title="People" />
+            <SectionHeader title={t.friends.people} />
             {results.length > 0 ? (
               <ListGroup separatorInset={ROW_INSET}>
                 {results.map((person) => (
@@ -189,7 +189,7 @@ export default function FriendsScreen() {
             ) : (
               !searching && (
                 <AppText variant="callout" tone="secondary" style={styles.noResults}>
-                  No one found for “{query.trim()}”. Try their full email address.
+                  {t.friends.noResults(query.trim())}
                 </AppText>
               )
             )}
@@ -206,7 +206,7 @@ export default function FriendsScreen() {
           <>
             {requests.length > 0 && (
               <View style={styles.block}>
-                <SectionHeader title="Requests" detail={String(requests.length)} />
+                <SectionHeader title={t.friends.requests} detail={String(requests.length)} />
                 <View style={styles.requests}>
                   {requests.map((request) => (
                     <View key={request.id} style={styles.requestCard}>
@@ -217,20 +217,20 @@ export default function FriendsScreen() {
                             {displayName(request.sender)}
                           </AppText>
                           <AppText variant="footnote" tone="secondary">
-                            Wants to share places with you
+                            {t.friends.wantsToShare}
                           </AppText>
                         </View>
                       </View>
                       <View style={styles.requestButtons}>
                         <Button
-                          title="Accept"
+                          title={t.friends.accept}
                           size="sm"
                           onPress={() => accept(request)}
                           loading={busyRequest === request.id}
                           style={styles.requestButton}
                         />
                         <Button
-                          title="Decline"
+                          title={t.friends.decline}
                           size="sm"
                           variant="secondary"
                           onPress={() => decline(request)}
@@ -245,7 +245,7 @@ export default function FriendsScreen() {
 
             {friends.length > 0 ? (
               <View style={styles.block}>
-                <SectionHeader title="Your friends" />
+                <SectionHeader title={t.friends.yourFriends} />
                 <ListGroup separatorInset={ROW_INSET}>
                   {friends.map((friend) => (
                     <ListRow
@@ -254,12 +254,12 @@ export default function FriendsScreen() {
                       subtitle={friend.email}
                       leading={<Avatar user={friend} size={AVATAR} />}
                       onPress={() => router.push({ pathname: '/friend', params: { userId: friend.id } })}
-                      accessibilityHint="Shows the places they share"
+                      accessibilityHint={t.friends.showsTheirPlaces}
                     />
                   ))}
                 </ListGroup>
                 <AppText variant="footnote" tone="tertiary" style={styles.footnote}>
-                  Friends see the places you share, and you see theirs. Open a friend to remove or block them.
+                  {t.friends.footnote}
                 </AppText>
               </View>
             ) : (
@@ -267,8 +267,8 @@ export default function FriendsScreen() {
                 <EmptyState
                   icon="people-outline"
                   tint="social"
-                  title="Better with friends"
-                  message="Search for people you know. Once they accept, the places they love appear on your map."
+                  title={t.friends.emptyTitle}
+                  message={t.friends.emptyMessage}
                 />
               )
             )}
@@ -282,13 +282,13 @@ export default function FriendsScreen() {
 function RelationAction({ person, onAdd }: { person: UserSearchResult; onAdd: () => void }) {
   switch (person.relation) {
     case 'FRIEND':
-      return <Tag label="Friends" icon="checkmark" tint="accent" />;
+      return <Tag label={t.common.friends} icon="checkmark" tint="accent" />;
     case 'REQUEST_SENT':
-      return <Tag label="Requested" icon="time-outline" />;
+      return <Tag label={t.friends.requested} icon="time-outline" />;
     case 'REQUEST_RECEIVED':
-      return <Button title="Accept" size="sm" onPress={onAdd} />;
+      return <Button title={t.friends.accept} size="sm" onPress={onAdd} />;
     default:
-      return <Button title="Add" icon="person-add-outline" size="sm" variant="tinted" onPress={onAdd} />;
+      return <Button title={t.friends.add} icon="person-add-outline" size="sm" variant="tinted" onPress={onAdd} />;
   }
 }
 

@@ -7,6 +7,7 @@ import { getErrorMessage } from '@/src/api/client';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
 import { PasswordField } from '../auth/PasswordField';
+import { t } from '@/src/i18n';
 
 interface Props {
   visible: boolean;
@@ -37,7 +38,7 @@ export function DeleteAccountModal({ visible, onClose, onDeleted }: Props) {
       setPassword('');
       onDeleted();
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not delete your account'));
+      setError(getErrorMessage(err, t.deleteAccount.error));
     } finally {
       setDeleting(false);
     }
@@ -51,27 +52,26 @@ export function DeleteAccountModal({ visible, onClose, onDeleted }: Props) {
             <Ionicons name="trash-outline" size={22} color={colors.danger} />
           </View>
           <AppText variant="title3" align="center" accessibilityRole="header">
-            Delete your account?
+            {t.deleteAccount.title}
           </AppText>
           <AppText variant="callout" tone="secondary" align="center" style={styles.text}>
-            This permanently deletes your account and everything in it: your places, photos, favorites and
-            friendships. It can’t be undone.
+            {t.deleteAccount.message}
           </AppText>
 
           <PasswordField
-            placeholder="Enter your password to confirm"
+            placeholder={t.deleteAccount.passwordPlaceholder}
             value={password}
             onChangeText={setPassword}
             autoComplete="current-password"
             autoFocus
             error={error}
-            accessibilityLabel="Password"
+            accessibilityLabel={t.common.password}
           />
 
           <View style={styles.buttons}>
-            <Button title="Cancel" variant="secondary" size="md" onPress={close} disabled={deleting} style={styles.button} />
+            <Button title={t.common.cancel} variant="secondary" size="md" onPress={close} disabled={deleting} style={styles.button} />
             <Button
-              title="Delete"
+              title={t.common.delete}
               variant="destructive"
               size="md"
               onPress={remove}

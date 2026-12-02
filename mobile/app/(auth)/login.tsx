@@ -9,6 +9,7 @@ import { haptics } from '@/src/lib/haptics';
 import { AppText, Button, PressableScale, TextField } from '@/src/components/ui';
 import { AuthScaffold } from '@/src/components/auth/AuthScaffold';
 import { PasswordField } from '@/src/components/auth/PasswordField';
+import { t } from '@/src/i18n';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -31,17 +32,17 @@ export default function LoginScreen() {
       router.replace('/map');
     } catch (err) {
       haptics.warning();
-      setError(getErrorMessage(err, 'Login failed'));
+      setError(getErrorMessage(err, t.auth.loginFailed));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <AuthScaffold title="Welcome back" subtitle="The places your friends love, together on one calm map.">
+    <AuthScaffold title={t.auth.welcomeBack} subtitle={t.auth.loginSubtitle}>
       <TextField
         icon="mail-outline"
-        placeholder="Email"
+        placeholder={t.common.email}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -51,18 +52,18 @@ export default function LoginScreen() {
         textContentType="emailAddress"
         returnKeyType="next"
         onSubmitEditing={() => passwordRef.current?.focus()}
-        accessibilityLabel="Email"
+        accessibilityLabel={t.common.email}
       />
       <PasswordField
         ref={passwordRef}
-        placeholder="Password"
+        placeholder={t.common.password}
         value={password}
         onChangeText={setPassword}
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"
         onSubmitEditing={login}
-        accessibilityLabel="Password"
+        accessibilityLabel={t.common.password}
         containerStyle={styles.gap}
       />
 
@@ -72,15 +73,15 @@ export default function LoginScreen() {
         </AppText>
       )}
 
-      <Button title="Log In" onPress={login} loading={loading} disabled={!canSubmit} fullWidth haptic style={styles.submit} />
+      <Button title={t.auth.logIn} onPress={login} loading={loading} disabled={!canSubmit} fullWidth haptic style={styles.submit} />
 
       <View style={styles.switchRow}>
         <AppText variant="callout" tone="secondary">
-          New to Haritaly?
+          {t.auth.newToHaritaly}
         </AppText>
         <PressableScale onPress={() => router.replace('/(auth)/register')} hitSlop={10} accessibilityRole="link">
           <AppText variant="calloutMedium" tone="accent">
-            Create an account
+            {t.auth.createAnAccount}
           </AppText>
         </PressableScale>
       </View>
