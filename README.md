@@ -25,6 +25,7 @@ The repository has two parts:
 - **Privacy & visibility:** one screen explains location access, sets who sees new places by default, and links to blocked people, the policies and account deletion. Location is explained before iOS asks, used only while the app is open, and never shown to friends
 - **Safety:** report a friend's place or note and block its author from the map sheet or the place page, or block someone from their profile (blocking ends the friendship, stops requests and hides each other from search); manage blocked users
 - **Account deletion** inside the app, which removes every place, photo and friendship
+- **Turkish and English:** the app follows the phone's language, from every screen, alert and VoiceOver label to the server's error messages and the iOS permission prompts
 
 ## Design
 
@@ -80,6 +81,15 @@ Friends often save the same café separately, each with their own notes and favo
 4. **Cache it.** The result is stored in the `AiSummary` table, keyed by a SHA-256 hash of the prompt, model and prompt version. Opening the same place again costs no API call; when a friend edits an entry, the hash changes and a fresh summary is generated.
 
 Other details: a 15-second timeout, no API call when there is nothing to summarize, and the app only requests a summary when the user taps the button. The first time, the app explains what is sent to OpenAI and asks for permission (App Store guideline 5.1.2(i)); the choice can be changed in Profile. Without `OPENAI_API_KEY` the endpoint returns 503, `GET /api/config` reports `aiSummary: false` and the app hides the card. Tests mock the model and check permissions, matching, caching and validation.
+
+**How the app speaks Turkish**
+
+- Every text in the interface lives in [`mobile/src/i18n`](mobile/src/i18n). `en.ts` and `tr.ts` have the same keys, and the type check that CI runs fails if a Turkish key is missing. Texts with a name or a number in them are functions: `t.friends.subtitle(3)` is "3 friends sharing places with you" or "Seninle yer paylaşan 3 arkadaş".
+- The language is the phone's first language, read with `expo-localization`: Turkish on a Turkish phone, English otherwise. iOS also offers both under Settings → Haritaly → Language.
+- Turkish grammar is handled in [`turkish.ts`](mobile/src/i18n/turkish.ts): suffixes after a name follow vowel harmony ("Mert’in önerisi", "Ayşe’nin", "Burak’ı engelle"), and uppercase labels turn "i" into "İ", which the system's own uppercasing gets wrong.
+- The server answers errors in English; [`serverErrors.ts`](mobile/src/i18n/serverErrors.ts) translates them, and a message it doesn't know falls back to the screen's own Turkish text.
+- The iOS permission prompts are translated in [`mobile/locales/tr.json`](mobile/locales/tr.json), and the legal pages open at their Turkish section.
+- Dates and distances follow the language: "21 Kas 2026", "1,2 km".
 
 ## API
 
@@ -228,7 +238,6 @@ npm run submit:ios               # uploads the latest build to App Store Connect
 - Private Blob storage with short-lived signed URLs, so a photo link can't be shared outside the friends list
 - Refresh tokens instead of a single 7-day token
 - Rate limiting on login and registration
-- Turkish translation of the app (the website pages already have one)
 - Dark mode (the color tokens are in one place, so a dark palette can be added there)
 - PostGIS for distance queries once the data grows
 - Push notifications for friend requests
