@@ -11,9 +11,9 @@ import { hasAiConsent, setAiConsent } from '@/src/utils/aiConsent';
 import { openWebPage } from '@/src/utils/openWebPage';
 import { getDefaultVisibility, setDefaultVisibility, Visibility } from '@/src/lib/preferences';
 import { IconName } from '@/src/lib/categories';
-import { plural } from '@/src/lib/format';
 import { AppText, Button, ListGroup, ListRow, Segmented, SectionHeader } from '@/src/components/ui';
 import { DeleteAccountModal } from '@/src/components/DeleteAccountModal/DeleteAccountModal';
+import { t } from '@/src/i18n';
 
 function Point({ icon, children }: { icon: IconName; children: string }) {
   return (
@@ -53,42 +53,34 @@ export default function PrivacyScreen() {
     }, [])
   );
 
-  const privateNote = counts
-    ? counts.private === 0
-      ? `None of your ${plural(counts.total, 'place')} are private right now.`
-      : `${counts.private} of your ${plural(counts.total, 'place')} ${counts.private === 1 ? 'is' : 'are'} private.`
-    : null;
+  const privateNote = counts ? t.privacy.privateCount(counts.private, counts.total) : null;
 
-  const locationValue = status === 'granted' ? 'While using the app' : status === 'denied' ? 'Off' : 'Not asked yet';
+  const locationValue = status === 'granted' ? t.privacy.whileUsing : status === 'denied' ? t.privacy.off : t.privacy.notAsked;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <AppText variant="callout" tone="secondary" style={styles.lead}>
-        What Haritaly shares, and with whom. Nothing here is shared with advertisers, and Haritaly does not track
-        you across other apps.
+        {t.privacy.lead}
       </AppText>
 
-      <SectionHeader title="Your location" />
+      <SectionHeader title={t.privacy.yourLocation} />
       <View style={styles.card}>
         <View style={styles.cardHead}>
           <View style={[styles.cardIcon, { backgroundColor: colors.accentSoft }]}>
             <Ionicons name="navigate" size={17} color={colors.accent} />
           </View>
           <View style={styles.cardHeadText}>
-            <AppText variant="headline">Location access</AppText>
+            <AppText variant="headline">{t.privacy.locationAccess}</AppText>
             <AppText variant="footnote" tone="secondary">
               {locationValue}
             </AppText>
           </View>
         </View>
-        <Point icon="map-outline">Used only while the app is open: to center the map, show distances and save a place where you are.</Point>
-        <Point icon="eye-off-outline">
-          Your exact position stays on this phone. To load friends’ places, Haritaly sends only the area you’re looking
-          at, rounded to about 1 km, and doesn’t store it. Friends see only the places you share.
-        </Point>
-        <Point icon="time-outline">Never used in the background.</Point>
+        <Point icon="map-outline">{t.privacy.usedWhileOpen}</Point>
+        <Point icon="eye-off-outline">{t.privacy.exactPosition}</Point>
+        <Point icon="time-outline">{t.privacy.neverBackground}</Point>
         <Button
-          title={status === 'undetermined' ? 'Continue' : 'Open Settings'}
+          title={status === 'undetermined' ? t.common.continue : t.common.openSettings}
           variant="secondary"
           size="md"
           onPress={() => (status === 'undetermined' ? requestLocation() : Linking.openSettings())}
@@ -96,44 +88,45 @@ export default function PrivacyScreen() {
         />
       </View>
 
-      <SectionHeader title="Your places" style={styles.sectionGap} />
+      <SectionHeader title={t.privacy.yourPlaces} style={styles.sectionGap} />
       <View style={styles.card}>
-        <AppText variant="headline">New places are visible to</AppText>
+        <AppText variant="headline">{t.privacy.newPlacesVisibleTo}</AppText>
         <View style={styles.segment}>
           <Segmented
-            accessibilityLabel="Who sees new places"
+            accessibilityLabel={t.privacy.whoSeesNewPlaces}
             value={visibility}
             onChange={(v) => {
               setVisibility(v);
               setDefaultVisibility(v);
             }}
             options={[
-              { value: 'friends', label: 'Friends', icon: 'people-outline' },
-              { value: 'private', label: 'Only me', icon: 'lock-closed-outline' },
+              { value: 'friends', label: t.common.friends, icon: 'people-outline' },
+              { value: 'private', label: t.common.onlyMe, icon: 'lock-closed-outline' },
             ]}
           />
         </View>
-        <Point icon="people-outline">Friends see a shared place with your notes and photos.</Point>
-        <Point icon="lock-closed-outline">A private place stays off your friends’ maps, searches and favorites.</Point>
+        <Point icon="people-outline">{t.privacy.friendsSee}</Point>
+        <Point icon="lock-closed-outline">{t.privacy.privateStaysOff}</Point>
         <AppText variant="footnote" tone="tertiary" style={styles.cardNote}>
-          You can change this for each place when you save it.{privateNote ? ` ${privateNote}` : ''}
+          {t.privacy.changePerPlace}
+          {privateNote ? ` ${privateNote}` : ''}
         </AppText>
       </View>
 
-      <SectionHeader title="People" style={styles.sectionGap} />
+      <SectionHeader title={t.privacy.people} style={styles.sectionGap} />
       <ListGroup>
         <ListRow
           icon="ban-outline"
-          title="Blocked people"
-          subtitle="They can’t see your places, find you or send requests"
+          title={t.common.blockedPeople}
+          subtitle={t.privacy.blockedSubtitle}
           onPress={() => router.push('/blocked-users')}
         />
         {aiAvailable ? (
           <ListRow
             icon="sparkles"
             tint="social"
-            title="AI summaries"
-            subtitle="Lets OpenAI read saved notes and favorites to summarize a place. No names or emails."
+            title={t.privacy.aiTitle}
+            subtitle={t.privacy.aiSubtitle}
             switchValue={aiAllowed}
             onSwitchChange={async (allowed) => {
               setAiAllowed(allowed);
@@ -143,21 +136,21 @@ export default function PrivacyScreen() {
         ) : null}
       </ListGroup>
       <AppText variant="footnote" tone="tertiary" style={styles.groupNote}>
-        Only people you accept as friends see your shared places. Report a place or a note from its ••• menu.
+        {t.privacy.peopleNote}
       </AppText>
 
-      <SectionHeader title="Policies" style={styles.sectionGap} />
+      <SectionHeader title={t.privacy.policies} style={styles.sectionGap} />
       <ListGroup>
-        <ListRow icon="shield-checkmark-outline" title="Privacy Policy" onPress={() => openWebPage('/privacy')} />
-        <ListRow icon="document-text-outline" title="Terms of Use" onPress={() => openWebPage('/terms')} />
+        <ListRow icon="shield-checkmark-outline" title={t.common.privacyPolicy} onPress={() => openWebPage('/privacy')} />
+        <ListRow icon="document-text-outline" title={t.common.termsOfUse} onPress={() => openWebPage('/terms')} />
       </ListGroup>
 
-      <SectionHeader title="Your account" style={styles.sectionGap} />
+      <SectionHeader title={t.privacy.yourAccount} style={styles.sectionGap} />
       <ListGroup>
-        <ListRow icon="trash-outline" title="Delete Account" destructive chevron={false} onPress={() => setDeleting(true)} />
+        <ListRow icon="trash-outline" title={t.common.deleteAccount} destructive chevron={false} onPress={() => setDeleting(true)} />
       </ListGroup>
       <AppText variant="footnote" tone="tertiary" style={styles.groupNote}>
-        Deletes your account and everything in it: places, photos, favorites and friendships.
+        {t.privacy.deleteNote}
       </AppText>
 
       <DeleteAccountModal
@@ -167,7 +160,7 @@ export default function PrivacyScreen() {
           setDeleting(false);
           await signOut();
           router.replace('/(auth)/login');
-          Alert.alert('Account deleted', 'Your account and everything in it have been deleted.');
+          Alert.alert(t.common.accountDeleted, t.common.accountDeletedMessage);
         }}
       />
     </ScrollView>

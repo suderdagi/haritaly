@@ -7,6 +7,7 @@ import { usersAPI } from '@/src/api/users';
 import { getErrorMessage } from '@/src/api/client';
 import { haptics } from '@/src/lib/haptics';
 import { AppText, Avatar, TextField } from '@/src/components/ui';
+import { t } from '@/src/i18n';
 
 /** Name and bio, in a sheet with Cancel and Save like other iOS edit screens. */
 export default function EditProfileScreen() {
@@ -45,7 +46,7 @@ export default function EditProfileScreen() {
       haptics.success();
       router.back();
     } catch (error) {
-      Alert.alert('Couldn’t save your profile', getErrorMessage(error, 'Please try again.'));
+      Alert.alert(t.editProfile.saveError, getErrorMessage(error, t.common.pleaseTryAgain));
       setSaving(false);
     }
   };
@@ -56,7 +57,7 @@ export default function EditProfileScreen() {
         options={{
           headerLeft: () => (
             <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button">
-              <AppText variant="body">Cancel</AppText>
+              <AppText variant="body">{t.common.cancel}</AppText>
             </Pressable>
           ),
           headerRight: () =>
@@ -65,7 +66,7 @@ export default function EditProfileScreen() {
             ) : (
               <Pressable onPress={save} disabled={!changed} hitSlop={10} accessibilityRole="button" accessibilityState={{ disabled: !changed }}>
                 <AppText variant="headline" style={{ color: changed ? colors.accent : colors.textTertiary }}>
-                  Save
+                  {t.common.save}
                 </AppText>
               </Pressable>
             ),
@@ -75,24 +76,24 @@ export default function EditProfileScreen() {
         <View style={styles.avatar}>
           <Avatar user={{ ...user, firstName: firstName || user.firstName, lastName: lastName || user.lastName }} size={88} />
           <AppText variant="footnote" tone="tertiary" style={styles.avatarNote}>
-            Your initials are your picture
+            {t.editProfile.initialsNote}
           </AppText>
         </View>
         <View style={styles.row}>
-          <TextField label="First name" value={firstName} onChangeText={setFirstName} maxLength={50} autoComplete="given-name" containerStyle={styles.half} />
-          <TextField label="Last name" value={lastName} onChangeText={setLastName} maxLength={50} autoComplete="family-name" containerStyle={styles.half} />
+          <TextField label={t.common.firstName} value={firstName} onChangeText={setFirstName} maxLength={50} autoComplete="given-name" containerStyle={styles.half} />
+          <TextField label={t.common.lastName} value={lastName} onChangeText={setLastName} maxLength={50} autoComplete="family-name" containerStyle={styles.half} />
         </View>
         <TextField
-          label="Bio"
+          label={t.editProfile.bio}
           value={bio}
           onChangeText={setBio}
-          placeholder="A line about you, for your friends"
+          placeholder={t.editProfile.bioPlaceholder}
           multiline
           maxLength={300}
           showCount
           containerStyle={styles.field}
         />
-        <TextField label="Email" value={user.email} editable={false} hint="Your email can’t be changed." containerStyle={styles.field} style={styles.readOnly} />
+        <TextField label={t.common.email} value={user.email} editable={false} hint={t.editProfile.emailFixed} containerStyle={styles.field} style={styles.readOnly} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

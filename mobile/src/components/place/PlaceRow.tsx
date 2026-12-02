@@ -2,12 +2,13 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, space } from '@/src/theme';
-import { firstName, formatDistance, possessive } from '@/src/lib/format';
+import { firstName, formatDistance } from '@/src/lib/format';
 import { categoryLabel } from '@/src/lib/categories';
 import { Place } from '@/src/types';
 import { AppText } from '../ui/AppText';
 import { PressableScale } from '../ui/PressableScale';
 import { PlaceGlyph } from './PlaceGlyph';
+import { t } from '@/src/i18n';
 
 export interface PlaceRowProps {
   place: Place;
@@ -25,7 +26,7 @@ export interface PlaceRowProps {
  * how many people saved it. Haritaly has no ratings: a place is only ever saved because someone loves it.
  */
 export function PlaceRow({ place, isMine, onPress, distance, savedBy, isFavorite }: PlaceRowProps) {
-  const who = isMine ? 'Yours' : `${possessive(firstName(place.user))} pick`;
+  const who = isMine ? t.placeRow.yours : t.format.pickOf(firstName(place.user));
   const meta = [place.category && categoryLabel(place.category), who].filter(Boolean).join(' · ');
   const shared = savedBy !== undefined && savedBy > 1;
   const away = formatDistance(distance);
@@ -36,7 +37,7 @@ export function PlaceRow({ place, isMine, onPress, distance, savedBy, isFavorite
       scaleTo={0.985}
       dimTo={0.75}
       accessibilityRole="button"
-      accessibilityLabel={[place.name, meta, shared && `saved by ${savedBy} people`, away && `${away} away`]
+      accessibilityLabel={[place.name, meta, shared && t.placeRow.savedByPeople(savedBy), away && t.common.away(away)]
         .filter(Boolean)
         .join(', ')}
       style={styles.row}
@@ -49,7 +50,7 @@ export function PlaceRow({ place, isMine, onPress, distance, savedBy, isFavorite
           </AppText>
           {isFavorite && <Ionicons name="heart" size={13} color={colors.favorite} />}
           {place.isPrivate && (
-            <Ionicons name="lock-closed" size={12} color={colors.textTertiary} accessibilityLabel="Only you can see this place" />
+            <Ionicons name="lock-closed" size={12} color={colors.textTertiary} accessibilityLabel={t.common.onlyYouCanSee} />
           )}
         </View>
         <AppText variant="footnote" tone="secondary" numberOfLines={1}>

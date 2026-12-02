@@ -17,6 +17,7 @@ import { colors } from '@/src/theme';
 import { Photo } from '@/src/types';
 import { AppText } from '../ui/AppText';
 import { IconButton } from '../ui/IconButton';
+import { t } from '@/src/i18n';
 
 const pageOf = (e: NativeSyntheticEvent<NativeScrollEvent>, width: number) =>
   Math.round(e.nativeEvent.contentOffset.x / width);
@@ -40,7 +41,7 @@ export function PhotoCarousel({ photos, height = 320 }: { photos: Photo[]; heigh
           <Pressable
             onPress={() => setViewerAt(index)}
             accessibilityRole="imagebutton"
-            accessibilityLabel={`Photo ${index + 1} of ${photos.length}. Opens full screen`}
+            accessibilityLabel={t.gallery.photoLabel(index + 1, photos.length)}
           >
             <Image source={{ uri: assetUrl(item.url) }} style={{ width, height, backgroundColor: colors.fill }} />
           </Pressable>
@@ -91,9 +92,9 @@ export function PhotoViewer({ photos, startAt, onClose }: { photos: Photo[]; sta
         />
         <View style={[styles.viewerBar, { top: insets.top + 8 }]}>
           <AppText variant="subheadMedium" style={styles.viewerCount}>
-            {photos.length > 1 ? `${page + 1} of ${photos.length}` : ''}
+            {photos.length > 1 ? t.gallery.counter(page + 1, photos.length) : ''}
           </AppText>
-          <IconButton icon="close" accessibilityLabel="Close photo" onPress={onClose} color="#fff" size={40} style={styles.viewerClose} variant="plain" />
+          <IconButton icon="close" accessibilityLabel={t.gallery.close} onPress={onClose} color="#fff" size={40} style={styles.viewerClose} variant="plain" />
         </View>
       </View>
     </Modal>

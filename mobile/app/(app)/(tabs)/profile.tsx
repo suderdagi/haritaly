@@ -23,6 +23,7 @@ import {
   useScrollTitle,
 } from '@/src/components/ui';
 import { DeleteAccountModal } from '@/src/components/DeleteAccountModal/DeleteAccountModal';
+import { t } from '@/src/i18n';
 
 interface Stats {
   places: number | null;
@@ -55,10 +56,10 @@ export default function ProfileScreen() {
   );
 
   const logOut = () => {
-    Alert.alert('Log out of Haritaly?', undefined, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t.profile.logOutTitle, undefined, [
+      { text: t.common.cancel, style: 'cancel' },
       {
-        text: 'Log Out',
+        text: t.profile.logOut,
         style: 'destructive',
         onPress: async () => {
           await signOut();
@@ -72,18 +73,18 @@ export default function ProfileScreen() {
     setShowDeleteAccount(false);
     await signOut();
     router.replace('/(auth)/login');
-    Alert.alert('Account deleted', 'Your account and everything in it have been deleted.');
+    Alert.alert(t.common.accountDeleted, t.common.accountDeletedMessage);
   };
 
   if (!user) return null;
 
-  const locationValue = locationStatus === 'granted' ? 'On' : locationStatus === 'denied' ? 'Off' : 'Not set';
+  const locationValue = locationStatus === 'granted' ? 'on' : locationStatus === 'denied' ? 'off' : 'notSet';
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Profile" scrollY={scrollY} />
+      <ScreenHeader title={t.profile.title} scrollY={scrollY} />
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={styles.content}>
-        <LargeTitle title="Profile" />
+        <LargeTitle title={t.profile.title} />
 
         {/* Who you are */}
         <View style={styles.identity}>
@@ -104,21 +105,21 @@ export default function ProfileScreen() {
         ) : (
           <PressableScale onPress={() => router.push('/edit-profile')} style={styles.bioPrompt} accessibilityRole="button">
             <AppText variant="callout" tone="accent">
-              Add a short bio so friends know it’s you
+              {t.profile.addBio}
             </AppText>
           </PressableScale>
         )}
 
         <View style={styles.stats}>
-          <Stat value={stats.places} label="Places" onPress={() => router.navigate('/map')} />
+          <Stat value={stats.places} label={t.profile.statPlaces} onPress={() => router.navigate('/map')} />
           <View style={styles.statDivider} />
-          <Stat value={stats.friends} label="Friends" onPress={() => router.navigate('/friends')} />
+          <Stat value={stats.friends} label={t.profile.statFriends} onPress={() => router.navigate('/friends')} />
           <View style={styles.statDivider} />
-          <Stat value={stats.favorites} label="Favorites" onPress={() => router.navigate('/favorites')} />
+          <Stat value={stats.favorites} label={t.profile.statFavorites} onPress={() => router.navigate('/favorites')} />
         </View>
 
         <Button
-          title="Edit Profile"
+          title={t.profile.editProfile}
           icon="create-outline"
           variant="secondary"
           size="md"
@@ -127,41 +128,41 @@ export default function ProfileScreen() {
         />
 
         <View style={styles.block}>
-          <SectionHeader title="Privacy & safety" />
+          <SectionHeader title={t.profile.privacySafety} />
           <ListGroup>
             <ListRow
               icon="shield-half-outline"
               tint="accent"
-              title="Privacy & visibility"
-              subtitle={`Location ${locationValue.toLowerCase()} · who sees your places`}
+              title={t.profile.privacyVisibility}
+              subtitle={t.profile.privacySubtitle(locationValue)}
               onPress={() => router.push('/privacy')}
             />
-            <ListRow icon="ban-outline" title="Blocked people" onPress={() => router.push('/blocked-users')} />
+            <ListRow icon="ban-outline" title={t.common.blockedPeople} onPress={() => router.push('/blocked-users')} />
           </ListGroup>
         </View>
 
         <View style={styles.block}>
-          <SectionHeader title="Help & legal" />
+          <SectionHeader title={t.profile.helpLegal} />
           <ListGroup>
-            <ListRow icon="help-buoy-outline" title="Help & Support" onPress={() => openWebPage('/support')} />
-            <ListRow icon="shield-checkmark-outline" title="Privacy Policy" onPress={() => openWebPage('/privacy')} />
-            <ListRow icon="document-text-outline" title="Terms of Use" onPress={() => openWebPage('/terms')} />
+            <ListRow icon="help-buoy-outline" title={t.profile.helpSupport} onPress={() => openWebPage('/support')} />
+            <ListRow icon="shield-checkmark-outline" title={t.common.privacyPolicy} onPress={() => openWebPage('/privacy')} />
+            <ListRow icon="document-text-outline" title={t.common.termsOfUse} onPress={() => openWebPage('/terms')} />
           </ListGroup>
         </View>
 
         <View style={styles.block}>
           <ListGroup>
-            <ListRow icon="log-out-outline" title="Log Out" onPress={logOut} chevron={false} />
+            <ListRow icon="log-out-outline" title={t.profile.logOut} onPress={logOut} chevron={false} />
             <ListRow
               icon="trash-outline"
-              title="Delete Account"
+              title={t.common.deleteAccount}
               destructive
               onPress={() => setShowDeleteAccount(true)}
               chevron={false}
             />
           </ListGroup>
           <AppText variant="footnote" tone="tertiary" style={styles.footnote}>
-            Deleting your account removes your places, photos, favorites and friendships for good.
+            {t.profile.deleteNote}
           </AppText>
         </View>
 
@@ -185,7 +186,7 @@ function Stat({ value, label, onPress }: { value: number | null; label: string; 
       onPress={onPress}
       style={styles.stat}
       accessibilityRole="button"
-      accessibilityLabel={`${value ?? 'Unknown number of'} ${label}`}
+      accessibilityLabel={t.profile.statLabel(value, label)}
     >
       <AppText variant="title2">{value ?? '–'}</AppText>
       <AppText variant="caption" tone="secondary">

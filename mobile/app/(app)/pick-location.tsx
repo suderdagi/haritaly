@@ -14,6 +14,7 @@ import { setPendingLocation } from '@/src/lib/pendingLocation';
 import { MapRegion } from '@/src/types';
 import { AppText, Button, IconButton } from '@/src/components/ui';
 import { MarkerArt, TIP_OFFSET } from '@/src/components/map/MarkerArt';
+import { t } from '@/src/i18n';
 
 const ISTANBUL = { latitude: 41.0369, longitude: 28.985 };
 
@@ -138,7 +139,7 @@ export default function PickLocationScreen() {
                 setQuery(value);
                 setNotFound(false);
               }}
-              placeholder="Search for an address"
+              placeholder={t.pickLocation.searchPlaceholder}
               placeholderTextColor={colors.textTertiary}
               selectionColor={colors.accent}
               returnKeyType="search"
@@ -146,16 +147,16 @@ export default function PickLocationScreen() {
               autoCorrect={false}
               clearButtonMode="while-editing"
               style={styles.searchInput}
-              accessibilityLabel="Search for an address"
+              accessibilityLabel={t.pickLocation.searchPlaceholder}
             />
             {searching && <ActivityIndicator size="small" color={colors.textSecondary} />}
           </View>
         </View>
-        <IconButton icon="close" variant="glass" size={46} iconSize={22} accessibilityLabel="Cancel" onPress={() => router.back()} />
+        <IconButton icon="close" variant="glass" size={46} iconSize={22} accessibilityLabel={t.common.cancel} onPress={() => router.back()} />
       </View>
       {notFound && (
         <View style={[styles.notice, { top: insets.top + 60 }]}>
-          <AppText variant="footnote">No address found for “{query.trim()}”. Try adding the city.</AppText>
+          <AppText variant="footnote">{t.pickLocation.notFound(query.trim())}</AppText>
         </View>
       )}
 
@@ -164,7 +165,7 @@ export default function PickLocationScreen() {
         variant="glass"
         size={44}
         iconSize={20}
-        accessibilityLabel="Go to my location"
+        accessibilityLabel={t.pickLocation.goToMyLocation}
         onPress={locate}
         style={[styles.locate, { bottom: 196 + insets.bottom }]}
       />
@@ -172,17 +173,17 @@ export default function PickLocationScreen() {
       {/* Confirm */}
       <View style={[styles.card, { paddingBottom: Math.max(insets.bottom, space.md) + space.xs }]}>
         <AppText variant="overline" tone="secondary">
-          Place it here
+          {t.pickLocation.placeItHere}
         </AppText>
         <View style={styles.addressRow}>
           <AppText variant="headline" numberOfLines={2} style={styles.address}>
-            {address ?? (resolving ? 'Finding the address…' : 'Dropped pin')}
+            {address ?? (resolving ? t.pickLocation.findingAddress : t.map.droppedPin)}
           </AppText>
         </View>
         <AppText variant="footnote" tone="tertiary">
           {center.latitude.toFixed(5)}, {center.longitude.toFixed(5)}
         </AppText>
-        <Button title="Use This Location" onPress={confirm} fullWidth haptic style={styles.confirm} />
+        <Button title={t.pickLocation.useThisLocation} onPress={confirm} fullWidth haptic style={styles.confirm} />
       </View>
     </View>
   );

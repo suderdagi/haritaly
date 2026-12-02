@@ -8,6 +8,7 @@ import { formatDate } from '@/src/lib/format';
 import { haptics } from '@/src/lib/haptics';
 import { BlockedUser, displayName } from '@/src/types';
 import { AppText, Avatar, Button, EmptyState, ListGroup, ListRow, SkeletonRow } from '@/src/components/ui';
+import { t } from '@/src/i18n';
 
 const AVATAR = 40;
 
@@ -36,12 +37,12 @@ export default function BlockedUsersScreen() {
 
   const unblock = (person: BlockedUser) => {
     Alert.alert(
-      `Unblock ${displayName(person)}?`,
-      'They will be able to find you and send you a friend request again. You won’t become friends automatically.',
+      t.blocked.unblockTitle(displayName(person)),
+      t.blocked.unblockMessage,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t.common.cancel, style: 'cancel' },
         {
-          text: 'Unblock',
+          text: t.blocked.unblock,
           onPress: async () => {
             setBusy(person.id);
             try {
@@ -49,7 +50,7 @@ export default function BlockedUsersScreen() {
               haptics.success();
               setUsers((prev) => prev.filter((u) => u.id !== person.id));
             } catch (error) {
-              Alert.alert('Couldn’t unblock', getErrorMessage(error, 'Please try again.'));
+              Alert.alert(t.blocked.unblockError, getErrorMessage(error, t.common.pleaseTryAgain));
             } finally {
               setBusy(null);
             }
@@ -62,8 +63,7 @@ export default function BlockedUsersScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <AppText variant="callout" tone="secondary" style={styles.intro}>
-        Blocked people can’t see your places, send you friend requests or find you in search. They aren’t told
-        that you blocked them.
+        {t.blocked.intro}
       </AppText>
 
       {loading ? (
@@ -75,9 +75,9 @@ export default function BlockedUsersScreen() {
       ) : failed ? (
         <EmptyState
           icon="cloud-offline-outline"
-          title="Couldn’t load this list"
-          message="Check your connection and try again."
-          actionLabel="Try again"
+          title={t.blocked.loadError}
+          message={t.common.checkConnection}
+          actionLabel={t.common.tryAgain}
           onAction={() => {
             setLoading(true);
             load();
@@ -87,8 +87,8 @@ export default function BlockedUsersScreen() {
         <EmptyState
           icon="shield-checkmark-outline"
           tint="accent"
-          title="No one is blocked"
-          message="If someone bothers you, open their profile or one of their places and choose Block."
+          title={t.blocked.emptyTitle}
+          message={t.blocked.emptyMessage}
         />
       ) : (
         <ListGroup separatorInset={space.md + AVATAR + space.sm}>
@@ -96,11 +96,11 @@ export default function BlockedUsersScreen() {
             <ListRow
               key={person.id}
               title={displayName(person)}
-              subtitle={`Blocked ${formatDate(person.blockedAt) ?? ''}`.trim()}
+              subtitle={t.blocked.blockedOn(formatDate(person.blockedAt))}
               leading={<Avatar user={person} size={AVATAR} />}
               trailing={
                 <Button
-                  title="Unblock"
+                  title={t.blocked.unblock}
                   size="sm"
                   variant="secondary"
                   loading={busy === person.id}

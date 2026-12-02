@@ -2,12 +2,12 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { colors, space } from '@/src/theme';
 import { distanceInMeters, Coordinates } from '@/src/lib/geo';
-import { plural } from '@/src/lib/format';
 import { Spot } from '@/src/lib/spots';
 import { LocationStatus } from '@/src/store/location';
 import { AppText } from '../ui/AppText';
 import { PlaceRow } from '../place/PlaceRow';
 import { LocationCard } from './LocationCard';
+import { t } from '@/src/i18n';
 
 const MAX_ROWS = 40;
 
@@ -52,19 +52,17 @@ export function AreaSheet({
     <View>
       <View style={styles.header} onLayout={(e) => onHeaderLayout?.(e.nativeEvent.layout.height)}>
         <View style={styles.headerText}>
-          <AppText variant="title3">{filterLabel ?? (nearUser ? 'Around you' : 'In this area')}</AppText>
+          <AppText variant="title3">{filterLabel ?? (nearUser ? t.map.aroundYou : t.map.inThisArea)}</AppText>
           <AppText variant="subhead" tone="secondary" style={styles.subtitle}>
-            {totalInView === 0
-              ? 'No saved places here yet'
-              : `${plural(totalInView, 'place')}${friendsCount ? ` · ${friendsCount} from friends` : ''}`}
+            {totalInView === 0 ? t.map.noPlacesHere : t.map.areaSummary(totalInView, friendsCount)}
           </AppText>
         </View>
         {loading ? (
           <ActivityIndicator size="small" color={colors.textTertiary} />
         ) : (
-          <View style={styles.legend} accessible accessibilityLabel="Green markers are yours, lavender are friends'">
-            <Legend color={colors.markerMine} label="Yours" />
-            <Legend color={colors.markerFriend} label="Friends" />
+          <View style={styles.legend} accessible accessibilityLabel={t.map.legendLabel}>
+            <Legend color={colors.markerMine} label={t.map.yours} />
+            <Legend color={colors.markerFriend} label={t.common.friends} />
           </View>
         )}
       </View>
@@ -78,8 +76,7 @@ export function AreaSheet({
       {sorted.length === 0 ? (
         <View style={styles.empty}>
           <AppText variant="callout" tone="secondary">
-            Move the map to explore, or touch and hold anywhere to save a place there. Places your friends save show
-            up here too.
+            {t.map.emptyArea}
           </AppText>
         </View>
       ) : (

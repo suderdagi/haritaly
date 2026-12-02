@@ -31,6 +31,7 @@ import { chooseOption } from '@/src/utils/chooseOption';
 import { Photo, Place } from '@/src/types';
 import { AppText, Button, Chip, PressableScale, Segmented, TextField } from '@/src/components/ui';
 import { LocationPreview } from '@/src/components/place/LocationPreview';
+import { t } from '@/src/i18n';
 
 const MAX_PHOTOS = 5;
 
@@ -117,7 +118,7 @@ export default function AddPlaceScreen() {
         setExistingPhotos(place.photos ?? []);
       })
       .catch((error) => {
-        Alert.alert('Could not open this place', getErrorMessage(error, 'Please try again.'));
+        Alert.alert(t.addPlace.openError, getErrorMessage(error, t.common.pleaseTryAgain));
         router.back();
       })
       .finally(() => setLoadingPlace(false));
@@ -161,9 +162,9 @@ export default function AddPlaceScreen() {
     (addressTouched.current && address !== initialAddress) ||
     (editingId !== null && location !== initialLocation);
   usePreventRemove(dirty && !saving, ({ data }) => {
-    Alert.alert(editingId ? 'Discard your changes?' : 'Discard this place?', undefined, [
-      { text: 'Keep editing', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+    Alert.alert(editingId ? t.addPlace.discardChanges : t.addPlace.discardPlace, undefined, [
+      { text: t.addPlace.keepEditing, style: 'cancel' },
+      { text: t.addPlace.discard, style: 'destructive', onPress: () => navigation.dispatch(data.action) },
     ]);
   });
 
@@ -192,9 +193,9 @@ export default function AddPlaceScreen() {
   const takePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Camera access is off', 'Allow camera access in Settings to take photos of places.', [
-        { text: 'Not now', style: 'cancel' },
-        { text: 'Open Settings', onPress: () => Linking.openSettings() },
+      Alert.alert(t.addPlace.cameraOffTitle, t.addPlace.cameraOffMessage, [
+        { text: t.common.notNow, style: 'cancel' },
+        { text: t.common.openSettings, onPress: () => Linking.openSettings() },
       ]);
       return;
     }
@@ -204,12 +205,12 @@ export default function AddPlaceScreen() {
 
   const addPhotos = () => {
     if (roomLeft <= 0) {
-      Alert.alert('That’s the limit', `You can add up to ${MAX_PHOTOS} photos at a time.`);
+      Alert.alert(t.addPlace.photoLimitTitle, t.addPlace.photoLimitMessage(MAX_PHOTOS));
       return;
     }
-    chooseOption('Add photos', [
-      { label: 'Take Photo', onPress: takePhoto },
-      { label: 'Choose from Library', onPress: pickFromLibrary },
+    chooseOption(t.addPlace.addPhotos, [
+      { label: t.addPlace.takePhoto, onPress: takePhoto },
+      { label: t.addPlace.chooseFromLibrary, onPress: pickFromLibrary },
     ]);
   };
 
@@ -218,15 +219,15 @@ export default function AddPlaceScreen() {
   const save = async () => {
     const name = form.name.trim();
     if (!name) {
-      setNameError('Give the place a name');
+      setNameError(t.addPlace.nameRequired);
       haptics.warning();
       return;
     }
     if (!location) {
       haptics.warning();
-      Alert.alert('Where is it?', 'Choose the location of this place first.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Choose on Map', onPress: openPicker },
+      Alert.alert(t.addPlace.whereIsIt, t.addPlace.chooseLocationFirst, [
+        { text: t.common.cancel, style: 'cancel' },
+        { text: t.addPlace.chooseOnMap, onPress: openPicker },
       ]);
       return;
     }
@@ -249,7 +250,7 @@ export default function AddPlaceScreen() {
       place = editingId ? await placesAPI.updatePlace(editingId, details) : await placesAPI.createPlace(details);
     } catch (error) {
       setSaving(false);
-      Alert.alert('Could not save', getErrorMessage(error, 'Please try again.'));
+      Alert.alert(t.addPlace.saveError, getErrorMessage(error, t.common.pleaseTryAgain));
       return;
     }
 
@@ -260,10 +261,7 @@ export default function AddPlaceScreen() {
         await placesAPI.uploadPhotos(place.id, [await preparePhoto(photo, index)]);
       }
     } catch (error) {
-      Alert.alert(
-        'Place saved',
-        `Some photos could not be uploaded (${getErrorMessage(error, 'unknown error')}). You can add them again by editing the place.`
-      );
+      Alert.alert(t.addPlace.savedTitle, t.addPlace.photosFailed(getErrorMessage(error, t.addPlace.unknownError)));
     }
 
     haptics.success();
@@ -285,7 +283,7 @@ export default function AddPlaceScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}
     >
-      <Stack.Screen options={{ title: editingId ? 'Edit place' : 'New place' }} />
+      <Stack.Screen options={{ title: editingId ? t.screens.editPlace : t.screens.newPlace }} />
 
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: 120 + insets.bottom }]}
@@ -294,19 +292,19 @@ export default function AddPlaceScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Where */}
-        <Section title="Location">
+        <Section title={t.addPlace.sectionLocation}>
           {location ? (
             <View>
-              <PressableScale onPress={openPicker} scaleTo={0.985} accessibilityRole="button" accessibilityLabel="Change location">
+              <PressableScale onPress={openPicker} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={t.addPlace.changeLocation}>
                 <LocationPreview point={location} icon={form.category ? categoryIcon(form.category) : 'add'} />
                 <View style={styles.changeBadge}>
                   <Ionicons name="move-outline" size={14} color={colors.text} />
-                  <AppText variant="caption">Adjust</AppText>
+                  <AppText variant="caption">{t.addPlace.adjust}</AppText>
                 </View>
               </PressableScale>
               <TextField
                 icon="location-outline"
-                placeholder="Address (optional)"
+                placeholder={t.addPlace.addressOptional}
                 value={form.address}
                 onChangeText={(value) => {
                   addressTouched.current = true;
@@ -326,15 +324,15 @@ export default function AddPlaceScreen() {
                 )}
               </View>
               <AppText variant="headline" align="center">
-                {locating ? 'Finding where you are…' : 'Where is it?'}
+                {locating ? t.addPlace.findingYou : t.addPlace.whereIsIt}
               </AppText>
               <AppText variant="footnote" tone="secondary" align="center" style={styles.whereText}>
-                Search for an address or move a pin on the map. You can also use where you are now.
+                {t.addPlace.whereHint}
               </AppText>
               <View style={styles.whereButtons}>
-                <Button title="Choose on Map" icon="map-outline" size="md" onPress={openPicker} />
+                <Button title={t.addPlace.chooseOnMap} icon="map-outline" size="md" onPress={openPicker} />
                 {locationStatus !== 'denied' && (
-                  <Button title="Use My Location" icon="navigate-outline" size="md" variant="secondary" onPress={useCurrentLocation} />
+                  <Button title={t.addPlace.useMyLocation} icon="navigate-outline" size="md" variant="secondary" onPress={useCurrentLocation} />
                 )}
               </View>
             </View>
@@ -342,9 +340,9 @@ export default function AddPlaceScreen() {
         </Section>
 
         {/* What */}
-        <Section title="About">
+        <Section title={t.addPlace.sectionAbout}>
           <TextField
-            placeholder="Name of the place"
+            placeholder={t.addPlace.namePlaceholder}
             value={form.name}
             onChangeText={(value) => {
               setNameError(null);
@@ -354,7 +352,7 @@ export default function AddPlaceScreen() {
             maxLength={100}
             autoCapitalize="words"
             returnKeyType="done"
-            accessibilityLabel="Name"
+            accessibilityLabel={t.addPlace.nameLabel}
             style={styles.nameInput}
           />
           <View style={styles.chips}>
@@ -371,17 +369,17 @@ export default function AddPlaceScreen() {
           </View>
         </Section>
 
-        <Section title="What to order">
+        <Section title={t.addPlace.sectionOrder}>
           <TextField
             icon="restaurant-outline"
-            placeholder="Favorite dish"
+            placeholder={t.addPlace.favoriteDish}
             value={form.favoriteFood}
             onChangeText={(value) => update('favoriteFood', value)}
             maxLength={100}
           />
           <TextField
             icon="cafe-outline"
-            placeholder="Favorite drink"
+            placeholder={t.addPlace.favoriteDrink}
             value={form.favoriteDrink}
             onChangeText={(value) => update('favoriteDrink', value)}
             maxLength={100}
@@ -389,9 +387,9 @@ export default function AddPlaceScreen() {
           />
         </Section>
 
-        <Section title="Notes">
+        <Section title={t.addPlace.sectionNotes}>
           <TextField
-            placeholder="What should a friend know before going?"
+            placeholder={t.addPlace.notesPlaceholder}
             value={form.notes}
             onChangeText={(value) => update('notes', value)}
             multiline
@@ -400,7 +398,7 @@ export default function AddPlaceScreen() {
           />
         </Section>
 
-        <Section title="Photos">
+        <Section title={t.addPlace.sectionPhotos}>
           <View style={styles.photos}>
             {existingPhotos.map((photo) => (
               <Image key={`old-${photo.id}`} source={{ uri: assetUrl(photo.url) }} style={styles.photo} />
@@ -412,7 +410,7 @@ export default function AddPlaceScreen() {
                   onPress={() => setPhotos((prev) => prev.filter((_, i) => i !== index))}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove photo ${index + 1}`}
+                  accessibilityLabel={t.addPlace.removePhoto(index + 1)}
                   style={styles.removePhoto}
                 >
                   <Ionicons name="close" size={14} color={colors.textInverse} />
@@ -420,32 +418,30 @@ export default function AddPlaceScreen() {
               </View>
             ))}
             {roomLeft > 0 && (
-              <PressableScale onPress={addPhotos} scaleTo={0.96} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel="Add photos">
+              <PressableScale onPress={addPhotos} scaleTo={0.96} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel={t.addPlace.addPhotos}>
                 <Ionicons name="camera-outline" size={22} color={colors.textSecondary} />
                 <AppText variant="caption" tone="secondary">
-                  Add
+                  {t.addPlace.addPhotoShort}
                 </AppText>
               </PressableScale>
             )}
           </View>
         </Section>
 
-        <Section title="Who can see it">
+        <Section title={t.addPlace.sectionVisibility}>
           <Segmented
-            accessibilityLabel="Who can see this place"
+            accessibilityLabel={t.addPlace.visibilityLabel}
             value={form.isPrivate ? 'private' : 'friends'}
             onChange={(v) => update('isPrivate', v === 'private')}
             options={[
-              { value: 'friends', label: 'Friends', icon: 'people-outline' },
-              { value: 'private', label: 'Only me', icon: 'lock-closed-outline' },
+              { value: 'friends', label: t.common.friends, icon: 'people-outline' },
+              { value: 'private', label: t.common.onlyMe, icon: 'lock-closed-outline' },
             ]}
           />
           <AppText variant="footnote" tone="secondary" style={styles.visibilityNote}>
-            {form.isPrivate
-              ? 'Only you can see this place. It stays off your friends’ maps, searches and favorites.'
-              : 'Your friends can see this place with your notes and photos. Your own location is never shared.'}{' '}
+            {form.isPrivate ? t.addPlace.privateNote : t.addPlace.friendsNote}{' '}
             <AppText variant="footnote" tone="accent" style={styles.link} onPress={() => router.push('/privacy')} accessibilityRole="link">
-              Privacy settings
+              {t.addPlace.privacySettings}
             </AppText>
           </AppText>
         </Section>
@@ -455,7 +451,7 @@ export default function AddPlaceScreen() {
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
         <BlurView intensity={30} tint="light" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(247, 245, 240, 0.86)' }]} />
         <Button
-          title={editingId ? 'Save changes' : 'Save place'}
+          title={editingId ? t.addPlace.saveChanges : t.addPlace.savePlace}
           onPress={save}
           loading={saving}
           fullWidth

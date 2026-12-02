@@ -70,8 +70,20 @@
           "cameraPermission": "Haritaly uses the camera so you can take photos of the places you save.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "tr"],
+            "android": ["en", "tr"]
+          }
+        }
       ]
     ],
+    "locales": {
+      "tr": "./locales/tr.json"
+    },
     "extra": {
       "eas": {
         "projectId": "eff177a2-6107-489e-b010-a17376a599ce"

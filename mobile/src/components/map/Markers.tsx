@@ -3,10 +3,11 @@ import { Animated, StyleSheet, View } from 'react-native';
 import { Marker } from 'react-native-maps';
 import { colors, shadow } from '@/src/theme';
 import { categoryIcon, categoryLabel } from '@/src/lib/categories';
-import { firstName, possessive } from '@/src/lib/format';
+import { firstName } from '@/src/lib/format';
 import { Cluster, Spot } from '@/src/lib/spots';
 import { AppText } from '../ui/AppText';
 import { MARKER_BOX, MarkerArt, TIP_OFFSET, TIP_Y } from './MarkerArt';
+import { t } from '@/src/i18n';
 
 /**
  * Map markers. The drawing lives in MarkerArt; this file places it on the map.
@@ -44,10 +45,10 @@ export function SpotMarker({
 }) {
   const scale = useSelectionScale(selected);
   const who = spot.hasMine
-    ? 'Your place'
+    ? t.map.yourPlace
     : spot.people > 1
-      ? `Saved by ${spot.people} friends`
-      : `${possessive(firstName(spot.primary.user))} pick`;
+      ? t.map.savedByFriends(spot.people)
+      : t.format.pickOf(firstName(spot.primary.user));
 
   return (
     <Marker
@@ -114,7 +115,7 @@ export function ClusterMarker({ cluster, onPress }: { cluster: Cluster; onPress:
         style={styles.clusterBox}
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`${cluster.spots.length} places here: ${mine} yours, ${friends} from friends. Zoom in`}
+        accessibilityLabel={t.map.clusterLabel(cluster.spots.length, mine, friends)}
       >
         <View style={[styles.cluster, { width: size, height: size, borderRadius: size / 2 }]}>
           <AppText variant="headline" maxFontSizeMultiplier={1}>
@@ -135,7 +136,7 @@ export function ClusterMarker({ cluster, onPress }: { cluster: Cluster; onPress:
 export function DraftMarker({ coordinate }: { coordinate: { latitude: number; longitude: number } }) {
   return (
     <Marker coordinate={coordinate} centerOffset={TIP_OFFSET} anchor={TIP_ANCHOR} zIndex={102} tracksViewChanges={false}>
-      <View accessible accessibilityLabel="Dropped pin" style={{ transform: [{ scale: SELECTED_SCALE }], transformOrigin: `50% ${TIP_Y}px 0` }}>
+      <View accessible accessibilityLabel={t.map.droppedPin} style={{ transform: [{ scale: SELECTED_SCALE }], transformOrigin: `50% ${TIP_Y}px 0` }}>
         <MarkerArt kind="mine" icon="add" selected />
       </View>
     </Marker>

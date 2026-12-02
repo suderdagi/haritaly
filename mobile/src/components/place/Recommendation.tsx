@@ -2,12 +2,13 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, space } from '@/src/theme';
-import { firstName, formatDate, possessive } from '@/src/lib/format';
+import { firstName, formatDate } from '@/src/lib/format';
 import { IconName } from '@/src/lib/categories';
 import { displayName, Place } from '@/src/types';
 import { AppText } from '../ui/AppText';
 import { Avatar } from '../ui/Avatar';
 import { PressableScale } from '../ui/PressableScale';
+import { t } from '@/src/i18n';
 
 /**
  * Who recommends a place, in their own words: their face, their note and what to order. There is no star
@@ -26,7 +27,7 @@ export function RecommendationCard({
 }) {
   const large = size === 'large';
   const person = place.user;
-  const title = isMine ? 'Your pick' : `${possessive(firstName(person))} pick`;
+  const title = isMine ? t.recommendation.yourPick : t.format.pickOf(firstName(person));
   const date = formatDate(place.createdAt);
   const tint = isMine ? styles.mine : styles.friend;
   const picks = [
@@ -43,7 +44,7 @@ export function RecommendationCard({
         style={styles.head}
         accessibilityRole={onPressPerson ? 'button' : undefined}
         accessibilityLabel={`${title}${person && !isMine ? `, ${displayName(person)}` : ''}`}
-        accessibilityHint={onPressPerson ? 'Opens their profile' : undefined}
+        accessibilityHint={onPressPerson ? t.recommendation.opensProfile : undefined}
       >
         {person && <Avatar user={person} size={large ? 44 : 34} ring />}
         <View style={styles.headText}>
@@ -51,7 +52,7 @@ export function RecommendationCard({
             {title}
           </AppText>
           <AppText variant="footnote" tone="secondary" numberOfLines={2}>
-            {[!isMine && person ? displayName(person) : null, date && `${isMine ? 'Saved' : 'Recommended'} ${date}`]
+            {[!isMine && person ? displayName(person) : null, date && (isMine ? t.recommendation.saved(date) : t.recommendation.recommended(date))]
               .filter(Boolean)
               .join(' · ')}
           </AppText>

@@ -7,9 +7,10 @@ import { Button } from '../ui/Button';
 import { placesAPI } from '@/src/api/places';
 import { getErrorMessage } from '@/src/api/client';
 import { getAppConfig } from '@/src/api/config';
-import { AI_CONSENT_MESSAGE, hasAiConsent, setAiConsent } from '@/src/utils/aiConsent';
+import { hasAiConsent, setAiConsent } from '@/src/utils/aiConsent';
 import { openWebPage } from '@/src/utils/openWebPage';
 import { PlaceSummary } from '@/src/types';
+import { t } from '@/src/i18n';
 
 /**
  * "What friends say" card. The summary is only requested when the user taps the button,
@@ -36,7 +37,7 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
     try {
       setSummary(await placesAPI.getPlaceSummary(placeId));
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not create a summary'));
+      setError(getErrorMessage(err, t.ai.error));
     } finally {
       setLoading(false);
     }
@@ -48,11 +49,11 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
       load();
       return;
     }
-    Alert.alert('Share with OpenAI?', AI_CONSENT_MESSAGE, [
-      { text: 'Privacy Policy', onPress: () => openWebPage('/privacy') },
-      { text: 'Not now', style: 'cancel' },
+    Alert.alert(t.ai.consentTitle, t.ai.consentMessage, [
+      { text: t.common.privacyPolicy, onPress: () => openWebPage('/privacy') },
+      { text: t.common.notNow, style: 'cancel' },
       {
-        text: 'Allow',
+        text: t.ai.allow,
         onPress: async () => {
           await setAiConsent(true);
           load();
@@ -71,7 +72,7 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
         <View style={styles.badge}>
           <Ionicons name="sparkles" size={14} color={colors.social} />
         </View>
-        <AppText variant="headline">What friends say</AppText>
+        <AppText variant="headline">{t.ai.title}</AppText>
       </View>
 
       {loading ? (
@@ -93,22 +94,22 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
 
           {summary.mustTry.length > 0 && (
             <AppText variant="calloutMedium" style={styles.mustTry}>
-              Must try: {summary.mustTry.join(', ')}
+              {t.ai.mustTry(summary.mustTry.join(', '))}
             </AppText>
           )}
 
           <AppText variant="footnote" tone="tertiary" style={styles.footnote}>
-            AI summary of {summary.mentionCount} saved {summary.mentionCount === 1 ? 'entry' : 'entries'}
+            {t.ai.footnote(summary.mentionCount)}
           </AppText>
         </>
       ) : summary?.status === 'NOT_ENOUGH_DATA' ? (
         <AppText variant="callout" tone="secondary">
-          Not enough notes yet. Add yours, or wait for friends to save this place.
+          {t.ai.notEnough}
         </AppText>
       ) : (
         <>
           <AppText variant="callout" tone="secondary">
-            A short summary of the notes and favorites you and your friends saved here, written by OpenAI.
+            {t.ai.intro}
           </AppText>
           {error && (
             <AppText variant="footnote" tone="danger" style={styles.error}>
@@ -116,7 +117,7 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
             </AppText>
           )}
           <Button
-            title={error ? 'Try again' : 'Summarize with AI'}
+            title={error ? t.common.tryAgain : t.ai.summarize}
             icon="sparkles"
             variant="secondary"
             size="sm"

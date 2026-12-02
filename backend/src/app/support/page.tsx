@@ -41,7 +41,7 @@ export default function SupportPage() {
         app only uses your location while it is open. You can change this any time in the iPhone Settings app.
       </p>
 
-      <section lang="tr" className="lang-block">
+      <section id="tr" lang="tr" className="lang-block">
         <h2>Destek (Türkçe)</h2>
         <p>
           Yardıma mı ihtiyacınız var, bir hata mı buldunuz ya da bir kullanıcıyı mı şikâyet etmek istiyorsunuz?{' '}

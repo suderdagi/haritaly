@@ -5,11 +5,12 @@ import { colors, radius, shadow, space } from '@/src/theme';
 import { IconName } from '@/src/lib/categories';
 import { AppText } from './ui/AppText';
 import { Button } from './ui/Button';
+import { t } from '@/src/i18n';
 
 const POINTS: { icon: IconName; text: string }[] = [
-  { icon: 'map-outline', text: 'Centers the map on you and shows how far places are.' },
-  { icon: 'time-outline', text: 'Only while you use Haritaly, never in the background.' },
-  { icon: 'eye-off-outline', text: 'Never shown to your friends. They only see the places you choose to save.' },
+  { icon: 'map-outline', text: t.location.explainerCenter },
+  { icon: 'time-outline', text: t.location.explainerWhileUsing },
+  { icon: 'eye-off-outline', text: t.location.explainerNeverShown },
 ];
 
 /**
@@ -26,10 +27,10 @@ export function LocationExplainer({ visible, onContinue }: { visible: boolean; o
             <Ionicons name="navigate" size={24} color={colors.accent} />
           </View>
           <AppText variant="title2" align="center" accessibilityRole="header">
-            See what’s around you
+            {t.location.seeAround}
           </AppText>
           <AppText variant="callout" tone="secondary" align="center" style={styles.lead}>
-            Haritaly can use your location while the app is open.
+            {t.location.explainerLead}
           </AppText>
 
           <View style={styles.points}>
@@ -45,9 +46,9 @@ export function LocationExplainer({ visible, onContinue }: { visible: boolean; o
             ))}
           </View>
 
-          <Button title="Continue" onPress={onContinue} fullWidth haptic />
+          <Button title={t.common.continue} onPress={onContinue} fullWidth haptic />
           <AppText variant="footnote" tone="tertiary" align="center" style={styles.note}>
-            iOS asks next. You can change your answer any time in Settings.
+            {t.location.explainerNote}
           </AppText>
         </View>
       </View>
