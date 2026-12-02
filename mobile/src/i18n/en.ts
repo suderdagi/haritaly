@@ -1,0 +1,483 @@
+import type { Category } from '@/src/lib/categories';
+
+/** "Mert's pick", "James' pick" */
+const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
+
+/** "1 place", "3 places" */
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** "Ayşe", "Ayşe and Mert", "Ayşe, Mert and 2 others" */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  if (names.length === 3) return `${names[0]}, ${names[1]} and ${names[2]}`;
+  return `${names[0]}, ${names[1]} and ${names.length - 2} others`;
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * Every piece of text the app shows, in English. `tr.ts` has the same keys in Turkish; the type
+ * check fails if a key is missing there. Texts that need a name or a number are functions.
+ */
+export const en = {
+  format: {
+    dateLocale: 'en-GB',
+    decimalSeparator: '.',
+    thousandsSeparator: ',',
+    joinNames,
+    pickOf: (name: string) => `${possessive(name)} pick`,
+    places: (n: number) => count(n, 'place'),
+  },
+
+  common: {
+    cancel: 'Cancel',
+    save: 'Save',
+    delete: 'Delete',
+    share: 'Share',
+    close: 'Close',
+    continue: 'Continue',
+    notNow: 'Not now',
+    openSettings: 'Open Settings',
+    goBack: 'Go back',
+    tryAgain: 'Try again',
+    pleaseTryAgain: 'Please try again.',
+    checkConnection: 'Check your connection and try again.',
+    error: 'Error',
+    you: 'You',
+    aFriend: 'A friend',
+    friends: 'Friends',
+    onlyMe: 'Only me',
+    email: 'Email',
+    password: 'Password',
+    firstName: 'First name',
+    lastName: 'Last name',
+    blockedPeople: 'Blocked people',
+    privacyPolicy: 'Privacy Policy',
+    termsOfUse: 'Terms of Use',
+    deleteAccount: 'Delete Account',
+    accountDeleted: 'Account deleted',
+    accountDeletedMessage: 'Your account and everything in it have been deleted.',
+    onlyYouCanSee: 'Only you can see this place',
+    addToFavorites: 'Add to favorites',
+    removeFromFavorites: 'Remove from favorites',
+    couldNotUpdateFavorites: 'Could not update favorites',
+    couldNotOpenPage: 'Could not open the page',
+    away: (distance: string) => `${distance} away`,
+    block: (name: string) => `Block ${name}`,
+  },
+
+  errors: {
+    generic: 'Something went wrong',
+    offline: 'Could not reach the server. Check your connection.',
+  },
+
+  categories: {
+    place: 'Place',
+    allPlural: 'places',
+    labels: {
+      Restaurant: 'Restaurant',
+      Cafe: 'Café',
+      Bar: 'Bar',
+      Park: 'Park',
+      Museum: 'Museum',
+      Shop: 'Shop',
+      Hotel: 'Hotel',
+      Attraction: 'Attraction',
+      Other: 'Other',
+    } as Record<Category, string>,
+    plurals: {
+      Restaurant: 'restaurants',
+      Cafe: 'cafés',
+      Bar: 'bars',
+      Park: 'parks',
+      Museum: 'museums',
+      Shop: 'shops',
+      Hotel: 'hotels',
+      Attraction: 'sights',
+      Other: 'places',
+    } as Record<Category, string>,
+  },
+
+  tabs: {
+    map: 'Map',
+    friends: 'Friends',
+    favorites: 'Favorites',
+    profile: 'Profile',
+  },
+
+  screens: {
+    newPlace: 'New place',
+    editPlace: 'Edit place',
+    editProfile: 'Edit profile',
+    blockedPeople: 'Blocked people',
+    privacy: 'Privacy',
+  },
+
+  auth: {
+    welcomeBack: 'Welcome back',
+    loginSubtitle: 'The places your friends love, together on one calm map.',
+    logIn: 'Log In',
+    loginFailed: 'Login failed',
+    newToHaritaly: 'New to Haritaly?',
+    createAnAccount: 'Create an account',
+    createYourAccount: 'Create your account',
+    registerSubtitle: 'Save the places you love and see the ones your friends recommend.',
+    createAccount: 'Create Account',
+    registrationFailed: 'Registration failed',
+    passwordHint: (min: number) => `At least ${min} characters`,
+    passwordTooShort: (min: number) => `Your password needs at least ${min} characters.`,
+    // "By creating an account you agree to the [Terms of Use] and the [Privacy Policy]."
+    agreeBefore: 'By creating an account you agree to the ',
+    agreeMiddle: ' and the ',
+    agreeAfter: '.',
+    haveAccount: 'Already have an account?',
+    logInLink: 'Log in',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+  },
+
+  map: {
+    addPlace: 'Add a place',
+    showMyLocation: 'Show my location',
+    places: 'Places',
+    aroundYou: 'Around you',
+    inThisArea: 'In this area',
+    noPlacesHere: 'No saved places here yet',
+    areaSummary: (total: number, fromFriends: number) =>
+      `${count(total, 'place')}${fromFriends ? ` · ${fromFriends} from friends` : ''}`,
+    legendLabel: "Green markers are yours, lavender are friends'",
+    yours: 'Yours',
+    emptyArea:
+      'Move the map to explore, or touch and hold anywhere to save a place there. Places your friends save show up here too.',
+    droppedPin: 'Dropped pin',
+    removePin: 'Remove pin',
+    savePlaceHere: 'Save a place here',
+    filterAll: 'All',
+    allPlaces: 'All places',
+    yourPlaces: 'Your places',
+    friendsPlaces: "Friends' places",
+    categories: 'Categories',
+    // Sheet title when filters are on: "Your cafés", "Friends’ places", "Parks"
+    filterTitle: (owner: 'all' | 'mine' | 'friends', what: string) =>
+      owner === 'mine' ? `Your ${what}` : owner === 'friends' ? `Friends’ ${what}` : capitalize(what),
+    yourPlace: 'Your place',
+    savedByFriends: (n: number) => `Saved by ${n} friends`,
+    clusterLabel: (total: number, mine: number, friends: number) =>
+      `${total} places here: ${mine} yours, ${friends} from friends. Zoom in`,
+  },
+
+  search: {
+    pillLabel: 'Search places',
+    pillText: 'Search places and friends’ picks',
+    placeholder: 'Places, dishes, addresses',
+    label: 'Search',
+    hint: 'Search everything you and your friends saved: names, addresses, even a favorite dish.',
+    savedPlaces: 'Saved places',
+    noMatch: (query: string) => `No saved places match “${query}”.`,
+    onTheMap: 'On the map',
+    goTo: (query: string) => `Go to “${query}”`,
+    findOnMap: 'Find this address or area on the map',
+    addressNotFound: 'No address found. Try adding the city.',
+  },
+
+  location: {
+    seeAround: 'See what’s around you',
+    offTitle: 'Location is off',
+    offCard: 'You can still explore by moving the map or searching. Turn location on in Settings to see what’s near you.',
+    askCard:
+      'Haritaly uses your location only while you use the app, to center the map and sort places by distance. Friends never see it.',
+    explainerLead: 'Haritaly can use your location while the app is open.',
+    explainerCenter: 'Centers the map on you and shows how far places are.',
+    explainerWhileUsing: 'Only while you use Haritaly, never in the background.',
+    explainerNeverShown: 'Never shown to your friends. They only see the places you choose to save.',
+    explainerNote: 'iOS asks next. You can change your answer any time in Settings.',
+    turnedOffTitle: 'Location is turned off',
+    turnedOffMessage:
+      'To see places around you, allow Haritaly to use your location while you use the app. You can change this in Settings.',
+  },
+
+  placeSheet: {
+    entryOf: (name: string | null) => (name ? `${name}’s entry` : 'This entry'),
+    reportPlaceOrNote: 'Report Place or Note',
+    savedThis: (names: string[]) => `${joinNames(names)} saved this`,
+    reportOrBlockLabel: (name: string | null) => `Report or block, ${name ?? 'this entry'}`,
+    placePhoto: 'Place photo',
+    seeAllDetails: 'See all details',
+    reportInside: 'Report or block inside',
+  },
+
+  placeRow: {
+    yours: 'Yours',
+    savedByPeople: (n: number) => `saved by ${n} people`,
+  },
+
+  recommendation: {
+    yourPick: 'Your pick',
+    opensProfile: 'Opens their profile',
+    saved: (date: string) => `Saved ${date}`,
+    recommended: (date: string) => `Recommended ${date}`,
+  },
+
+  placeActions: {
+    directions: 'Directions',
+    directionsLabel: (distance: string | null) => (distance ? `Directions, ${distance} away` : 'Directions'),
+    opensMaps: 'Opens Apple Maps',
+  },
+
+  gallery: {
+    photoLabel: (index: number, total: number) => `Photo ${index} of ${total}. Opens full screen`,
+    counter: (index: number, total: number) => `${index} of ${total}`,
+    close: 'Close photo',
+  },
+
+  placeDetails: {
+    loadError: 'Could not load this place',
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    deleteMessage: 'The place and its photos are removed for you and your friends. This cannot be undone.',
+    deleteError: 'Could not delete',
+    editPlace: 'Edit place',
+    deletePlace: 'Delete place',
+    unavailableTitle: 'This place isn’t available',
+    unavailableMessage: 'It may have been deleted or made private.',
+    ownerMenu: 'Edit or delete',
+    friendMenu: 'Report or block',
+    mapLabel: (name: string) => `Map of ${name}. Opens in Maps`,
+    onlyYou: 'Only you',
+    location: 'Location',
+    pinnedOnMap: 'Pinned on the map',
+    openInMaps: 'Open in Maps',
+    reportOrBlock: (name: string | null) =>
+      `Report this place or block ${name ?? 'the person who saved it'}`,
+  },
+
+  addPlace: {
+    openError: 'Could not open this place',
+    discardChanges: 'Discard your changes?',
+    discardPlace: 'Discard this place?',
+    keepEditing: 'Keep editing',
+    discard: 'Discard',
+    cameraOffTitle: 'Camera access is off',
+    cameraOffMessage: 'Allow camera access in Settings to take photos of places.',
+    photoLimitTitle: 'That’s the limit',
+    photoLimitMessage: (max: number) => `You can add up to ${max} photos at a time.`,
+    addPhotos: 'Add photos',
+    takePhoto: 'Take Photo',
+    chooseFromLibrary: 'Choose from Library',
+    nameRequired: 'Give the place a name',
+    whereIsIt: 'Where is it?',
+    chooseLocationFirst: 'Choose the location of this place first.',
+    chooseOnMap: 'Choose on Map',
+    useMyLocation: 'Use My Location',
+    saveError: 'Could not save',
+    savedTitle: 'Place saved',
+    photosFailed: (reason: string) =>
+      `Some photos could not be uploaded (${reason}). You can add them again by editing the place.`,
+    unknownError: 'unknown error',
+    sectionLocation: 'Location',
+    changeLocation: 'Change location',
+    adjust: 'Adjust',
+    addressOptional: 'Address (optional)',
+    findingYou: 'Finding where you are…',
+    whereHint: 'Search for an address or move a pin on the map. You can also use where you are now.',
+    sectionAbout: 'About',
+    namePlaceholder: 'Name of the place',
+    nameLabel: 'Name',
+    sectionOrder: 'What to order',
+    favoriteDish: 'Favorite dish',
+    favoriteDrink: 'Favorite drink',
+    sectionNotes: 'Notes',
+    notesPlaceholder: 'What should a friend know before going?',
+    sectionPhotos: 'Photos',
+    removePhoto: (n: number) => `Remove photo ${n}`,
+    addPhotoShort: 'Add',
+    sectionVisibility: 'Who can see it',
+    visibilityLabel: 'Who can see this place',
+    privateNote: 'Only you can see this place. It stays off your friends’ maps, searches and favorites.',
+    friendsNote: 'Your friends can see this place with your notes and photos. Your own location is never shared.',
+    privacySettings: 'Privacy settings',
+    saveChanges: 'Save changes',
+    savePlace: 'Save place',
+  },
+
+  pickLocation: {
+    searchPlaceholder: 'Search for an address',
+    notFound: (query: string) => `No address found for “${query}”. Try adding the city.`,
+    goToMyLocation: 'Go to my location',
+    placeItHere: 'Place it here',
+    findingAddress: 'Finding the address…',
+    useThisLocation: 'Use This Location',
+  },
+
+  favorites: {
+    title: 'Favorites',
+    subtitle: (n: number) => `${count(n, 'place')} you love`,
+    loadError: 'Couldn’t load favorites',
+    loadErrorMessage: 'Check your connection and pull down to try again.',
+    emptyTitle: 'Nothing here yet',
+    emptyMessage: 'Tap the heart on any place, yours or a friend’s, to keep it close.',
+    exploreMap: 'Explore the map',
+  },
+
+  friends: {
+    title: 'Friends',
+    subtitle: (n: number) => `${count(n, 'friend')} sharing places with you`,
+    loadError: 'Couldn’t load friends',
+    sendError: 'Couldn’t send the request',
+    acceptError: 'Couldn’t accept the request',
+    declineError: 'Couldn’t decline the request',
+    declineTitle: (name: string) => `Decline ${name}’s request?`,
+    decline: 'Decline',
+    declineAndBlock: 'Decline and Block',
+    searchPlaceholder: 'Find people by name or email',
+    people: 'People',
+    noResults: (query: string) => `No one found for “${query}”. Try their full email address.`,
+    requests: 'Requests',
+    wantsToShare: 'Wants to share places with you',
+    accept: 'Accept',
+    yourFriends: 'Your friends',
+    showsTheirPlaces: 'Shows the places they share',
+    footnote: 'Friends see the places you share, and you see theirs. Open a friend to remove or block them.',
+    emptyTitle: 'Better with friends',
+    emptyMessage: 'Search for people you know. Once they accept, the places they love appear on your map.',
+    requested: 'Requested',
+    add: 'Add',
+  },
+
+  friend: {
+    removeFriend: 'Remove Friend',
+    removeTitle: (name: string) => `Remove ${name}?`,
+    removeMessage: 'You will no longer see each other’s places.',
+    remove: 'Remove',
+    removeError: 'Couldn’t remove friend',
+    onlyFriendsTitle: 'Only for friends',
+    onlyFriendsMessage: 'You can see someone’s places once you are friends.',
+    unavailableTitle: 'Profile unavailable',
+    missingMessage: 'This person can’t be found.',
+    menuLabel: 'Remove or block',
+    sharedPlaces: (n: number) => count(n, 'shared place'),
+    theirPlaces: 'Their places',
+    emptyTitle: 'No places yet',
+    emptyMessage: (name: string | null) =>
+      `When ${name ? `${name} saves` : 'they save'} a place, it shows up here and on your map.`,
+  },
+
+  profile: {
+    title: 'Profile',
+    logOutTitle: 'Log out of Haritaly?',
+    logOut: 'Log Out',
+    addBio: 'Add a short bio so friends know it’s you',
+    statPlaces: 'Places',
+    statFriends: 'Friends',
+    statFavorites: 'Favorites',
+    statLabel: (value: number | null, label: string) => `${value ?? 'Unknown number of'} ${label}`,
+    editProfile: 'Edit Profile',
+    privacySafety: 'Privacy & safety',
+    privacyVisibility: 'Privacy & visibility',
+    privacySubtitle: (location: 'on' | 'off' | 'notSet') =>
+      `Location ${location === 'on' ? 'on' : location === 'off' ? 'off' : 'not set'} · who sees your places`,
+    helpLegal: 'Help & legal',
+    helpSupport: 'Help & Support',
+    deleteNote: 'Deleting your account removes your places, photos, favorites and friendships for good.',
+  },
+
+  editProfile: {
+    saveError: 'Couldn’t save your profile',
+    initialsNote: 'Your initials are your picture',
+    bio: 'Bio',
+    bioPlaceholder: 'A line about you, for your friends',
+    emailFixed: 'Your email can’t be changed.',
+  },
+
+  blocked: {
+    intro:
+      'Blocked people can’t see your places, send you friend requests or find you in search. They aren’t told that you blocked them.',
+    unblockTitle: (name: string) => `Unblock ${name}?`,
+    unblockMessage:
+      'They will be able to find you and send you a friend request again. You won’t become friends automatically.',
+    unblock: 'Unblock',
+    unblockError: 'Couldn’t unblock',
+    loadError: 'Couldn’t load this list',
+    emptyTitle: 'No one is blocked',
+    emptyMessage: 'If someone bothers you, open their profile or one of their places and choose Block.',
+    blockedOn: (date: string | null) => (date ? `Blocked ${date}` : 'Blocked'),
+  },
+
+  privacy: {
+    lead: 'What Haritaly shares, and with whom. Nothing here is shared with advertisers, and Haritaly does not track you across other apps.',
+    yourLocation: 'Your location',
+    locationAccess: 'Location access',
+    whileUsing: 'While using the app',
+    off: 'Off',
+    notAsked: 'Not asked yet',
+    usedWhileOpen: 'Used only while the app is open: to center the map, show distances and save a place where you are.',
+    exactPosition:
+      'Your exact position stays on this phone. To load friends’ places, Haritaly sends only the area you’re looking at, rounded to about 1 km, and doesn’t store it. Friends see only the places you share.',
+    neverBackground: 'Never used in the background.',
+    yourPlaces: 'Your places',
+    newPlacesVisibleTo: 'New places are visible to',
+    whoSeesNewPlaces: 'Who sees new places',
+    friendsSee: 'Friends see a shared place with your notes and photos.',
+    privateStaysOff: 'A private place stays off your friends’ maps, searches and favorites.',
+    changePerPlace: 'You can change this for each place when you save it.',
+    privateCount: (privateCount: number, total: number) =>
+      total === 0
+        ? ''
+        : privateCount === 0
+          ? `None of your ${count(total, 'place')} are private right now.`
+          : `${privateCount} of your ${count(total, 'place')} ${privateCount === 1 ? 'is' : 'are'} private.`,
+    people: 'People',
+    blockedSubtitle: 'They can’t see your places, find you or send requests',
+    aiTitle: 'AI summaries',
+    aiSubtitle: 'Lets OpenAI read saved notes and favorites to summarize a place. No names or emails.',
+    peopleNote: 'Only people you accept as friends see your shared places. Report a place or a note from its ••• menu.',
+    policies: 'Policies',
+    yourAccount: 'Your account',
+    deleteNote: 'Deletes your account and everything in it: places, photos, favorites and friendships.',
+  },
+
+  deleteAccount: {
+    title: 'Delete your account?',
+    message:
+      'This permanently deletes your account and everything in it: your places, photos, favorites and friendships. It can’t be undone.',
+    passwordPlaceholder: 'Enter your password to confirm',
+    error: 'Could not delete your account',
+  },
+
+  ai: {
+    title: 'What friends say',
+    intro: 'A short summary of the notes and favorites you and your friends saved here, written by OpenAI.',
+    summarize: 'Summarize with AI',
+    error: 'Could not create a summary',
+    notEnough: 'Not enough notes yet. Add yours, or wait for friends to save this place.',
+    mustTry: (items: string) => `Must try: ${items}`,
+    footnote: (n: number) => `AI summary of ${count(n, 'saved entry', 'saved entries')}`,
+    consentTitle: 'Share with OpenAI?',
+    consentMessage:
+      'To write this summary, Haritaly sends the notes and favorite food and drinks that you and your friends saved for this place to OpenAI. Names, email addresses and photos are not sent.',
+    allow: 'Allow',
+  },
+
+  safety: {
+    blockTitle: (name: string) => `Block ${name}?`,
+    blockMessage:
+      "You will stop being friends, and you won't see each other's places or find each other in search. You can unblock them later in Profile.",
+    block: 'Block',
+    blockError: 'Could not block this user',
+    reportPlace: 'Report this place',
+    reportQuestion: 'Why are you reporting it?',
+    reasonInappropriate: 'Offensive or inappropriate',
+    reasonSpam: 'Spam or misleading',
+    reasonOther: 'Something else',
+    reportThanksTitle: 'Thanks for reporting',
+    reportThanksMessage: 'We review reports within 24 hours and remove content that breaks our rules.',
+    reportError: 'Could not send the report',
+  },
+
+  web: {
+    // The website pages have an English and a Turkish section; English comes first
+    section: '',
+  },
+};
+
+export type Strings = typeof en;

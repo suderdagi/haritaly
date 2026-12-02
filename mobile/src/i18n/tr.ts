@@ -1,0 +1,477 @@
+import type { Strings } from './en';
+import { accusative, capitalizeTr, genitive, pluralPossessive } from './turkish';
+
+/** "Ayşe", "Ayşe ve Mert", "Ayşe, Mert ve 2 kişi daha" */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  if (names.length === 2) return `${names[0]} ve ${names[1]}`;
+  if (names.length === 3) return `${names[0]}, ${names[1]} ve ${names[2]}`;
+  return `${names[0]}, ${names[1]} ve ${names.length - 2} kişi daha`;
+}
+
+/**
+ * Turkish texts, written with "sen" like the App Store page. Turkish keeps nouns singular after a
+ * number ("3 yer"), so counts need no plural forms.
+ */
+export const tr: Strings = {
+  format: {
+    dateLocale: 'tr-TR',
+    decimalSeparator: ',',
+    thousandsSeparator: '.',
+    joinNames,
+    pickOf: (name) => `${genitive(name)} önerisi`,
+    places: (n) => `${n} yer`,
+  },
+
+  common: {
+    cancel: 'Vazgeç',
+    save: 'Kaydet',
+    delete: 'Sil',
+    share: 'Paylaş',
+    close: 'Kapat',
+    continue: 'Devam et',
+    notNow: 'Şimdi değil',
+    openSettings: 'Ayarları aç',
+    goBack: 'Geri dön',
+    tryAgain: 'Tekrar dene',
+    pleaseTryAgain: 'Lütfen tekrar dene.',
+    checkConnection: 'İnternet bağlantını kontrol edip tekrar dene.',
+    error: 'Hata',
+    you: 'Sen',
+    aFriend: 'Bir arkadaş',
+    friends: 'Arkadaşlar',
+    onlyMe: 'Sadece ben',
+    email: 'E-posta',
+    password: 'Şifre',
+    firstName: 'Ad',
+    lastName: 'Soyad',
+    blockedPeople: 'Engellenen kişiler',
+    privacyPolicy: 'Gizlilik Politikası',
+    termsOfUse: 'Kullanım Koşulları',
+    deleteAccount: 'Hesabı sil',
+    accountDeleted: 'Hesabın silindi',
+    accountDeletedMessage: 'Hesabın ve içindeki her şey silindi.',
+    onlyYouCanSee: 'Bu yeri sadece sen görebilirsin',
+    addToFavorites: 'Favorilere ekle',
+    removeFromFavorites: 'Favorilerden çıkar',
+    couldNotUpdateFavorites: 'Favoriler güncellenemedi',
+    couldNotOpenPage: 'Sayfa açılamadı',
+    away: (distance) => `${distance} uzakta`,
+    block: (name) => `${accusative(name)} engelle`,
+  },
+
+  errors: {
+    generic: 'Bir şeyler ters gitti',
+    offline: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.',
+  },
+
+  categories: {
+    place: 'Yer',
+    allPlural: 'yerler',
+    labels: {
+      Restaurant: 'Restoran',
+      Cafe: 'Kafe',
+      Bar: 'Bar',
+      Park: 'Park',
+      Museum: 'Müze',
+      Shop: 'Mağaza',
+      Hotel: 'Otel',
+      Attraction: 'Gezilecek yer',
+      Other: 'Diğer',
+    },
+    plurals: {
+      Restaurant: 'restoranlar',
+      Cafe: 'kafeler',
+      Bar: 'barlar',
+      Park: 'parklar',
+      Museum: 'müzeler',
+      Shop: 'mağazalar',
+      Hotel: 'oteller',
+      Attraction: 'gezilecek yerler',
+      Other: 'yerler',
+    },
+  },
+
+  tabs: {
+    map: 'Harita',
+    friends: 'Arkadaşlar',
+    favorites: 'Favoriler',
+    profile: 'Profil',
+  },
+
+  screens: {
+    newPlace: 'Yeni yer',
+    editPlace: 'Yeri düzenle',
+    editProfile: 'Profili düzenle',
+    blockedPeople: 'Engellenen kişiler',
+    privacy: 'Gizlilik',
+  },
+
+  auth: {
+    welcomeBack: 'Tekrar hoş geldin',
+    loginSubtitle: 'Arkadaşlarının sevdiği yerler, sakin tek bir haritada.',
+    logIn: 'Giriş yap',
+    loginFailed: 'Giriş yapılamadı',
+    newToHaritaly: 'Hesabın yok mu?',
+    createAnAccount: 'Hesap oluştur',
+    createYourAccount: 'Hesabını oluştur',
+    registerSubtitle: 'Sevdiğin yerleri kaydet, arkadaşlarının önerdiği yerleri gör.',
+    createAccount: 'Hesap oluştur',
+    registrationFailed: 'Kayıt olunamadı',
+    passwordHint: (min) => `En az ${min} karakter`,
+    passwordTooShort: (min) => `Şifren en az ${min} karakter olmalı.`,
+    // "Hesap oluşturarak [Kullanım Koşulları]’nı ve [Gizlilik Politikası]’nı kabul etmiş olursun."
+    agreeBefore: 'Hesap oluşturarak ',
+    agreeMiddle: '’nı ve ',
+    agreeAfter: '’nı kabul etmiş olursun.',
+    haveAccount: 'Zaten hesabın var mı?',
+    logInLink: 'Giriş yap',
+    showPassword: 'Şifreyi göster',
+    hidePassword: 'Şifreyi gizle',
+  },
+
+  map: {
+    addPlace: 'Yer ekle',
+    showMyLocation: 'Konumumu göster',
+    places: 'Yerler',
+    aroundYou: 'Çevrende',
+    inThisArea: 'Bu bölgede',
+    noPlacesHere: 'Burada henüz kayıtlı yer yok',
+    areaSummary: (total, fromFriends) =>
+      `${total} yer${fromFriends ? ` · ${fromFriends} tanesi arkadaşlarından` : ''}`,
+    legendLabel: 'Yeşil işaretler senin, lila olanlar arkadaşlarının',
+    yours: 'Seninkiler',
+    emptyArea:
+      'Keşfetmek için haritayı kaydır ya da bir noktaya basılı tutup orayı kaydet. Arkadaşlarının kaydettiği yerler de burada görünür.',
+    droppedPin: 'İşaretlenen nokta',
+    removePin: 'İşareti kaldır',
+    savePlaceHere: 'Buraya yer kaydet',
+    filterAll: 'Tümü',
+    allPlaces: 'Tüm yerler',
+    yourPlaces: 'Senin yerlerin',
+    friendsPlaces: 'Arkadaşlarının yerleri',
+    categories: 'Kategoriler',
+    // "Kafelerin", "Arkadaşlarının yerleri", "Parklar"
+    filterTitle: (owner, what) =>
+      owner === 'mine'
+        ? capitalizeTr(pluralPossessive(what, 'you'))
+        : owner === 'friends'
+          ? `Arkadaşlarının ${pluralPossessive(what, 'they')}`
+          : capitalizeTr(what),
+    yourPlace: 'Senin yerin',
+    savedByFriends: (n) => `${n} arkadaşın kaydetti`,
+    clusterLabel: (total, mine, friends) =>
+      `Burada ${total} yer var: ${mine} tanesi senin, ${friends} tanesi arkadaşlarının. Yakınlaştır`,
+  },
+
+  search: {
+    pillLabel: 'Yer ara',
+    pillText: 'Yerleri ve arkadaşlarının önerilerini ara',
+    placeholder: 'Yer, yemek, adres',
+    label: 'Ara',
+    hint: 'Senin ve arkadaşlarının kaydettiği her şeyde ara: isimler, adresler, hatta favori bir yemek.',
+    savedPlaces: 'Kayıtlı yerler',
+    noMatch: (query) => `“${query}” ile eşleşen kayıtlı yer yok.`,
+    onTheMap: 'Haritada',
+    goTo: (query) => `“${query}” konumuna git`,
+    findOnMap: 'Bu adresi ya da bölgeyi haritada bul',
+    addressNotFound: 'Adres bulunamadı. Şehir adını eklemeyi dene.',
+  },
+
+  location: {
+    seeAround: 'Çevrende neler olduğunu gör',
+    offTitle: 'Konum kapalı',
+    offCard:
+      'Haritayı kaydırarak ya da arama yaparak keşfetmeye devam edebilirsin. Yakınındaki yerleri görmek için Ayarlar’dan konumu aç.',
+    askCard:
+      'Haritaly konumunu yalnızca uygulamayı kullanırken; haritayı sana göre ortalamak ve yerleri uzaklığa göre sıralamak için kullanır. Arkadaşların konumunu hiçbir zaman görmez.',
+    explainerLead: 'Haritaly, uygulama açıkken konumunu kullanabilir.',
+    explainerCenter: 'Haritayı sana göre ortalar ve yerlerin ne kadar uzakta olduğunu gösterir.',
+    explainerWhileUsing: 'Yalnızca uygulamayı kullanırken, hiçbir zaman arka planda değil.',
+    explainerNeverShown: 'Arkadaşlarına hiçbir zaman gösterilmez. Onlar yalnızca kaydetmeyi seçtiğin yerleri görür.',
+    explainerNote: 'Ardından iOS soracak. Cevabını istediğin zaman Ayarlar’dan değiştirebilirsin.',
+    turnedOffTitle: 'Konum kapalı',
+    turnedOffMessage:
+      'Çevrendeki yerleri görmek için uygulamayı kullanırken konumuna erişim izni ver. Bunu Ayarlar’dan değiştirebilirsin.',
+  },
+
+  placeSheet: {
+    entryOf: (name) => (name ? `${genitive(name)} kaydı` : 'Bu kayıt'),
+    reportPlaceOrNote: 'Yeri veya notu şikâyet et',
+    savedThis: (names) => `Kaydedenler: ${joinNames(names)}`,
+    reportOrBlockLabel: (name) => `Şikâyet et veya engelle, ${name ?? 'bu kayıt'}`,
+    placePhoto: 'Yer fotoğrafı',
+    seeAllDetails: 'Tüm ayrıntıları gör',
+    reportInside: 'Şikâyet etme ve engelleme ayrıntılarda',
+  },
+
+  placeRow: {
+    yours: 'Senin yerin',
+    savedByPeople: (n) => `${n} kişi kaydetti`,
+  },
+
+  recommendation: {
+    yourPick: 'Senin önerin',
+    opensProfile: 'Profilini açar',
+    saved: (date) => `Kaydedildi: ${date}`,
+    recommended: (date) => `Önerildi: ${date}`,
+  },
+
+  placeActions: {
+    directions: 'Yol tarifi',
+    directionsLabel: (distance) => (distance ? `Yol tarifi, ${distance} uzakta` : 'Yol tarifi'),
+    opensMaps: 'Harita uygulamasını açar',
+  },
+
+  gallery: {
+    photoLabel: (index, total) => `Fotoğraf ${index} / ${total}. Tam ekranda açılır`,
+    counter: (index, total) => `${index} / ${total}`,
+    close: 'Fotoğrafı kapat',
+  },
+
+  placeDetails: {
+    loadError: 'Bu yer yüklenemedi',
+    deleteTitle: (name) => `${name} silinsin mi?`,
+    deleteMessage: 'Yer ve fotoğrafları hem senin hem de arkadaşlarının haritasından kaldırılır. Bu işlem geri alınamaz.',
+    deleteError: 'Silinemedi',
+    editPlace: 'Yeri düzenle',
+    deletePlace: 'Yeri sil',
+    unavailableTitle: 'Bu yere ulaşılamıyor',
+    unavailableMessage: 'Silinmiş ya da gizli yapılmış olabilir.',
+    ownerMenu: 'Düzenle veya sil',
+    friendMenu: 'Şikâyet et veya engelle',
+    mapLabel: (name) => `${name} haritası. Harita uygulamasında açılır`,
+    onlyYou: 'Sadece sen',
+    location: 'Konum',
+    pinnedOnMap: 'Haritada işaretli',
+    openInMaps: 'Harita uygulamasında aç',
+    reportOrBlock: (name) =>
+      name ? `Bu yeri şikâyet et ya da ${accusative(name)} engelle` : 'Bu yeri şikâyet et ya da kaydeden kişiyi engelle',
+  },
+
+  addPlace: {
+    openError: 'Bu yer açılamadı',
+    discardChanges: 'Değişiklikleri kaydetmeden çıkılsın mı?',
+    discardPlace: 'Bu yeri kaydetmeden çıkılsın mı?',
+    keepEditing: 'Düzenlemeye devam et',
+    discard: 'Kaydetmeden çık',
+    cameraOffTitle: 'Kamera erişimi kapalı',
+    cameraOffMessage: 'Yerlerin fotoğrafını çekebilmek için Ayarlar’dan kamera erişimine izin ver.',
+    photoLimitTitle: 'Sınıra ulaştın',
+    photoLimitMessage: (max) => `Tek seferde en fazla ${max} fotoğraf ekleyebilirsin.`,
+    addPhotos: 'Fotoğraf ekle',
+    takePhoto: 'Fotoğraf çek',
+    chooseFromLibrary: 'Arşivden seç',
+    nameRequired: 'Bu yere bir ad ver',
+    whereIsIt: 'Burası nerede?',
+    chooseLocationFirst: 'Önce bu yerin konumunu seç.',
+    chooseOnMap: 'Haritada seç',
+    useMyLocation: 'Konumumu kullan',
+    saveError: 'Kaydedilemedi',
+    savedTitle: 'Yer kaydedildi',
+    photosFailed: (reason) =>
+      `Bazı fotoğraflar yüklenemedi (${reason}). Yeri düzenleyerek onları tekrar ekleyebilirsin.`,
+    unknownError: 'bilinmeyen hata',
+    sectionLocation: 'Konum',
+    changeLocation: 'Konumu değiştir',
+    adjust: 'Ayarla',
+    addressOptional: 'Adres (isteğe bağlı)',
+    findingYou: 'Konumun bulunuyor…',
+    whereHint: 'Bir adres ara ya da haritada iğneyi kaydır. Şu an bulunduğun yeri de kullanabilirsin.',
+    sectionAbout: 'Hakkında',
+    namePlaceholder: 'Yerin adı',
+    nameLabel: 'Ad',
+    sectionOrder: 'Ne yenir, ne içilir',
+    favoriteDish: 'Favori yemek',
+    favoriteDrink: 'Favori içecek',
+    sectionNotes: 'Notlar',
+    notesPlaceholder: 'Gitmeden önce bir arkadaşın neyi bilmeli?',
+    sectionPhotos: 'Fotoğraflar',
+    removePhoto: (n) => `${n}. fotoğrafı kaldır`,
+    addPhotoShort: 'Ekle',
+    sectionVisibility: 'Kimler görebilir',
+    visibilityLabel: 'Bu yeri kimler görebilir',
+    privateNote: 'Bu yeri sadece sen görebilirsin. Arkadaşlarının haritalarında, aramalarında ve favorilerinde görünmez.',
+    friendsNote: 'Arkadaşların bu yeri notların ve fotoğraflarınla birlikte görebilir. Kendi konumun hiçbir zaman paylaşılmaz.',
+    privacySettings: 'Gizlilik ayarları',
+    saveChanges: 'Değişiklikleri kaydet',
+    savePlace: 'Yeri kaydet',
+  },
+
+  pickLocation: {
+    searchPlaceholder: 'Adres ara',
+    notFound: (query) => `“${query}” için adres bulunamadı. Şehir adını eklemeyi dene.`,
+    goToMyLocation: 'Konumuma git',
+    placeItHere: 'Buraya yerleştir',
+    findingAddress: 'Adres bulunuyor…',
+    useThisLocation: 'Bu konumu kullan',
+  },
+
+  favorites: {
+    title: 'Favoriler',
+    subtitle: (n) => `Sevdiğin ${n} yer`,
+    loadError: 'Favoriler yüklenemedi',
+    loadErrorMessage: 'İnternet bağlantını kontrol et, tekrar denemek için ekranı aşağı çek.',
+    emptyTitle: 'Burada henüz bir şey yok',
+    emptyMessage: 'İster senin ister bir arkadaşının olsun, bir yeri el altında tutmak için kalbe dokun.',
+    exploreMap: 'Haritayı keşfet',
+  },
+
+  friends: {
+    title: 'Arkadaşlar',
+    subtitle: (n) => `Seninle yer paylaşan ${n} arkadaş`,
+    loadError: 'Arkadaşlar yüklenemedi',
+    sendError: 'İstek gönderilemedi',
+    acceptError: 'İstek kabul edilemedi',
+    declineError: 'İstek reddedilemedi',
+    declineTitle: (name) => `${genitive(name)} isteği reddedilsin mi?`,
+    decline: 'Reddet',
+    declineAndBlock: 'Reddet ve engelle',
+    searchPlaceholder: 'Ad veya e-postayla kişi bul',
+    people: 'Kişiler',
+    noResults: (query) => `“${query}” için kimse bulunamadı. Tam e-posta adresini dene.`,
+    requests: 'İstekler',
+    wantsToShare: 'Seninle yer paylaşmak istiyor',
+    accept: 'Kabul et',
+    yourFriends: 'Arkadaşların',
+    showsTheirPlaces: 'Paylaştığı yerleri gösterir',
+    footnote:
+      'Arkadaşların senin paylaştığın yerleri, sen de onlarınkini görürsün. Birini arkadaşlıktan çıkarmak ya da engellemek için profilini aç.',
+    emptyTitle: 'Arkadaşlarla daha güzel',
+    emptyMessage: 'Tanıdığın kişileri ara. İsteğini kabul ettiklerinde sevdikleri yerler haritanda görünür.',
+    requested: 'İstek gönderildi',
+    add: 'Ekle',
+  },
+
+  friend: {
+    removeFriend: 'Arkadaşlıktan çıkar',
+    removeTitle: (name) => `${name} arkadaşlıktan çıkarılsın mı?`,
+    removeMessage: 'Artık birbirinizin yerlerini görmeyeceksiniz.',
+    remove: 'Çıkar',
+    removeError: 'Arkadaşlıktan çıkarılamadı',
+    onlyFriendsTitle: 'Sadece arkadaşlar için',
+    onlyFriendsMessage: 'Birinin yerlerini arkadaş olduğunuzda görebilirsin.',
+    unavailableTitle: 'Profil görüntülenemiyor',
+    missingMessage: 'Bu kişi bulunamadı.',
+    menuLabel: 'Arkadaşlıktan çıkar veya engelle',
+    sharedPlaces: (n) => `${n} paylaşılan yer`,
+    theirPlaces: 'Yerleri',
+    emptyTitle: 'Henüz yer yok',
+    emptyMessage: (name) => `${name ? `${name} bir yer kaydettiğinde` : 'Bir yer kaydettiğinde'} burada ve haritanda görünür.`,
+  },
+
+  profile: {
+    title: 'Profil',
+    logOutTitle: 'Çıkış yapılsın mı?',
+    logOut: 'Çıkış yap',
+    addBio: 'Arkadaşların seni tanısın diye kısa bir biyografi ekle',
+    statPlaces: 'Yer',
+    statFriends: 'Arkadaş',
+    statFavorites: 'Favori',
+    statLabel: (value, label) => (value === null ? `${label} sayısı bilinmiyor` : `${value} ${label}`),
+    editProfile: 'Profili düzenle',
+    privacySafety: 'Gizlilik ve güvenlik',
+    privacyVisibility: 'Gizlilik ve görünürlük',
+    privacySubtitle: (location) =>
+      `Konum ${location === 'on' ? 'açık' : location === 'off' ? 'kapalı' : 'ayarlanmadı'} · yerlerini kimler görür`,
+    helpLegal: 'Yardım ve yasal',
+    helpSupport: 'Yardım ve destek',
+    deleteNote: 'Hesabını silmek yerlerini, fotoğraflarını, favorilerini ve arkadaşlıklarını kalıcı olarak kaldırır.',
+  },
+
+  editProfile: {
+    saveError: 'Profilin kaydedilemedi',
+    initialsNote: 'Baş harflerin profil resmin olur',
+    bio: 'Biyografi',
+    bioPlaceholder: 'Arkadaşların için kendini anlatan bir cümle',
+    emailFixed: 'E-posta adresin değiştirilemez.',
+  },
+
+  blocked: {
+    intro:
+      'Engellediğin kişiler yerlerini göremez, sana arkadaşlık isteği gönderemez ve seni aramada bulamaz. Onları engellediğin kendilerine bildirilmez.',
+    unblockTitle: (name) => `${genitive(name)} engeli kaldırılsın mı?`,
+    unblockMessage: 'Seni yeniden bulabilir ve arkadaşlık isteği gönderebilir. Kendiliğinden arkadaş olmazsınız.',
+    unblock: 'Engeli kaldır',
+    unblockError: 'Engel kaldırılamadı',
+    loadError: 'Bu liste yüklenemedi',
+    emptyTitle: 'Engellediğin kimse yok',
+    emptyMessage: 'Biri seni rahatsız ederse profilini ya da yerlerinden birini açıp Engelle’yi seç.',
+    blockedOn: (date) => (date ? `Engellenme tarihi: ${date}` : 'Engellendi'),
+  },
+
+  privacy: {
+    lead: 'Haritaly neyi, kiminle paylaşıyor? Buradaki hiçbir şey reklamcılarla paylaşılmaz ve Haritaly seni başka uygulamalarda takip etmez.',
+    yourLocation: 'Konumun',
+    locationAccess: 'Konum erişimi',
+    whileUsing: 'Uygulamayı kullanırken',
+    off: 'Kapalı',
+    notAsked: 'Henüz sorulmadı',
+    usedWhileOpen: 'Yalnızca uygulama açıkken kullanılır: haritayı ortalamak, uzaklıkları göstermek ve bulunduğun yeri kaydetmek için.',
+    exactPosition:
+      'Tam konumun bu telefonda kalır. Arkadaşlarının yerlerini yüklemek için Haritaly yalnızca baktığın bölgeyi, yaklaşık 1 km’ye yuvarlayarak gönderir ve bunu saklamaz. Arkadaşların yalnızca paylaştığın yerleri görür.',
+    neverBackground: 'Hiçbir zaman arka planda kullanılmaz.',
+    yourPlaces: 'Yerlerin',
+    newPlacesVisibleTo: 'Yeni yerlerini kimler görsün',
+    whoSeesNewPlaces: 'Yeni yerleri kimler görür',
+    friendsSee: 'Arkadaşların paylaştığın bir yeri notların ve fotoğraflarınla birlikte görür.',
+    privateStaysOff: 'Gizli bir yer arkadaşlarının haritalarında, aramalarında ve favorilerinde görünmez.',
+    changePerPlace: 'Bunu her yeri kaydederken ayrıca değiştirebilirsin.',
+    privateCount: (privateCount, total) =>
+      total === 0
+        ? ''
+        : privateCount === 0
+          ? `Şu an ${total} yerinden hiçbiri gizli değil.`
+          : `${total} yerinden ${privateCount} tanesi gizli.`,
+    people: 'Kişiler',
+    blockedSubtitle: 'Yerlerini göremez, seni bulamaz ve istek gönderemezler',
+    aiTitle: 'Yapay zekâ özetleri',
+    aiSubtitle: 'Bir yeri özetlemek için kayıtlı notları ve favorileri OpenAI ile paylaşır. İsim ve e-posta paylaşılmaz.',
+    peopleNote: 'Paylaştığın yerleri yalnızca arkadaş olarak kabul ettiğin kişiler görür. Bir yeri ya da notu ••• menüsünden şikâyet edebilirsin.',
+    policies: 'Politikalar',
+    yourAccount: 'Hesabın',
+    deleteNote: 'Hesabını ve içindeki her şeyi siler: yerler, fotoğraflar, favoriler ve arkadaşlıklar.',
+  },
+
+  deleteAccount: {
+    title: 'Hesabın silinsin mi?',
+    message:
+      'Bu işlem hesabını ve içindeki her şeyi kalıcı olarak siler: yerlerini, fotoğraflarını, favorilerini ve arkadaşlıklarını. Geri alınamaz.',
+    passwordPlaceholder: 'Onaylamak için şifreni gir',
+    error: 'Hesabın silinemedi',
+  },
+
+  ai: {
+    title: 'Arkadaşlar ne diyor',
+    intro: 'Senin ve arkadaşlarının burada kaydettiği notların ve favorilerin, OpenAI tarafından yazılan kısa bir özeti.',
+    summarize: 'Yapay zekâyla özetle',
+    error: 'Özet oluşturulamadı',
+    notEnough: 'Henüz yeterince not yok. Kendi notunu ekle ya da arkadaşlarının bu yeri kaydetmesini bekle.',
+    mustTry: (items) => `Mutlaka dene: ${items}`,
+    footnote: (n) => `${n} kayıttan yapay zekâ özeti`,
+    consentTitle: 'OpenAI ile paylaşılsın mı?',
+    consentMessage:
+      'Bu özeti yazmak için Haritaly, senin ve arkadaşlarının bu yer için kaydettiği notları, favori yemek ve içecekleri OpenAI ile paylaşır. İsimler, e-posta adresleri ve fotoğraflar paylaşılmaz.',
+    allow: 'İzin ver',
+  },
+
+  safety: {
+    blockTitle: (name) => `${name} engellensin mi?`,
+    blockMessage:
+      'Arkadaşlığınız sona erer; artık birbirinizin yerlerini göremez ve birbirinizi aramada bulamazsınız. Engeli daha sonra Profil’den kaldırabilirsin.',
+    block: 'Engelle',
+    blockError: 'Bu kişi engellenemedi',
+    reportPlace: 'Bu yeri şikâyet et',
+    reportQuestion: 'Neden şikâyet ediyorsun?',
+    reasonInappropriate: 'Saldırgan veya uygunsuz',
+    reasonSpam: 'Spam veya yanıltıcı',
+    reasonOther: 'Başka bir sebep',
+    reportThanksTitle: 'Bildirdiğin için teşekkürler',
+    reportThanksMessage: 'Şikâyetleri 24 saat içinde inceliyor ve kurallarımıza uymayan içerikleri kaldırıyoruz.',
+    reportError: 'Şikâyet gönderilemedi',
+  },
+
+  web: {
+    section: '#tr',
+  },
+};
