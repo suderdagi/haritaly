@@ -6,7 +6,7 @@ The repository has two parts:
 
 | Folder | What it is | Stack |
 | --- | --- | --- |
-| [`backend/`](backend) | REST API and website (privacy policy, terms, support) | Next.js 15 route handlers, TypeScript, Prisma, PostgreSQL, JWT, Zod, Vitest, OpenAI API, Vercel Blob |
+| [`backend/`](backend) | REST API and website (shared city maps, privacy policy, terms, support) | Next.js 15 route handlers, TypeScript, Prisma, PostgreSQL, JWT, Zod, Vitest, OpenAI API, Vercel Blob |
 | [`mobile/`](mobile) | iOS / Android app | React Native, Expo 54, Expo Router, react-native-maps, Reanimated, Gesture Handler, Bottom Sheet, EAS Build |
 
 ## Features
@@ -19,11 +19,12 @@ The repository has two parts:
 - **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from those of people you follow (lavender edge with their avatar) and show the category; a place saved by several people becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Following switch, category filters, and a floating sheet with the places around you
 - **Feed:** the places the people you follow saved lately, newest first. Someone's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
 - **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
+- **Shared city maps:** share one of your city maps as a link anyone can open in a browser, without the app: a drawn map of your places in that city and a list with their notes, photos and what to order, each opening in Apple Maps or Google Maps. Pasted into WhatsApp or iMessage, the link shows a preview image of the map. Private places never appear, the page stays out of search engines, and you can stop sharing at any time; your profile marks the maps that have a link
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
 - See the places of people you follow in the area shown on the map; panning loads the places saved there
 - Add your own places or theirs to favorites
 - **AI summary:** one tap summarizes what you and the people you follow saved about a place (notes, favorite food and drinks) with an LLM, after the user agrees to share the notes with OpenAI
-- Places are only visible to you and your followers, and private places only to you
+- Places are only visible to you and your followers, unless you share a city map as a link, and private places only to you
 - **Privacy & visibility:** one screen explains location access, sets who sees new places by default, makes the account public or private, and links to blocked people, the policies and account deletion. Location is explained before iOS asks, used only while the app is open, and never shown to anyone
 - **Safety:** report a place or note and block its author from the map sheet or the place page, or block someone from their profile or when declining their request (blocking ends follows both ways, stops new ones and hides each other from search); manage blocked users
 - **Account deletion** inside the app, which removes every place, photo and follow
@@ -44,17 +45,19 @@ mobile (Expo)  ──HTTP/JSON + Bearer token──▶  backend (Next.js API)  �
 ```
 backend/
 ├── prisma/
-│   ├── schema.prisma        # User, Place, Photo, Follow, Favorite, AiSummary, Block, Report
+│   ├── schema.prisma        # User, Place, Photo, Follow, Favorite, SharedMap, AiSummary, Block, Report
 │   └── migrations/
 ├── src/
 │   ├── app/api/             # one folder per endpoint (route.ts)
-│   ├── app/privacy, terms, support   # public pages linked from the app and the App Store listing
+│   ├── app/(site)/          # privacy, terms, support: public pages linked from the app and the App Store listing
+│   ├── app/m/[slug]/        # a shared city map as a web page, and its link preview image
 │   └── lib/
 │       ├── http.ts          # requireAuth, ok/fail response helpers
 │       ├── follows.ts       # following rules (follow, approve, remove, who sees whose places)
 │       ├── places.ts        # who can see / change a place
 │       ├── geo.ts           # Haversine distance, bounding box
 │       ├── feed.ts          # newest places of the people you follow, a page at a time
+│       ├── shared-maps.ts   # map links: share, stop, the public page's data, where its markers go
 │       ├── llm.ts           # OpenAI client (fetch, structured JSON output, timeout)
 │       ├── summaries.ts     # AI place summary: matching, prompt, validation, cache
 │       ├── validators.ts    # Zod schemas for every request body
@@ -81,6 +84,10 @@ Calculating the distance to every place in the database would get slow as the ta
 **How following works**
 
 Following is one-way: following someone shows you the places they share, and they see yours only if they follow you too. A `Follow` row is `PENDING` until the followed person approves it, unless their account is public, in which case it is `ACCEPTED` right away. Every account starts private, and making it public lets in everyone who was waiting. One rule decides what anyone sees: your own places, and the shared places of people whose follow you approved (`canSeePlacesOf` and `getFollowingIds` in `lib/follows.ts`). Blocking deletes follows both ways. The app first had mutual friendships; the migration that replaced them turned each friendship into two follows and each pending friend request into a follow request, so nobody's places became visible to anyone new.
+
+**How shared maps work**
+
+Sharing a city map creates a `SharedMap` row with your user, the city, the app's language and a random 10-character slug, so `/m/<slug>` can't be guessed or counted through; sharing the same city again returns the same link. The page is built on every visit from your places in that city that aren't private, so a new place shows up and a deleted or private one disappears right away. Stopping sharing deletes the row, and the link then says the map isn't shared anymore. The page shows what your followers already see, without your email: your name and bio, and for each place its notes, photos, what to order and a link to open it in Apple Maps or Google Maps. Markers are placed from the real coordinates (north up, longitude squeezed by latitude) and nudged apart until every number can be read. The link preview is a 1200×630 image drawn with `next/og` and a bundled Inter, in the sharer's language, because the apps that fetch it send none of their own. Pages carry `noindex`, and anyone can report a map from the link at the bottom.
 
 **How the AI summary works**
 
@@ -130,6 +137,8 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | GET | `/api/follows` | Who you follow, who follows you, and the requests waiting either way |
 | POST / DELETE | `/api/users/:id/follow` | Follow (`ACCEPTED` right away for a public account, `PENDING` otherwise) / unfollow or take back a request |
 | POST / DELETE | `/api/users/:id/follower` | Approve someone's request / decline it or remove a follower |
+| GET / POST | `/api/shared-maps` | Your city maps that have a link / share a city map as a web page at `/m/<slug>` (`{ city, language }`; sharing it again returns the same link) |
+| DELETE | `/api/shared-maps/:slug` | Stop sharing a city map: its link stops working |
 | GET | `/api/health` | Health check (includes database) |
 | GET | `/api/config` | Optional features enabled on the server |
 
@@ -166,7 +175,7 @@ npm test
 ```
 
 - **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`).
-- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
+- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, shared maps and what their page reveals, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
 
 GitHub Actions runs type checks, tests and the production build of the backend, and for the app a type check, an Expo SDK version check and a JavaScript bundle build, on every push to `main`.
 
@@ -227,7 +236,7 @@ npm run submit:ios               # uploads the latest build to App Store Connect
 | Guideline | Where it is handled |
 | --- | --- |
 | 5.1.1(v) Account deletion | Profile → Delete account, `DELETE /api/users/profile` |
-| 1.2 User-generated content | Report and block from the ••• menu and the link at the bottom of someone's place, block from someone's profile and when declining a follow request, Terms of Use with a zero-tolerance clause accepted at sign-up, contact email on `/support` |
+| 1.2 User-generated content | Report and block from the ••• menu and the link at the bottom of someone's place, block from someone's profile and when declining a follow request, a report link on every shared map page, Terms of Use with a zero-tolerance clause accepted at sign-up, contact email on `/support` |
 | 5.1.1(i) Privacy policy | `/privacy` (English and Turkish), linked at sign-up and in Profile |
 | 5.1.2(i) Third-party AI | Consent dialog before the first AI summary, switch in Profile |
 | 5.1.1(ii) Permissions | Purpose strings in `app.json`; the photo library uses the system picker without a permission prompt |

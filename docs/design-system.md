@@ -81,7 +81,7 @@ All text goes through `AppText`, which takes a `variant` and a `tone`.
 | `RecommendationCard` | Who recommended a place: their avatar, "Mert's pick", the date, their note in quotes and what to order. Lavender for others, eucalyptus for you |
 | `DirectionsButton`, `FavoriteButton` | The main actions of a place: a charcoal directions pill (with the distance when there is room) and a heart that pops when filled |
 | `LocationExplainer` | The short explanation shown once before the iOS location prompt |
-| `CityMaps` | A person's city maps in a row: each card is a little illustrated map (contour texture, a dot per place in its real position, north up) with the city and how many places. Eucalyptus for you, lavender for others |
+| `CityMaps` | A person's city maps in a row: each card is a little illustrated map (contour texture, a dot per place in its real position, north up) with the city and how many places. Eucalyptus for you, lavender for others. A link icon beside the city marks a map you shared |
 
 ## The map's visual language
 
@@ -102,6 +102,12 @@ Yours and others' differ by fill, edge, icon color and the avatar, not by color 
 The sheet floats: 10 points above the tab bar and in from the screen edges, with all four corners rounded, so the map frames it. Collapsed, it shows only its header ("Around you", the count and the legend); its height is measured from that header so it still fits with larger text. Selecting a place opens it halfway.
 
 Apple's map logo and legal link are part of the license terms, so they are never covered: the map's padding and legal label insets follow the top of the sheet, and the small map on a place's page keeps them above the sheet edge. The sign-in screens show an illustration instead of a live map.
+
+## Shared map page
+
+A city map shared as a link opens as a web page (`/m/<slug>`) for people who don't have the app, so it carries the app's look to the browser: ivory page, paper cards, Inter in place of SF Pro, eucalyptus for the owner's places and champagne chips for what to order. The map is the contour texture from the icon and sign-in illustration with numbered eucalyptus markers in the places' real positions (north up); markers that would cover each other are nudged apart until each number can be read, and each number leads to its card in the list. It uses no map tiles, so it needs no API key and shows no streets: the "Open in Maps" link on each card hands off to Apple Maps on an iPhone or Mac and Google Maps elsewhere. A lavender card at the end invites the visitor to the app.
+
+The link preview is the same drawing on a 1200×630 card with the title ("Mert’in İstanbul haritası") on the left, so a pasted link already looks like the map. Page and preview speak the sharer's language, with a link to the other one at the bottom.
 
 ## App icon and illustration
 
@@ -124,5 +130,6 @@ The sign-in illustration is faint contour lines of two hills and a dotted route 
 - Only "while using the app" access. The exact position stays on the phone: to load the places of people you follow, the app sends only the center of the map area in view, rounded to about a kilometre (two decimals), and the server does not store it. Saved places keep their exact coordinates, and Haritaly never shows anyone's position to others.
 - Without location, the map can still be moved and searched, and places can be added with the picker.
 - Each place can be shared with followers or kept private, and the default for new places is a setting. Accounts are private until made public, so every follower is approved first.
+- Sharing a city map as a link says who will see what before the link exists: anyone with it, without the app, sees your name, bio and that city's places with their notes and photos; private places never. The same button later shares the link again or stops sharing, and the profile marks every map that has a link.
 - **Privacy & visibility** (Profile) gathers it in plain words: location access and what it is used for, who sees new places, how many are private, blocked people, the policies and account deletion.
 - Every place or note someone else saved can be reported, and its author blocked, from the map sheet (each entry's ••• menu) and the place page. People can also be blocked from their profile.
