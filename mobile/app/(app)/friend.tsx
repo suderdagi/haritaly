@@ -14,6 +14,8 @@ import { confirmBlock } from '@/src/utils/safety';
 import { displayName, Place, User } from '@/src/types';
 import { AppText, Avatar, EmptyState, SectionHeader } from '@/src/components/ui';
 import { PlaceRow } from '@/src/components/place/PlaceRow';
+import { CityMaps } from '@/src/components/place/CityMaps';
+import { groupByCity } from '@/src/lib/cities';
 import { t } from '@/src/i18n';
 
 /** A friend's profile: who they are and the places they share. */
@@ -107,6 +109,8 @@ export default function FriendScreen() {
   }
 
   const here = locationStatus === 'granted' ? coords : null;
+  const cities = groupByCity(places);
+  const name = person.firstName || displayName(person);
 
   return (
     <View style={styles.container}>
@@ -138,7 +142,18 @@ export default function FriendScreen() {
           </View>
         </View>
 
-        <View style={styles.list}>
+        {cities.length > 0 && (
+          <View style={styles.maps}>
+            <SectionHeader title={t.cityMaps.theirs(name)} />
+            <CityMaps
+              cities={cities}
+              mine={false}
+              onOpen={(city) => router.push({ pathname: '/city-map', params: { userId: person.id, city, name } })}
+            />
+          </View>
+        )}
+
+        <View style={[styles.list, cities.length > 0 && styles.listAfterMaps]}>
           <SectionHeader title={t.friend.theirPlaces} />
           {places.length === 0 ? (
             <EmptyState
@@ -207,9 +222,16 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.socialSoft,
   },
+  maps: {
+    marginTop: space.xxl,
+    paddingHorizontal: screenPadding,
+  },
   list: {
     marginTop: space.xxl,
     paddingHorizontal: screenPadding,
+  },
+  listAfterMaps: {
+    marginTop: space.md,
   },
   divided: {
     borderTopWidth: StyleSheet.hairlineWidth,

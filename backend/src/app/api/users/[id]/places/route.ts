@@ -7,12 +7,14 @@ import { isBlockedEitherWay } from '@/src/lib/blocks';
 import { placeInclude } from '@/src/lib/places';
 import { fail, ok, parseId, requireAuth } from '@/src/lib/http';
 
-// GET /api/users/:id/places — a friend's shared places (or all of your own), newest first
+// GET /api/users/:id/places — a friend's shared places (or all of your own), newest first.
+// `?city=İstanbul` keeps only the places in that city: one of their city maps.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id: viewerId } = requireAuth(req);
     const userId = parseId((await params).id, 'user ID');
     const isSelf = userId === viewerId;
+    const city = req.nextUrl.searchParams.get('city')?.trim() || undefined;
 
     if (!isSelf) {
       // A blocked profile looks the same as a missing one
@@ -25,7 +27,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     const places = await db.place.findMany({
-      where: { userId, ...(isSelf ? {} : { isPrivate: false }) },
+      where: { userId, ...(isSelf ? {} : { isPrivate: false }), ...(city ? { city } : {}) },
       include: placeInclude,
       orderBy: { createdAt: 'desc' },
     });

@@ -102,6 +102,9 @@ model Place {
   latitude       Decimal    @db.Decimal(10, 8)
   longitude      Decimal    @db.Decimal(11, 8)
   address        String?
+  // The city the place is in ("İstanbul", "Paris"), filled in by the app from the phone's geocoder.
+  // A person's places are grouped by it into city maps.
+  city           String?    @db.VarChar(80)
   rating         Decimal?   @db.Decimal(3, 2)
   notes          String?
   favoriteFood   String?
@@ -117,6 +120,7 @@ model Place {
   reports        Report[]
 
   @@index([userId])
+  @@index([userId, city])
   @@index([latitude, longitude])
   @@map("Place")
 }

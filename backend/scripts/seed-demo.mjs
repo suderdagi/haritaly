@@ -55,17 +55,24 @@ async function befriend(from, to, { pendingOnly = false } = {}) {
   if (request) await call('POST', `/friends/${request.id}/accept`, { token: to.token });
 }
 
+/**
+ * Saves the places a demo account does not have yet, and gives a city to the ones saved before places
+ * had one, so running the seed again brings older demo data up to date. Returns every place by name.
+ */
 async function addPlaces(user, places) {
-  const existing = await call('GET', '/places', { token: user.token });
-  if (existing.data?.length > 0) return existing.data;
+  const existing = (await call('GET', '/places', { token: user.token })).data ?? [];
+  for (const saved of existing) {
+    const city = places.find((p) => p.name === saved.name)?.city;
+    if (city && !saved.city) await call('PUT', `/places/${saved.id}`, { token: user.token, body: { city } });
+  }
 
-  const created = [];
-  for (const place of places) {
+  const byName = new Map(existing.map((p) => [p.name, p]));
+  for (const place of places.filter((p) => !byName.has(p.name))) {
     const res = await call('POST', '/places', { token: user.token, body: place });
     if (res.status !== 201) throw new Error(`Could not save "${place.name}": ${res.status} ${res.error ?? ''}`);
-    created.push(res.data);
+    byName.set(place.name, res.data);
   }
-  return created;
+  return byName;
 }
 
 const reviewer = await account({
@@ -85,24 +92,27 @@ await befriend(ayse, mert);
 await befriend(zeynep, reviewer, { pendingOnly: true });
 
 await addPlaces(reviewer, [
-  { name: 'Karaköy Güllüoğlu', category: 'Restaurant', latitude: 41.0225, longitude: 28.9779, favoriteFood: 'Fıstıklı baklava', notes: 'Best baklava in town, go early.' },
-  { name: 'Maçka Parkı', category: 'Park', latitude: 41.0446, longitude: 28.9936, notes: 'Quiet and green, good for a Sunday walk.' },
+  { name: 'Karaköy Güllüoğlu', city: 'İstanbul', category: 'Restaurant', latitude: 41.0225, longitude: 28.9779, favoriteFood: 'Fıstıklı baklava', notes: 'Best baklava in town, go early.' },
+  { name: 'Maçka Parkı', city: 'İstanbul', category: 'Park', latitude: 41.0446, longitude: 28.9936, notes: 'Quiet and green, good for a Sunday walk.' },
 ]);
 
 const aysePlaces = await addPlaces(ayse, [
-  { name: 'Kronotrop', category: 'Cafe', latitude: 41.0315, longitude: 28.9822, favoriteDrink: 'Filtre kahve', favoriteFood: 'Cheesecake', notes: 'Sessiz, çalışmak için ideal. Hafta sonu kalabalık oluyor.' },
-  { name: 'Moda Sahili', category: 'Park', latitude: 40.9809, longitude: 29.0254, notes: 'Gün batımında yürüyüş için en güzel yer.' },
+  { name: 'Kronotrop', city: 'İstanbul', category: 'Cafe', latitude: 41.0315, longitude: 28.9822, favoriteDrink: 'Filtre kahve', favoriteFood: 'Cheesecake', notes: 'Sessiz, çalışmak için ideal. Hafta sonu kalabalık oluyor.' },
+  { name: 'Moda Sahili', city: 'İstanbul', category: 'Park', latitude: 40.9809, longitude: 29.0254, notes: 'Gün batımında yürüyüş için en güzel yer.' },
   // App Review usually happens in California: places near Cupertino make the "friends nearby" view visible there
-  { name: 'Apple Park Visitor Center', category: 'Attraction', latitude: 37.3327, longitude: -122.0053, notes: 'Nice view of the campus from the terrace.' },
+  { name: 'Apple Park Visitor Center', city: 'Cupertino', category: 'Attraction', latitude: 37.3327, longitude: -122.0053, notes: 'Nice view of the campus from the terrace.' },
 ]);
 
 const mertPlaces = await addPlaces(mert, [
-  { name: 'Kronotrop Cihangir', category: 'Cafe', latitude: 41.0316, longitude: 28.9823, favoriteDrink: 'Cortado', notes: 'Kahve harika ama oturacak yer az.' },
-  { name: 'Galata Kulesi', category: 'Attraction', latitude: 41.0256, longitude: 28.9741, notes: 'Gün batımından önce git, sıra kısalıyor.' },
-  { name: 'Cupertino Memorial Park', category: 'Park', latitude: 37.3239, longitude: -122.0444, notes: 'Great for a walk around the pond.' },
+  { name: 'Kronotrop Cihangir', city: 'İstanbul', category: 'Cafe', latitude: 41.0316, longitude: 28.9823, favoriteDrink: 'Cortado', notes: 'Kahve harika ama oturacak yer az.' },
+  { name: 'Galata Kulesi', city: 'İstanbul', category: 'Attraction', latitude: 41.0256, longitude: 28.9741, notes: 'Gün batımından önce git, sıra kısalıyor.' },
+  { name: 'Cupertino Memorial Park', city: 'Cupertino', category: 'Park', latitude: 37.3239, longitude: -122.0444, notes: 'Great for a walk around the pond.' },
+  // A second city, so Mert's profile shows more than one city map
+  { name: 'Kuğulu Park', city: 'Ankara', category: 'Park', latitude: 39.9017, longitude: 32.8612, notes: 'Kuğuları izle, karşıdaki kahvecide otur.' },
+  { name: 'Anıtkabir', city: 'Ankara', category: 'Attraction', latitude: 39.9255, longitude: 32.8369, notes: 'Sabah erken git, nöbet değişimini kaçırma.' },
 ]);
 
-for (const place of [aysePlaces[1], mertPlaces[1]].filter(Boolean)) {
+for (const place of [aysePlaces.get('Moda Sahili'), mertPlaces.get('Galata Kulesi')].filter(Boolean)) {
   await call('POST', `/places/${place.id}/favorite`, { token: reviewer.token });
 }
 

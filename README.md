@@ -17,6 +17,7 @@ The repository has two parts:
 - Edit or delete your own places
 - Find people by name or email, send friend requests, accept or reject them, and open a friend's profile to see the places they share
 - **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from friends' (lavender edge with the friend's avatar) and show the category; a place saved by several friends becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Friends switch, category filters, and a floating sheet with the places around you
+- **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
 - See friends' places in the area shown on the map; panning loads the places saved there
 - Add your own or friends' places to favorites
@@ -103,7 +104,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | GET / PUT / DELETE | `/api/users/profile` | Current user's profile / edit / delete the account (`{ password }`) |
 | GET | `/api/users/search?q=` | Find people to add |
 | GET | `/api/users/:id` | Public profile |
-| GET | `/api/users/:id/places` | A friend's shared places (all of them for yourself) |
+| GET | `/api/users/:id/places?city=` | A friend's shared places (all of them for yourself), optionally only those in one city |
 | POST / DELETE | `/api/users/:id/block` | Block / unblock a user |
 | GET | `/api/users/blocked` | Users I blocked |
 | GET / POST | `/api/places` | My places / save a place (`isPrivate: true` keeps it to yourself) |

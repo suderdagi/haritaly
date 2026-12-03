@@ -362,6 +362,17 @@ export const en = {
       `When ${name ? `${name} saves` : 'they save'} a place, it shows up here and on your map.`,
   },
 
+  cityMaps: {
+    yours: 'Your maps',
+    theirs: (name: string) => `${possessive(name)} maps`,
+    yourMapTitle: (city: string) => `Your ${city} map`,
+    mapTitle: (name: string, city: string) => `${possessive(name)} ${city} map`,
+    cardLabel: (city: string, n: number) => `${city} map, ${count(n, 'place')}`,
+    emptyTitle: 'Nothing here anymore',
+    emptyMessage: 'The places in this city were deleted or made private.',
+    loadError: 'Couldn’t open this map',
+  },
+
   profile: {
     title: 'Profile',
     logOutTitle: 'Log out of Haritaly?',

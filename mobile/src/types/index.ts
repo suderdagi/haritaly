@@ -27,6 +27,8 @@ export interface Place {
   latitude: number;
   longitude: number;
   address?: string | null;
+  /** The city the place is filed under ("İstanbul", "Paris"); places saved long ago may not have one yet */
+  city?: string | null;
   notes?: string | null;
   favoriteFood?: string | null;
   favoriteDrink?: string | null;
@@ -61,6 +63,7 @@ export type PlaceInput = {
   description?: string;
   category?: string;
   address?: string;
+  city?: string;
   notes?: string;
   favoriteFood?: string;
   favoriteDrink?: string;

@@ -9,7 +9,9 @@ import { usersAPI } from '@/src/api/users';
 import { friendsAPI } from '@/src/api/friends';
 import { placesAPI } from '@/src/api/places';
 import { openWebPage } from '@/src/utils/openWebPage';
-import { displayName } from '@/src/types';
+import { displayName, Place } from '@/src/types';
+import { groupByCity } from '@/src/lib/cities';
+import { CityMaps } from '@/src/components/place/CityMaps';
 import {
   AppText,
   Avatar,
@@ -37,6 +39,7 @@ export default function ProfileScreen() {
   const { status: locationStatus } = useUserLocation();
   const { scrollY, onScroll } = useScrollTitle();
   const [stats, setStats] = useState<Stats>({ places: null, friends: null, favorites: null });
+  const [myPlaces, setMyPlaces] = useState<Place[]>([]);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
   useFocusEffect(
@@ -49,6 +52,10 @@ export default function ProfileScreen() {
         settle(friendsAPI.list(), (f) => f.length),
         settle(placesAPI.getFavorites(), (f) => f.length),
       ]).then(([places, friends, favorites]) => active && setStats({ places, friends, favorites }));
+      placesAPI
+        .getMyPlaces()
+        .then((list) => active && setMyPlaces(list))
+        .catch(() => undefined);
       return () => {
         active = false;
       };
@@ -79,6 +86,7 @@ export default function ProfileScreen() {
   if (!user) return null;
 
   const locationValue = locationStatus === 'granted' ? 'on' : locationStatus === 'denied' ? 'off' : 'notSet';
+  const cities = groupByCity(myPlaces);
 
   return (
     <View style={styles.container}>
@@ -126,6 +134,17 @@ export default function ProfileScreen() {
           onPress={() => router.push('/edit-profile')}
           style={styles.edit}
         />
+
+        {cities.length > 0 && (
+          <View style={styles.block}>
+            <SectionHeader title={t.cityMaps.yours} />
+            <CityMaps
+              cities={cities}
+              mine
+              onOpen={(city) => router.push({ pathname: '/city-map', params: { userId: user.id, city } })}
+            />
+          </View>
+        )}
 
         <View style={styles.block}>
           <SectionHeader title={t.profile.privacySafety} />
