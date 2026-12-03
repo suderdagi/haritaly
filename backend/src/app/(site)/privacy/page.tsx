@@ -37,6 +37,11 @@ export default function PrivacyPage() {
           Who you follow and who follows you, follow requests, whether your account is public, your favorites, the users
           you block and the reports you send.
         </p>
+        <h3>Shared maps</h3>
+        <p>
+          For each city map you share as a link: the city, the link’s random address, the language of its page and when
+          you shared it.
+        </p>
         <h3>Location</h3>
         <p>
           With your permission, the app uses your device’s precise location while you are using it: to center the map,
@@ -59,7 +64,7 @@ export default function PrivacyPage() {
         <h2>Who can see your data</h2>
         <ul>
           <li>
-            Your places, notes and photos are shown only to you and your followers. Following is one-way: the people you
+            In the app, your places, notes and photos are shown only to you and your followers. Following is one-way: the people you
             follow don’t see your places unless they follow you too. Places you mark private are shown to no one else.
           </li>
           <li>
@@ -74,6 +79,14 @@ export default function PrivacyPage() {
           <li>
             Photos are stored under random, hard-to-guess links. In the app they are shown only to you and your
             followers, but anyone who is given the exact link can open it.
+          </li>
+          <li>
+            If you share one of your city maps, anyone who has its link can open it as a web page, without the app and
+            without signing in. It shows your name, your bio and the places in that city that aren’t private, with their
+            category, district, location, notes, favorite food and drink, and photos. Messaging apps that show a preview
+            of the link see your first name, the city and the map. The page is kept out of search engines, but people you
+            send the link to can pass it on. You can stop sharing at any time from that city map in the app, and the link
+            stops working right away.
           </li>
           <li>
             If you block someone, neither of you follows the other anymore and you no longer see each other in search.
@@ -105,7 +118,7 @@ export default function PrivacyPage() {
         <p>
           We keep your data until you delete it. Deleting a place also deletes its photos. You can delete your account at
           any time in the app under <strong>Profile → Delete account</strong>. This permanently deletes your account,
-          places, photos, follows, favorites, blocks and reports right away. Database backups kept by our provider for
+          places, photos, follows, favorites, shared maps, blocks and reports right away. Database backups kept by our provider for
           disaster recovery are overwritten within a few days. You can also ask us to delete your data by email.
         </p>
 
@@ -122,7 +135,8 @@ export default function PrivacyPage() {
         <h2>Security</h2>
         <p>
           All traffic is encrypted with HTTPS, passwords are hashed with bcrypt, and every request is checked so that you
-          can only see your own places and the shared places of the people you follow.
+          can only see your own places, the shared places of the people you follow and the city maps people shared as a
+          link.
         </p>
 
         <h2>Changes</h2>
@@ -153,6 +167,10 @@ export default function PrivacyPage() {
             şikâyetler.
           </li>
           <li>
+            <strong>Paylaşılan haritalar:</strong> bağlantıyla paylaştığınız her şehir haritası için şehir, bağlantının
+            rastgele adresi, sayfanın dili ve paylaşım tarihi.
+          </li>
+          <li>
             <strong>Konum:</strong> İzin verirseniz uygulama, siz kullanırken cihazınızın hassas konumunu haritayı
             ortalamak, bulunduğunuz yerde kaydettiğiniz yerin koordinatlarını saklamak ve haritada görünen bölgedeki
             takip ettiğiniz kişilerin yerlerini yüklemek için kullanır. Bu istek için sunucuya yalnızca harita bölgesinin yaklaşık 1 km’ye
@@ -173,7 +191,7 @@ export default function PrivacyPage() {
         <h3>Verilerinizi kimler görebilir</h3>
         <ul>
           <li>
-            Yerleriniz, notlarınız ve fotoğraflarınız yalnızca size ve takipçilerinize gösterilir. Takip tek yönlüdür:
+            Uygulamada yerleriniz, notlarınız ve fotoğraflarınız yalnızca size ve takipçilerinize gösterilir. Takip tek yönlüdür:
             takip ettiğiniz kişiler, onlar da sizi takip etmedikçe yerlerinizi görmez. Gizli olarak işaretlediğiniz
             yerler başka kimseye gösterilmez.
           </li>
@@ -190,6 +208,14 @@ export default function PrivacyPage() {
           <li>
             Fotoğraflar rastgele, tahmin edilmesi zor bağlantılarla saklanır. Uygulamada yalnızca size ve
             takipçilerinize gösterilir, ancak bağlantının tam adresi kendisine verilen biri onu açabilir.
+          </li>
+          <li>
+            Şehir haritalarınızdan birini paylaşırsanız, bağlantısına sahip olan herkes onu uygulama olmadan ve giriş
+            yapmadan bir web sayfası olarak açabilir. Sayfada adınız, biyografiniz ve o şehirdeki gizli olmayan yerleriniz;
+            kategorileri, ilçeleri, konumları, notları, favori yemek ve içecekleri ve fotoğraflarıyla görünür. Bağlantının
+            önizlemesini gösteren mesajlaşma uygulamaları adınızı, şehri ve haritayı görür. Sayfa arama motorlarının dışında
+            tutulur, ancak bağlantıyı gönderdiğiniz kişiler onu başkalarına iletebilir. Paylaşımı uygulamada o şehir
+            haritasından istediğiniz zaman durdurabilirsiniz; bağlantı hemen çalışmayı bırakır.
           </li>
           <li>Birini engellerseniz artık birbirinizi takip etmezsiniz ve aramada birbirinizi görmezsiniz.</li>
         </ul>
@@ -217,7 +243,7 @@ export default function PrivacyPage() {
         <p>
           Verilerinizi siz silene kadar saklarız. Bir yeri silmek fotoğraflarını da siler. Hesabınızı uygulamada istediğiniz
           zaman <strong>Profile → Delete account</strong> bölümünden silebilirsiniz. Bu işlem hesabınızı, yerlerinizi,
-          fotoğraflarınızı, takiplerinizi, favorilerinizi, engellemelerinizi ve şikâyetlerinizi hemen ve kalıcı olarak
+          fotoğraflarınızı, takiplerinizi, favorilerinizi, paylaşılan haritalarınızı, engellemelerinizi ve şikâyetlerinizi hemen ve kalıcı olarak
           siler. Sağlayıcımızın felaket kurtarma için tuttuğu veritabanı yedekleri birkaç gün içinde üzerine yazılır.
           Verilerinizin silinmesini e-postayla da isteyebilirsiniz.
         </p>
@@ -234,8 +260,9 @@ export default function PrivacyPage() {
 
         <h3>Güvenlik</h3>
         <p>
-          Tüm trafik HTTPS ile şifrelenir, şifreler bcrypt ile özetlenir ve her istekte yalnızca kendi yerlerinizi ve
-          takip ettiğiniz kişilerin paylaştığı yerleri görebildiğiniz kontrol edilir.
+          Tüm trafik HTTPS ile şifrelenir, şifreler bcrypt ile özetlenir ve her istekte yalnızca kendi yerlerinizi,
+          takip ettiğiniz kişilerin paylaştığı yerleri ve bağlantıyla paylaşılmış şehir haritalarını görebildiğiniz kontrol
+          edilir.
         </p>
 
         <h3>Değişiklikler</h3>

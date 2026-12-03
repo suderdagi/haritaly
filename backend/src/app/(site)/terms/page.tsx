@@ -29,7 +29,8 @@ export default function TermsPage() {
         <h2>Your content</h2>
         <p>
           You own the places, notes and photos you add. You allow us to store them and show them to you and your
-          followers so the app can work. You are responsible for what you post and must have the right to share it.
+          followers so the app can work, and to anyone with the link when you share a city map. You are responsible for
+          what you post and must have the right to share it.
         </p>
 
         <h2>No tolerance for objectionable content or abusive users</h2>
@@ -41,7 +42,8 @@ export default function TermsPage() {
           <li>is spam, misleading, or impersonates another person.</li>
         </ul>
         <p>
-          You can report a place from its page and block any user. We review reports within 24 hours. We remove content
+          You can report a place from its page and block any user. Anyone can report a shared map with the link at the
+          bottom of its page. We review reports within 24 hours. We remove content
           that breaks these rules and may suspend or delete the accounts that posted it, without notice.
         </p>
 
@@ -86,8 +88,8 @@ export default function TermsPage() {
 
         <h3>İçerikleriniz</h3>
         <p>
-          Eklediğiniz yerler, notlar ve fotoğraflar size aittir. Uygulamanın çalışabilmesi için bunları saklamamıza ve size
-          ve takipçilerinize göstermemize izin verirsiniz. Paylaştıklarınızdan siz sorumlusunuz ve paylaşma hakkına sahip
+          Eklediğiniz yerler, notlar ve fotoğraflar size aittir. Uygulamanın çalışabilmesi için bunları saklamamıza, size ve
+          takipçilerinize, bir şehir haritasını paylaştığınızda da bağlantıya sahip olan herkese göstermemize izin verirsiniz. Paylaştıklarınızdan siz sorumlusunuz ve paylaşma hakkına sahip
           olmalısınız.
         </p>
 
@@ -96,7 +98,7 @@ export default function TermsPage() {
           {site.appName}’yi nefret söylemi, taciz, tehdit, zorbalık veya ayrımcılık içeren; müstehcen, şiddet içeren ya da
           başka şekilde uygunsuz; yasa dışı veya başkalarının haklarını ihlal eden; spam, yanıltıcı ya da başkasını taklit
           eden içerik paylaşmak için kullanamazsınız. Bir yeri kendi sayfasından şikâyet edebilir ve herhangi bir
-          kullanıcıyı engelleyebilirsiniz. Şikâyetleri 24 saat içinde inceleriz; kurallara aykırı içeriği kaldırır, bu
+          kullanıcıyı engelleyebilirsiniz; paylaşılan bir haritayı ise herkes sayfasının altındaki bağlantıyla bildirebilir. Şikâyetleri 24 saat içinde inceleriz; kurallara aykırı içeriği kaldırır, bu
           içeriği paylaşan hesapları önceden bildirimde bulunmadan askıya alabilir veya silebiliriz.
         </p>
 
