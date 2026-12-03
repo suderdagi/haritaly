@@ -272,3 +272,50 @@ describe('friend profiles', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('city maps', () => {
+  const save = async (body: Record<string, unknown>) => {
+    const res = await places.POST(request('/api/places', { method: 'POST', token: ali.token, body }));
+    expect(res.status).toBe(201);
+    return (await res.json()).data as { id: number; city: string | null };
+  };
+
+  it("saves a place's city and lists a friend's places in one city", async () => {
+    const kugulu = await save({ name: 'Kuğulu Park', category: 'Park', latitude: 39.9015, longitude: 32.8606, city: 'Ankara' });
+    expect(kugulu.city).toBe('Ankara');
+    await save({ name: 'Café de Flore', category: 'Cafe', latitude: 48.854, longitude: 2.3326, city: 'Paris' });
+
+    const res = await userPlaces.GET(
+      request(`/api/users/${ali.id}/places?city=Ankara`, { token: sude.token }),
+      params(ali.id)
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.map((p: { name: string }) => p.name)).toEqual(['Kuğulu Park']);
+  });
+
+  it("keeps private places out of a friend's city map", async () => {
+    await save({ name: 'Secret Bistro', latitude: 48.86, longitude: 2.35, city: 'Paris', isPrivate: true });
+
+    let res: Response = await userPlaces.GET(
+      request(`/api/users/${ali.id}/places?city=Paris`, { token: sude.token }),
+      params(ali.id)
+    );
+    expect((await res.json()).data.map((p: { name: string }) => p.name)).toEqual(['Café de Flore']);
+
+    // Ali's own Paris map has both
+    res = await userPlaces.GET(request(`/api/users/${ali.id}/places?city=Paris`, { token: ali.token }), params(ali.id));
+    expect((await res.json()).data).toHaveLength(2);
+  });
+
+  it('lets the owner fill in the city of an older place', async () => {
+    const older = await save({ name: 'Old Favorite', latitude: 41.0, longitude: 29.0 });
+    expect(older.city).toBeNull();
+
+    const res = await place.PUT(
+      request(`/api/places/${older.id}`, { method: 'PUT', token: ali.token, body: { city: 'İstanbul' } }),
+      params(older.id)
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.city).toBe('İstanbul');
+  });
+});
