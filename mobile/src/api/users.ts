@@ -11,8 +11,7 @@ export const usersAPI = {
 
   /** Someone's public profile, with how many places they share. */
   getUser: (userId: number) => api.get<User>(`/users/${userId}`),
-  /** A friend's shared places (or all of your own), newest first. */
-  /** Someone's shared places (all of your own), optionally only those in one city: one of their city maps */
+  /** A friend's shared places (or all of your own), newest first; with a city, only those there: a city map. */
   getUserPlaces: (userId: number, city?: string) =>
     api.get<Place[]>(`/users/${userId}/places`, city ? { city } : undefined),
 
