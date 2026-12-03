@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Creates demo accounts, friendships and places through the public API.
+ * Creates demo accounts, follows and places through the public API.
  * Used for the App Review demo account and for App Store screenshots.
  *
  *   DEMO_PASSWORD='choose-a-password' node scripts/seed-demo.mjs https://your-app.vercel.app/api
@@ -45,14 +45,10 @@ async function account({ email, firstName, lastName, bio }) {
   return user;
 }
 
-/** `from` sends a request; `to` accepts it unless `pendingOnly` is set. */
-async function befriend(from, to, { pendingOnly = false } = {}) {
-  await call('POST', '/friends', { token: from.token, body: { receiverId: to.id } });
-  if (pendingOnly) return;
-
-  const incoming = await call('GET', '/friends/requests', { token: to.token });
-  const request = incoming.data?.find((r) => r.senderId === from.id);
-  if (request) await call('POST', `/friends/${request.id}/accept`, { token: to.token });
+/** `from` asks to follow `to`, and `to` approves unless `pendingOnly` is set. Both steps are safe to repeat. */
+async function follow(from, to, { pendingOnly = false } = {}) {
+  await call('POST', `/users/${to.id}/follow`, { token: from.token });
+  if (!pendingOnly) await call('POST', `/users/${from.id}/follower`, { token: to.token });
 }
 
 /**
@@ -85,11 +81,17 @@ const ayse = await account({ email: 'ayse.demo@example.com', firstName: 'Ayşe',
 const mert = await account({ email: 'mert.demo@example.com', firstName: 'Mert', lastName: 'Demo', bio: 'Museums, views and good food' });
 const zeynep = await account({ email: 'zeynep.demo@example.com', firstName: 'Zeynep', lastName: 'Demo' });
 
-await befriend(ayse, reviewer);
-await befriend(mert, reviewer);
-await befriend(ayse, mert);
-// Left pending so the reviewer can see and answer a friend request
-await befriend(zeynep, reviewer, { pendingOnly: true });
+// The reviewer, Ayşe and Mert all follow each other
+for (const [a, b] of [
+  [ayse, reviewer],
+  [mert, reviewer],
+  [ayse, mert],
+]) {
+  await follow(a, b);
+  await follow(b, a);
+}
+// Left waiting so the reviewer can see and answer a follow request
+await follow(zeynep, reviewer, { pendingOnly: true });
 
 await addPlaces(reviewer, [
   { name: 'Karaköy Güllüoğlu', city: 'İstanbul', category: 'Restaurant', latitude: 41.0225, longitude: 28.9779, favoriteFood: 'Fıstıklı baklava', notes: 'Best baklava in town, go early.' },
@@ -99,7 +101,7 @@ await addPlaces(reviewer, [
 const aysePlaces = await addPlaces(ayse, [
   { name: 'Kronotrop', city: 'İstanbul', category: 'Cafe', latitude: 41.0315, longitude: 28.9822, favoriteDrink: 'Filtre kahve', favoriteFood: 'Cheesecake', notes: 'Sessiz, çalışmak için ideal. Hafta sonu kalabalık oluyor.' },
   { name: 'Moda Sahili', city: 'İstanbul', category: 'Park', latitude: 40.9809, longitude: 29.0254, notes: 'Gün batımında yürüyüş için en güzel yer.' },
-  // App Review usually happens in California: places near Cupertino make the "friends nearby" view visible there
+  // App Review usually happens in California: places near Cupertino show what's nearby from people you follow
   { name: 'Apple Park Visitor Center', city: 'Cupertino', category: 'Attraction', latitude: 37.3327, longitude: -122.0053, notes: 'Nice view of the campus from the terrace.' },
 ]);
 
@@ -116,11 +118,15 @@ for (const place of [aysePlaces.get('Moda Sahili'), mertPlaces.get('Galata Kules
   await call('POST', `/places/${place.id}/favorite`, { token: reviewer.token });
 }
 
-const friends = await call('GET', '/friends', { token: reviewer.token });
+const follows = await call('GET', '/follows', { token: reviewer.token });
 const nearby = await call('GET', '/places/nearby?lat=41.03&lng=28.98&radius=10000', { token: reviewer.token });
 const feed = await call('GET', '/feed', { token: reviewer.token });
 
 console.log('Demo data is ready.');
 console.log(`  Sign in: ${reviewer.email} / (the DEMO_PASSWORD you chose)`);
-console.log(`  Friends: ${friends.data?.length ?? 0}, friends' places around Istanbul: ${nearby.data?.length ?? 0}`);
+console.log(
+  `  Follows ${follows.data?.following?.length ?? 0}, followed by ${follows.data?.followers?.length ?? 0}, ` +
+    `${follows.data?.requests?.length ?? 0} request waiting`
+);
+console.log(`  Places around Istanbul from people the reviewer follows: ${nearby.data?.length ?? 0}`);
 console.log(`  Places in the feed: ${feed.data?.places?.length ?? 0}`);
