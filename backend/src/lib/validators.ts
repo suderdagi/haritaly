@@ -59,6 +59,23 @@ export const NearbyQuerySchema = z.object({
   category: z.enum(PLACE_CATEGORIES).optional(),
 });
 
+// Feed
+const MAX_INT = 2_147_483_647;
+
+export const FeedQuerySchema = z.object({
+  // "1764770400000.42": when the last place of the previous page was saved, in milliseconds, and its ID
+  cursor: z
+    .string()
+    .regex(/^\d{1,15}\.\d{1,10}$/, 'Invalid cursor')
+    .transform((value) => {
+      const [time, id] = value.split('.').map(Number);
+      return { createdAt: new Date(time), id };
+    })
+    .refine((cursor) => cursor.id <= MAX_INT, 'Invalid cursor')
+    .optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
 // Friends
 export const FriendRequestSchema = z.object({
   receiverId: z.number().int().positive('receiverId is required'),

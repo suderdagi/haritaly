@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CreatePlaceSchema, NearbyQuerySchema, RegisterSchema } from '@/src/lib/validators';
+import { CreatePlaceSchema, FeedQuerySchema, NearbyQuerySchema, RegisterSchema } from '@/src/lib/validators';
+import { encodeCursor } from '@/src/lib/feed';
 
 describe('RegisterSchema', () => {
   it('normalizes the email', () => {
@@ -36,5 +37,17 @@ describe('NearbyQuerySchema', () => {
   it('parses query string values and applies the default radius', () => {
     const q = NearbyQuerySchema.parse({ lat: '41.03', lng: '28.98' });
     expect(q).toMatchObject({ lat: 41.03, lng: 28.98, radius: 5000 });
+  });
+});
+
+describe('FeedQuerySchema', () => {
+  it('reads back the cursor the feed sends', () => {
+    const last = { createdAt: new Date('2026-12-03T15:42:38.123Z'), id: 42 };
+    expect(FeedQuerySchema.parse({ cursor: encodeCursor(last) }).cursor).toEqual(last);
+  });
+
+  it('pages by 20 by default and by 50 at most', () => {
+    expect(FeedQuerySchema.parse({}).limit).toBe(20);
+    expect(FeedQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
   });
 });
