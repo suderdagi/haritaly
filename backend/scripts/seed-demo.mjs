@@ -118,7 +118,9 @@ for (const place of [aysePlaces.get('Moda Sahili'), mertPlaces.get('Galata Kules
 
 const friends = await call('GET', '/friends', { token: reviewer.token });
 const nearby = await call('GET', '/places/nearby?lat=41.03&lng=28.98&radius=10000', { token: reviewer.token });
+const feed = await call('GET', '/feed', { token: reviewer.token });
 
 console.log('Demo data is ready.');
 console.log(`  Sign in: ${reviewer.email} / (the DEMO_PASSWORD you chose)`);
 console.log(`  Friends: ${friends.data?.length ?? 0}, friends' places around Istanbul: ${nearby.data?.length ?? 0}`);
+console.log(`  Places in the feed: ${feed.data?.places?.length ?? 0}`);
