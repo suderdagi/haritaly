@@ -2,6 +2,7 @@ import React from 'react';
 import { Redirect, Stack } from 'expo-router';
 import { useAuth } from '@/src/store/auth';
 import { LocationProvider } from '@/src/store/location';
+import { useCityBackfill } from '@/src/hooks/useCityBackfill';
 import { colors, type } from '@/src/theme';
 import { t } from '@/src/i18n';
 
@@ -12,6 +13,7 @@ import { t } from '@/src/i18n';
  */
 export default function AppLayout() {
   const { userToken, isLoading } = useAuth();
+  useCityBackfill(!isLoading && !!userToken);
 
   // Every screen in this group needs a logged-in user
   if (!isLoading && !userToken) {
