@@ -24,7 +24,16 @@ export default function SupportPage() {
       <h3>Who can see my places?</h3>
       <p>
         Only you and your followers. Unless you make your account public in Profile → Privacy, you approve each follower,
-        and you can remove one at any time from their profile. Places you mark private are seen by no one else.
+        and you can remove one at any time from their profile. Places you mark private are seen by no one else. If you
+        share a city map, anyone with its link also sees the places in that city that aren’t private, until you stop
+        sharing it.
+      </p>
+
+      <h3>How do I share a city map with someone who doesn’t use {site.appName}?</h3>
+      <p>
+        Open one of your city maps from your profile and tap the share button at the top. You get a link that opens the
+        map as a web page, without the app. Private places are never on it. Tap the same button to stop sharing; the
+        link stops working right away.
       </p>
 
       <h3>How do I report a place or block someone?</h3>
@@ -62,6 +71,11 @@ export default function SupportPage() {
             <strong>Takip:</strong> Kişiler sekmesinde ad veya e-postayla arayıp Takip et’e dokunun. İsteğiniz
             onaylandığında, hesap herkese açıksa hemen, o kişinin yerleri haritanızda ve akışınızda görünür. Yerlerinizi
             yalnızca takipçileriniz görür; hesabınız gizliyse her takipçiyi siz onaylarsınız.
+          </li>
+          <li>
+            <strong>Harita paylaşma:</strong> Profilinizden bir şehir haritanızı açıp üstteki paylaş düğmesine dokunun.
+            Haritayı uygulama olmadan açılan bir web sayfası olarak gösteren bir bağlantı oluşur; gizli yerler bu sayfada
+            görünmez. Paylaşımı aynı düğmeden durdurabilirsiniz; bağlantı hemen çalışmayı bırakır.
           </li>
           <li>
             <strong>Şikâyet ve engelleme:</strong> Bir yerin sayfasındaki ••• düğmesiyle yeri şikâyet edebilir veya

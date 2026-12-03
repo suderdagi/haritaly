@@ -16,7 +16,11 @@ export default function HomePage() {
         </div>
         <div>
           <h3>Only your followers</h3>
-          <p className="muted">Your places are visible only to you and your followers, and you approve each one. No ads.</p>
+          <p className="muted">In the app, your places are visible only to you and your followers, and you approve each one. No ads.</p>
+        </div>
+        <div>
+          <h3>Share a city map</h3>
+          <p className="muted">Send a link to your map of a city. Friends can open it without the app; private places stay off it.</p>
         </div>
         <div>
           <h3>What friends say</h3>
