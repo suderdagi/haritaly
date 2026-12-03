@@ -416,6 +416,21 @@ export const en = {
     emptyTitle: 'Nothing here anymore',
     emptyMessage: 'The places in this city were deleted or made private.',
     loadError: 'Couldn’t open this map',
+    share: 'Share Map',
+    shareTitle: (city: string) => `Share your ${city} map?`,
+    shareMessage:
+      'Anyone with the link can open it, even without the app. They see your name, your bio and the places you saved in this city, with their notes and photos. Private places stay hidden. You can stop sharing anytime.',
+    createLink: 'Create Link',
+    sharedTitle: (city: string) => `Your ${city} map is shared`,
+    sharedMessage: 'Anyone with the link can open it. Places you add in this city later show up there too, unless they’re private.',
+    shareLink: 'Share Link',
+    stopSharing: 'Stop Sharing',
+    stopTitle: 'Stop sharing this map?',
+    stopMessage: 'The link will stop working. If you share the map again, it gets a new link.',
+    shareText: (city: string) => `My ${city} map on Haritaly`,
+    shareError: 'Couldn’t share this map',
+    stopError: 'Couldn’t stop sharing this map',
+    sharedLabel: 'Shared by link',
   },
 
   profile: {

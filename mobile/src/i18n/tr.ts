@@ -411,6 +411,21 @@ export const tr: Strings = {
     emptyTitle: 'Burada artık yer yok',
     emptyMessage: 'Bu şehirdeki yerler silinmiş ya da gizlenmiş.',
     loadError: 'Harita açılamadı',
+    share: 'Haritayı paylaş',
+    shareTitle: (city) => `${city} haritan paylaşılsın mı?`,
+    shareMessage:
+      'Bağlantıyı alan herkes haritayı uygulama olmadan da açabilir. Adını, biyografini ve bu şehirde kaydettiğin yerleri notları ve fotoğraflarıyla görür. Gizli yerler görünmez. Paylaşmayı istediğin zaman durdurabilirsin.',
+    createLink: 'Bağlantı oluştur',
+    sharedTitle: (city) => `${city} haritan paylaşılıyor`,
+    sharedMessage: 'Bağlantıyı alan herkes açabilir. Bu şehre sonradan eklediğin yerler de orada görünür; gizli olanlar hariç.',
+    shareLink: 'Bağlantıyı paylaş',
+    stopSharing: 'Paylaşmayı durdur',
+    stopTitle: 'Harita paylaşımı durdurulsun mu?',
+    stopMessage: 'Bağlantı artık açılmaz. Haritayı yeniden paylaşırsan yeni bir bağlantı oluşur.',
+    shareText: (city) => `Haritaly’deki ${city} haritam`,
+    shareError: 'Harita paylaşılamadı',
+    stopError: 'Paylaşım durdurulamadı',
+    sharedLabel: 'Bağlantıyla paylaşılıyor',
   },
 
   profile: {
