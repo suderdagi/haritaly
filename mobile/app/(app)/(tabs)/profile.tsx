@@ -6,7 +6,6 @@ import { colors, radius, screenPadding, space } from '@/src/theme';
 import { useAuth } from '@/src/store/auth';
 import { useUserLocation } from '@/src/store/location';
 import { usersAPI } from '@/src/api/users';
-import { friendsAPI } from '@/src/api/friends';
 import { placesAPI } from '@/src/api/places';
 import { openWebPage } from '@/src/utils/openWebPage';
 import { displayName, Place } from '@/src/types';
@@ -29,7 +28,8 @@ import { t } from '@/src/i18n';
 
 interface Stats {
   places: number | null;
-  friends: number | null;
+  followers: number | null;
+  following: number | null;
   favorites: number | null;
 }
 
@@ -38,20 +38,23 @@ export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const { status: locationStatus } = useUserLocation();
   const { scrollY, onScroll } = useScrollTitle();
-  const [stats, setStats] = useState<Stats>({ places: null, friends: null, favorites: null });
+  const [stats, setStats] = useState<Stats>({ places: null, followers: null, following: null, favorites: null });
   const [myPlaces, setMyPlaces] = useState<Place[]>([]);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      const settle = <T,>(promise: Promise<T>, pick: (value: T) => number) =>
-        promise.then(pick).catch(() => null);
-      Promise.all([
-        settle(usersAPI.getProfile(), (p) => p._count?.places ?? 0),
-        settle(friendsAPI.list(), (f) => f.length),
-        settle(placesAPI.getFavorites(), (f) => f.length),
-      ]).then(([places, friends, favorites]) => active && setStats({ places, friends, favorites }));
+      Promise.all([usersAPI.getProfile().catch(() => null), placesAPI.getFavorites().catch(() => null)]).then(
+        ([profile, favorites]) =>
+          active &&
+          setStats({
+            places: profile?._count?.places ?? null,
+            followers: profile?._count?.followers ?? null,
+            following: profile?._count?.following ?? null,
+            favorites: favorites?.length ?? null,
+          })
+      );
       placesAPI
         .getMyPlaces()
         .then((list) => active && setMyPlaces(list))
@@ -121,7 +124,17 @@ export default function ProfileScreen() {
         <View style={styles.stats}>
           <Stat value={stats.places} label={t.profile.statPlaces} onPress={() => router.navigate('/map')} />
           <View style={styles.statDivider} />
-          <Stat value={stats.friends} label={t.profile.statFriends} onPress={() => router.navigate('/friends')} />
+          <Stat
+            value={stats.followers}
+            label={t.profile.statFollowers}
+            onPress={() => router.navigate({ pathname: '/people', params: { list: 'followers' } })}
+          />
+          <View style={styles.statDivider} />
+          <Stat
+            value={stats.following}
+            label={t.profile.statFollowing}
+            onPress={() => router.navigate({ pathname: '/people', params: { list: 'following' } })}
+          />
           <View style={styles.statDivider} />
           <Stat value={stats.favorites} label={t.profile.statFavorites} onPress={() => router.navigate('/favorites')} />
         </View>

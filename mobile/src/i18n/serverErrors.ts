@@ -21,24 +21,20 @@ const TURKISH: Record<string, string> = {
   'Place not found': 'Bu yer bulunamadı.',
   'Place name is required': 'Yerin adını yaz.',
   'You can only change your own places': 'Yalnızca kendi yerlerini değiştirebilirsin.',
-  'You can only view places saved by you or your friends': 'Yalnızca senin ya da arkadaşlarının kaydettiği yerleri görebilirsin.',
+  'You can only view places saved by you or people you follow':
+    'Yalnızca senin ya da takip ettiklerinin kaydettiği yerleri görebilirsin.',
   'You cannot report your own place': 'Kendi yerini şikâyet edemezsin.',
   'No photos provided': 'Fotoğraf seçilmedi.',
   'Only JPEG, PNG, WEBP or HEIC images are allowed': 'Yalnızca JPEG, PNG, WEBP veya HEIC fotoğraf yükleyebilirsin.',
   'Each photo must be smaller than 5 MB': 'Her fotoğraf 5 MB’tan küçük olmalı.',
   'Search query must be at least 2 characters': 'Aramak için en az 2 karakter yaz.',
 
-  // Friends and blocking
+  // Following and blocking
   'User not found': 'Bu kişi bulunamadı.',
-  'You cannot add yourself as a friend': 'Kendini arkadaş olarak ekleyemezsin.',
-  'You cannot send a friend request to this user': 'Bu kişiye arkadaşlık isteği gönderemezsin.',
-  'Friend request already sent': 'Arkadaşlık isteği zaten gönderildi.',
-  'You are already friends': 'Zaten arkadaşsınız.',
-  'Friend request not found': 'Bu arkadaşlık isteği bulunamadı.',
-  'This request has already been answered': 'Bu isteğe zaten yanıt verilmiş.',
-  'Only the receiver can respond to this request': 'Bu isteğe yalnızca isteği alan kişi yanıt verebilir.',
-  'Friendship not found': 'Bu arkadaşlık bulunamadı.',
-  'You can only see the places of your friends': 'Yalnızca arkadaşlarının yerlerini görebilirsin.',
+  'You cannot follow yourself': 'Kendini takip edemezsin.',
+  'You cannot follow this user': 'Bu kişiyi takip edemezsin.',
+  'Follow request not found': 'Bu takip isteği bulunamadı.',
+  'Follow this person to see their places': 'Yerlerini görmek için bu kişiyi takip et.',
   'You cannot block yourself': 'Kendini engelleyemezsin.',
 
   // AI summaries

@@ -246,7 +246,7 @@ export default function MapScreen() {
 
   const openDetails = (place: Place) => router.push({ pathname: '/place-details', params: { placeId: place.id } });
 
-  // Sheet title when filters are on: "Your cafés", "Friends' places", "Parks"
+  // Sheet title when filters are on: "Your cafés", "Places from people you follow", "Parks"
   const filterLabel =
     category || owner !== 'all'
       ? t.map.filterTitle(owner, category ? categoryPlural(category) : t.categories.allPlural)
@@ -356,7 +356,7 @@ export default function MapScreen() {
                   isFavorite={isFavorite}
                   onToggleFavorite={toggleFavorite}
                   onOpenDetails={openDetails}
-                  onOpenPerson={(userId) => router.push({ pathname: '/friend', params: { userId } })}
+                  onOpenPerson={(userId) => router.push({ pathname: '/person', params: { userId } })}
                   onBlocked={() => {
                     clearSelection();
                     loadFriendsInView(true);

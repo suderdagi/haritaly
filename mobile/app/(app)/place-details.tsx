@@ -102,7 +102,7 @@ export default function PlaceDetailsScreen() {
     ]);
   };
 
-  // Your own place: edit or delete. A friend's place: report it, or block the friend.
+  // Your own place: edit or delete. Someone else's place: report it, or block them.
   const showMenu = () => {
     if (!place) return;
     if (isOwner) {
@@ -181,7 +181,7 @@ export default function PlaceDetailsScreen() {
                 onPress={showMenu}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={isOwner ? t.placeDetails.ownerMenu : t.placeDetails.friendMenu}
+                accessibilityLabel={isOwner ? t.placeDetails.ownerMenu : t.placeDetails.othersMenu}
                 style={styles.headerButton}
               >
                 <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
@@ -250,7 +250,7 @@ export default function PlaceDetailsScreen() {
               place={place}
               isMine={isOwner}
               onPressPerson={
-                !isOwner && place.user ? () => router.push({ pathname: '/friend', params: { userId: place.user!.id } }) : undefined
+                !isOwner && place.user ? () => router.push({ pathname: '/person', params: { userId: place.user!.id } }) : undefined
               }
             />
           </View>

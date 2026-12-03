@@ -31,7 +31,7 @@ export default function PrivacyScreen() {
   const router = useRouter();
   const { signOut } = useAuth();
   const { status, requestLocation } = useUserLocation();
-  const [visibility, setVisibility] = useState<Visibility>('friends');
+  const [visibility, setVisibility] = useState<Visibility>('followers');
   const [counts, setCounts] = useState<{ total: number; private: number } | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
   const [aiAllowed, setAiAllowed] = useState(false);
@@ -100,12 +100,12 @@ export default function PrivacyScreen() {
               setDefaultVisibility(v);
             }}
             options={[
-              { value: 'friends', label: t.common.friends, icon: 'people-outline' },
+              { value: 'followers', label: t.common.followers, icon: 'people-outline' },
               { value: 'private', label: t.common.onlyMe, icon: 'lock-closed-outline' },
             ]}
           />
         </View>
-        <Point icon="people-outline">{t.privacy.friendsSee}</Point>
+        <Point icon="people-outline">{t.privacy.followersSee}</Point>
         <Point icon="lock-closed-outline">{t.privacy.privateStaysOff}</Point>
         <AppText variant="footnote" tone="tertiary" style={styles.cardNote}>
           {t.privacy.changePerPlace}

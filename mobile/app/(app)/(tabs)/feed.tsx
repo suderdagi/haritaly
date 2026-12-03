@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, FlatList, RefreshControl, StyleSheet, View
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useScrollToTop } from '@react-navigation/native';
 import { colors, radius, screenPadding, shadow, space } from '@/src/theme';
-import { friendsAPI } from '@/src/api/friends';
+import { followsAPI } from '@/src/api/follows';
 import { useFeed } from '@/src/hooks/useFeed';
 import { useFavorites } from '@/src/hooks/useFavorites';
 import { FeedGroup, groupFeed } from '@/src/lib/feed';
@@ -36,7 +36,7 @@ function SkeletonCard() {
 }
 
 /**
- * The newest places friends saved, as cards. Whenever the tab comes back into view, places saved since
+ * The newest places saved by the people you follow, as cards. Whenever the tab comes back into view, places saved since
  * then slide in on top; tapping the tab again scrolls back up to them.
  */
 export default function FeedScreen() {
@@ -48,7 +48,7 @@ export default function FeedScreen() {
   const { isFavorite, toggleFavorite, refreshFavorites } = useFavorites();
   const groups = useMemo(() => groupFeed(places), [places]);
   const [focusCount, setFocusCount] = useState(0);
-  const [hasFriends, setHasFriends] = useState<boolean | null>(null);
+  const [followsAnyone, setFollowsAnyone] = useState<boolean | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -58,15 +58,15 @@ export default function FeedScreen() {
     }, [refresh, refreshFavorites])
   );
 
-  // An empty feed means either no friends yet or friends who saved nothing; each gets its own message
+  // An empty feed means either following nobody yet or following people who saved nothing; each gets its own message
   const empty = state === 'loaded' && places.length === 0;
   useEffect(() => {
     if (!empty) return;
     let active = true;
-    friendsAPI
-      .list()
-      .then((friends) => active && setHasFriends(friends.length > 0))
-      .catch(() => active && setHasFriends(true));
+    followsAPI
+      .lists()
+      .then((lists) => active && setFollowsAnyone(lists.following.length > 0))
+      .catch(() => active && setFollowsAnyone(true));
     return () => {
       active = false;
     };
@@ -76,7 +76,7 @@ export default function FeedScreen() {
     if (state === 'failed') {
       return <EmptyState icon="cloud-offline-outline" title={t.feed.loadError} message={t.common.pullToRetry} />;
     }
-    if (state === 'loading' || hasFriends === null) {
+    if (state === 'loading' || followsAnyone === null) {
       return (
         <View>
           {[0, 1, 2].map((i) => (
@@ -85,15 +85,15 @@ export default function FeedScreen() {
         </View>
       );
     }
-    if (!hasFriends) {
+    if (!followsAnyone) {
       return (
         <EmptyState
           icon="people-outline"
           tint="social"
-          title={t.feed.noFriendsTitle}
-          message={t.feed.noFriendsMessage}
-          actionLabel={t.feed.findFriends}
-          onAction={() => router.navigate('/friends')}
+          title={t.feed.noFollowingTitle}
+          message={t.feed.noFollowingMessage}
+          actionLabel={t.feed.findPeople}
+          onAction={() => router.navigate('/people')}
         />
       );
     }
@@ -146,7 +146,7 @@ export default function FeedScreen() {
               group={group}
               isFavorite={isFavorite}
               onOpenPlace={(place) => router.push({ pathname: '/place-details', params: { placeId: place.id } })}
-              onOpenPerson={() => router.push({ pathname: '/friend', params: { userId: group.userId } })}
+              onOpenPerson={() => router.push({ pathname: '/person', params: { userId: group.userId } })}
               onToggleFavorite={toggleFavorite}
             />
           </View>

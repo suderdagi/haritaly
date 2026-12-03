@@ -442,15 +442,15 @@ export default function AddPlaceScreen() {
         <Section title={t.addPlace.sectionVisibility}>
           <Segmented
             accessibilityLabel={t.addPlace.visibilityLabel}
-            value={form.isPrivate ? 'private' : 'friends'}
+            value={form.isPrivate ? 'private' : 'followers'}
             onChange={(v) => update('isPrivate', v === 'private')}
             options={[
-              { value: 'friends', label: t.common.friends, icon: 'people-outline' },
+              { value: 'followers', label: t.common.followers, icon: 'people-outline' },
               { value: 'private', label: t.common.onlyMe, icon: 'lock-closed-outline' },
             ]}
           />
           <AppText variant="footnote" tone="secondary" style={styles.visibilityNote}>
-            {form.isPrivate ? t.addPlace.privateNote : t.addPlace.friendsNote}{' '}
+            {form.isPrivate ? t.addPlace.privateNote : t.addPlace.followersNote}{' '}
             <AppText variant="footnote" tone="accent" style={styles.link} onPress={() => router.push('/privacy')} accessibilityRole="link">
               {t.addPlace.privacySettings}
             </AppText>

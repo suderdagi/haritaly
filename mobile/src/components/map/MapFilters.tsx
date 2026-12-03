@@ -14,7 +14,7 @@ export type OwnerFilter = 'all' | 'mine' | 'friends';
 const OWNERS: { key: OwnerFilter; label: string; dot?: string }[] = [
   { key: 'all', label: t.map.filterAll },
   { key: 'mine', label: t.map.yours, dot: colors.markerMine },
-  { key: 'friends', label: t.common.friends, dot: colors.markerFriend },
+  { key: 'friends', label: t.common.following, dot: colors.markerFriend },
 ];
 
 function Glass({ style, children }: { style?: object; children: React.ReactNode }) {
@@ -67,7 +67,7 @@ export function OwnerSwitch({ value, onChange }: { value: OwnerFilter; onChange:
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              accessibilityLabel={o.key === 'all' ? t.map.allPlaces : o.key === 'mine' ? t.map.yourPlaces : t.map.friendsPlaces}
+              accessibilityLabel={o.key === 'all' ? t.map.allPlaces : o.key === 'mine' ? t.map.yourPlaces : t.map.followingPlaces}
               style={styles.segment}
             >
               {o.dot && <View style={[styles.dot, { backgroundColor: o.dot }, selected && styles.dotOnDark]} />}

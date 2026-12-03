@@ -7,8 +7,11 @@ export interface User {
   lastName: string | null;
   profilePicture?: string | null;
   bio?: string | null;
+  /** A public account can be followed without asking; a private one approves each follower */
+  isPublic?: boolean;
   createdAt?: string;
-  _count?: { places: number };
+  /** Shared places (all of them on your own profile), and approved followers and follows */
+  _count?: { places: number; followers?: number; following?: number };
 }
 
 export interface Photo {
@@ -39,11 +42,11 @@ export interface Place {
   /** Meters from the search center, only set by the nearby endpoint */
   distance?: number;
   isFavorite?: boolean;
-  /** Only the owner can see a private place; friends never do. */
+  /** Only the owner can see a private place; followers never do. */
   isPrivate?: boolean;
 }
 
-/** One page of the feed: friends' places, newest first. Pass `nextCursor` back for the next page. */
+/** One page of the feed: places of the people you follow, newest first. Pass `nextCursor` back for the next page. */
 export interface FeedPage {
   places: Place[];
   /** Null on the last page */
@@ -54,7 +57,7 @@ export type PlaceSummary =
   | { status: 'NOT_ENOUGH_DATA'; mentionCount: number }
   | {
       status: 'OK';
-      /** How many saved entries (yours and your friends') the summary is based on */
+      /** How many saved entries (yours and those of the people you follow) the summary is based on */
       mentionCount: number;
       cached: boolean;
       generatedAt: string;
@@ -77,21 +80,36 @@ export type PlaceInput = {
   isPrivate?: boolean;
 };
 
-export interface Friend extends User {
-  friendshipId: number;
+/** How one person follows another: not at all, asked and waiting for approval, or following */
+export type FollowState = 'NONE' | 'PENDING' | 'ACCEPTED';
+
+/** How you and someone else follow each other */
+export interface Relation {
+  youFollow: FollowState;
+  followsYou: FollowState;
+}
+
+/** Someone on your lists, with when they were approved or asked */
+export interface FollowPerson extends User {
   since: string;
 }
 
-export interface FriendRequest {
-  id: number;
-  senderId: number;
-  receiverId: number;
-  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
-  createdAt: string;
-  sender: User;
+/** Everything the People tab shows, from GET /api/follows */
+export interface FollowLists {
+  /** People you follow: you see the places they share */
+  following: FollowPerson[];
+  /** People you asked to follow who haven't answered yet */
+  sent: FollowPerson[];
+  /** People who follow you: they see the places you share */
+  followers: FollowPerson[];
+  /** People waiting for you to approve them */
+  requests: FollowPerson[];
 }
 
-export type Relation = 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'NONE';
+/** Someone's profile as you see it, from GET /api/users/:id */
+export interface Profile extends User {
+  relation: Relation;
+}
 
 export interface BlockedUser extends User {
   blockedAt: string;

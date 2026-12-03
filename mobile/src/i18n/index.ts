@@ -7,7 +7,7 @@ export { language } from './language';
 export type { Language } from './language';
 export { localizeServerError } from './serverErrors';
 
-/** All texts in the phone's language: `t.common.cancel`, `t.friends.subtitle(3)`. */
+/** All texts in the phone's language: `t.common.cancel`, `t.people.subtitle(3, 5)`. */
 export const t: Strings = language === 'tr' ? tr : en;
 
 /** Uppercase with the language's rules; Turkish turns "i" into "İ". */

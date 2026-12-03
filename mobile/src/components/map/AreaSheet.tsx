@@ -62,7 +62,7 @@ export function AreaSheet({
         ) : (
           <View style={styles.legend} accessible accessibilityLabel={t.map.legendLabel}>
             <Legend color={colors.markerMine} label={t.map.yours} />
-            <Legend color={colors.markerFriend} label={t.common.friends} />
+            <Legend color={colors.markerFriend} label={t.common.following} />
           </View>
         )}
       </View>

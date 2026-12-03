@@ -106,7 +106,7 @@ export function PlaceSheet({
                   >
                     {entry.user && <Avatar user={entry.user} size={30} />}
                     <AppText variant="headline" numberOfLines={1} style={styles.entryName}>
-                      {mine ? t.common.you : entry.user ? displayName(entry.user) : t.common.aFriend}
+                      {mine ? t.common.you : entry.user ? displayName(entry.user) : t.common.someone}
                     </AppText>
                   </PressableScale>
                   {entry.notes || entry.favoriteFood || entry.favoriteDrink ? (

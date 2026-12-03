@@ -34,7 +34,7 @@ export interface FeedCardProps {
 export function FeedCard({ group, isFavorite, onOpenPlace, onOpenPerson, onToggleFavorite }: FeedCardProps) {
   const [expanded, setExpanded] = useState(false);
   const { user, places } = group;
-  const name = user ? displayName(user) : t.common.aFriend;
+  const name = user ? displayName(user) : t.common.someone;
   const when = formatTimeAgo(places[0].createdAt);
   const summary = [when, places.length > 1 && t.feed.savedPlaces(places.length)].filter(Boolean).join(' · ');
   const shown = expanded ? places : places.slice(0, SHOWN);

@@ -39,7 +39,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="map" options={{ title: t.tabs.map, tabBarIcon: tabIcon('map', 'map-outline') }} />
       <Tabs.Screen name="feed" options={{ title: t.tabs.feed, tabBarIcon: tabIcon('newspaper', 'newspaper-outline') }} />
-      <Tabs.Screen name="friends" options={{ title: t.tabs.friends, tabBarIcon: tabIcon('people', 'people-outline') }} />
+      <Tabs.Screen name="people" options={{ title: t.tabs.people, tabBarIcon: tabIcon('people', 'people-outline') }} />
       <Tabs.Screen name="favorites" options={{ title: t.tabs.favorites, tabBarIcon: tabIcon('heart', 'heart-outline') }} />
       <Tabs.Screen
         name="profile"

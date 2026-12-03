@@ -47,7 +47,7 @@ export function SpotMarker({
   const who = spot.hasMine
     ? t.map.yourPlace
     : spot.people > 1
-      ? t.map.savedByFriends(spot.people)
+      ? t.map.savedByPeople(spot.people)
       : t.format.pickOf(firstName(spot.primary.user));
 
   return (

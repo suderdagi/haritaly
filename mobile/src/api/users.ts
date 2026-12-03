@@ -1,17 +1,17 @@
 import { api } from './client';
-import { BlockedUser, Place, User } from '@/src/types';
+import { BlockedUser, Place, Profile, User } from '@/src/types';
 
 export const usersAPI = {
   getProfile: () => api.get<User>('/users/profile'),
-  updateProfile: (data: { firstName?: string; lastName?: string; bio?: string }) =>
+  updateProfile: (data: { firstName?: string; lastName?: string; bio?: string; isPublic?: boolean }) =>
     api.put<User>('/users/profile', data),
 
   /** Permanently deletes the account. The password is checked again on the server. */
   deleteAccount: (password: string) => api.delete('/users/profile', undefined, { password }),
 
-  /** Someone's public profile, with how many places they share. */
-  getUser: (userId: number) => api.get<User>(`/users/${userId}`),
-  /** A friend's shared places (or all of your own), newest first; with a city, only those there: a city map. */
+  /** Someone's profile: how many places they share, their followers and follows, and how you follow each other */
+  getUser: (userId: number) => api.get<Profile>(`/users/${userId}`),
+  /** The shared places of someone you follow (or all of your own), newest first; with a city, only those there. */
   getUserPlaces: (userId: number, city?: string) =>
     api.get<Place[]>(`/users/${userId}/places`, city ? { city } : undefined),
 
