@@ -478,6 +478,14 @@ export const tr: Strings = {
           ? `Şu an ${total} yerinden hiçbiri gizli değil.`
           : `${total} yerinden ${privateCount} tanesi gizli.`,
     people: 'Kişiler',
+    publicAccount: 'Herkese açık hesap',
+    publicOn: 'Herkes seni takip edip paylaştığın yerleri görebilir',
+    publicOff: 'Her yeni takipçiyi sen onaylarsın',
+    publicConfirmTitle: 'Hesabın herkese açık olsun mu?',
+    publicConfirmMessage:
+      'Herkes sana sormadan seni takip edip paylaştığın yerleri görebilecek. Onay bekleyen istekler de kabul edilir.',
+    makePublic: 'Herkese aç',
+    publicError: 'Hesap ayarı değiştirilemedi',
     blockedSubtitle: 'Yerlerini göremez, seni bulamaz ve takip edemezler',
     aiTitle: 'Yapay zekâ özetleri',
     aiSubtitle: 'Bir yeri özetlemek için kayıtlı notları ve favorileri OpenAI ile paylaşır. İsim ve e-posta paylaşılmaz.',

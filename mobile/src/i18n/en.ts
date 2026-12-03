@@ -484,6 +484,14 @@ export const en = {
           ? `None of your ${count(total, 'place')} are private right now.`
           : `${privateCount} of your ${count(total, 'place')} ${privateCount === 1 ? 'is' : 'are'} private.`,
     people: 'People',
+    publicAccount: 'Public account',
+    publicOn: 'Anyone can follow you and see the places you share',
+    publicOff: 'You approve each new follower',
+    publicConfirmTitle: 'Make your account public?',
+    publicConfirmMessage:
+      'Anyone will be able to follow you without asking and see the places you share. People waiting for your approval are let in too.',
+    makePublic: 'Make Public',
+    publicError: 'Couldn’t change your account',
     blockedSubtitle: 'They can’t see your places, find you or follow you',
     aiTitle: 'AI summaries',
     aiSubtitle: 'Lets OpenAI read saved notes and favorites to summarize a place. No names or emails.',

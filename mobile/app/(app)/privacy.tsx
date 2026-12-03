@@ -6,6 +6,8 @@ import { colors, radius, screenPadding, space } from '@/src/theme';
 import { useAuth } from '@/src/store/auth';
 import { useUserLocation } from '@/src/store/location';
 import { placesAPI } from '@/src/api/places';
+import { usersAPI } from '@/src/api/users';
+import { getErrorMessage } from '@/src/api/client';
 import { getAppConfig } from '@/src/api/config';
 import { hasAiConsent, setAiConsent } from '@/src/utils/aiConsent';
 import { openWebPage } from '@/src/utils/openWebPage';
@@ -35,6 +37,7 @@ export default function PrivacyScreen() {
   const [counts, setCounts] = useState<{ total: number; private: number } | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
   const [aiAllowed, setAiAllowed] = useState(false);
+  const [isPublic, setIsPublic] = useState<boolean | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   useFocusEffect(
@@ -47,6 +50,10 @@ export default function PrivacyScreen() {
         .catch(() => {});
       getAppConfig().then((c) => active && setAiAvailable(c.aiSummary));
       hasAiConsent().then((a) => active && setAiAllowed(a));
+      usersAPI
+        .getProfile()
+        .then((profile) => active && setIsPublic(profile.isPublic ?? false))
+        .catch(() => {});
       return () => {
         active = false;
       };
@@ -54,6 +61,28 @@ export default function PrivacyScreen() {
   );
 
   const privateNote = counts ? t.privacy.privateCount(counts.private, counts.total) : null;
+
+  const savePublic = async (value: boolean) => {
+    setIsPublic(value);
+    try {
+      await usersAPI.updateProfile({ isPublic: value });
+    } catch (error) {
+      setIsPublic(!value);
+      Alert.alert(t.privacy.publicError, getErrorMessage(error, t.common.pleaseTryAgain));
+    }
+  };
+
+  // Going public is the change that shows your places to more people, so it asks first
+  const changePublic = (value: boolean) => {
+    if (!value) {
+      savePublic(false);
+      return;
+    }
+    Alert.alert(t.privacy.publicConfirmTitle, t.privacy.publicConfirmMessage, [
+      { text: t.common.cancel, style: 'cancel' },
+      { text: t.privacy.makePublic, onPress: () => savePublic(true) },
+    ]);
+  };
 
   const locationValue = status === 'granted' ? t.privacy.whileUsing : status === 'denied' ? t.privacy.off : t.privacy.notAsked;
 
@@ -115,6 +144,16 @@ export default function PrivacyScreen() {
 
       <SectionHeader title={t.privacy.people} style={styles.sectionGap} />
       <ListGroup>
+        {isPublic !== null ? (
+          <ListRow
+            icon={isPublic ? 'globe-outline' : 'lock-closed-outline'}
+            tint="accent"
+            title={t.privacy.publicAccount}
+            subtitle={isPublic ? t.privacy.publicOn : t.privacy.publicOff}
+            switchValue={isPublic}
+            onSwitchChange={changePublic}
+          />
+        ) : null}
         <ListRow
           icon="ban-outline"
           title={t.common.blockedPeople}
