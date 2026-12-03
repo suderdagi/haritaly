@@ -1,5 +1,13 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Switch, View, ViewStyle } from 'react-native';
+import {
+  AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  StyleProp,
+  StyleSheet,
+  Switch,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, space } from '@/src/theme';
 import { IconName } from '@/src/lib/categories';
@@ -47,6 +55,8 @@ const tints: Record<Tint, { bg: string; fg: string }> = {
 export interface ListRowProps {
   title: string;
   subtitle?: string;
+  /** Cuts a long subtitle, such as an email next to a button, to this many lines */
+  subtitleLines?: number;
   icon?: IconName;
   tint?: Tint;
   /** Text shown on the right, before the chevron. */
@@ -62,11 +72,18 @@ export interface ListRowProps {
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
   accessibilityHint?: string;
+  /**
+   * A tappable row reads as one element in VoiceOver, so a button in `trailing` can't be reached on its
+   * own. Offer what it does here as an action instead.
+   */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
 }
 
 export function ListRow({
   title,
   subtitle,
+  subtitleLines,
   icon,
   tint = 'neutral',
   value,
@@ -78,6 +95,8 @@ export function ListRow({
   leading,
   trailing,
   accessibilityHint,
+  accessibilityActions,
+  onAccessibilityAction,
 }: ListRowProps) {
   const isSwitch = onSwitchChange !== undefined;
   const t = destructive ? tints.danger : tints[tint];
@@ -96,7 +115,7 @@ export function ListRow({
           {title}
         </AppText>
         {subtitle ? (
-          <AppText variant="footnote" tone="secondary" style={styles.subtitle}>
+          <AppText variant="footnote" tone="secondary" numberOfLines={subtitleLines} style={styles.subtitle}>
             {subtitle}
           </AppText>
         ) : null}
@@ -131,6 +150,8 @@ export function ListRow({
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       accessibilityHint={accessibilityHint}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
     >
       {content}
     </PressableScale>
