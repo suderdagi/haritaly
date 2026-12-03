@@ -78,6 +78,13 @@ export const FeedQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
+// Shared city maps
+export const ShareMapSchema = z.object({
+  city: z.string().trim().min(1, 'City is required').max(80),
+  // The sharer's language: the page and its link preview are written in it
+  language: z.enum(['tr', 'en']).default('en'),
+});
+
 // Account
 export const DeleteAccountSchema = z.object({
   password: z.string().min(1, 'Password is required'),
