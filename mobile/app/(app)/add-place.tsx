@@ -22,7 +22,7 @@ import { placesAPI } from '@/src/api/places';
 import { assetUrl, getErrorMessage } from '@/src/api/client';
 import { useUserLocation } from '@/src/store/location';
 import { CATEGORIES, categoryIcon, categoryIconOutline, categoryLabel } from '@/src/lib/categories';
-import { describeLocation } from '@/src/lib/address';
+import { lookUpLocation } from '@/src/lib/address';
 import { haptics } from '@/src/lib/haptics';
 import { PendingLocation, takePendingLocation } from '@/src/lib/pendingLocation';
 import { getDefaultVisibility } from '@/src/lib/preferences';
@@ -76,14 +76,22 @@ export default function AddPlaceScreen() {
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const addressTouched = useRef(false);
+  // The city the place is filed under, from the geocoder; not shown in the form
+  const city = useRef<string | null>(null);
+  const lookups = useRef(0);
 
   const update = <K extends keyof Form>(key: K, value: Form[K]) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  /** A new point: show it, and fill in its address unless the user already typed one. */
+  /** A new point: show it, look up its city, and fill in its address unless the user already typed one. */
   const applyLocation = useCallback(async (point: PendingLocation) => {
     setLocation(point);
-    if (addressTouched.current) return;
-    const address = point.address ?? (await describeLocation(point));
+    city.current = null;
+    const lookup = ++lookups.current;
+    const found = await lookUpLocation(point);
+    // Another point may have been chosen while the geocoder was answering
+    if (lookup !== lookups.current) return;
+    city.current = found.city;
+    const address = point.address ?? found.address;
     if (address && !addressTouched.current) setForm((prev) => ({ ...prev, address }));
   }, []);
 
@@ -111,6 +119,7 @@ export default function AddPlaceScreen() {
         };
         const point = { latitude: place.latitude, longitude: place.longitude, address: place.address ?? null };
         addressTouched.current = !!place.address;
+        city.current = place.city ?? null;
         setForm(loaded);
         setInitial(loaded);
         setLocation(point);
@@ -236,6 +245,8 @@ export default function AddPlaceScreen() {
       name,
       category: form.category || undefined,
       address: form.address.trim() || undefined,
+      // Normally known since the point was chosen; a place saved before cities existed gets one now
+      city: (city.current ?? (await lookUpLocation(location)).city) || undefined,
       favoriteFood: form.favoriteFood.trim() || undefined,
       favoriteDrink: form.favoriteDrink.trim() || undefined,
       notes: form.notes.trim() || undefined,
