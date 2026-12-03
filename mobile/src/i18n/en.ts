@@ -99,6 +99,15 @@ export const en = {
     } as Record<Category, string>,
   },
 
+  // How long ago something happened. After a week the date is shown instead.
+  time: {
+    justNow: 'Just now',
+    minutesAgo: (n: number) => `${count(n, 'minute')} ago`,
+    hoursAgo: (n: number) => `${count(n, 'hour')} ago`,
+    yesterday: 'Yesterday',
+    daysAgo: (n: number) => `${n} days ago`,
+  },
+
   tabs: {
     map: 'Map',
     friends: 'Friends',

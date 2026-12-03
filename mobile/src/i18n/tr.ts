@@ -92,6 +92,14 @@ export const tr: Strings = {
     },
   },
 
+  time: {
+    justNow: 'Az önce',
+    minutesAgo: (n) => `${n} dakika önce`,
+    hoursAgo: (n) => `${n} saat önce`,
+    yesterday: 'Dün',
+    daysAgo: (n) => `${n} gün önce`,
+  },
+
   tabs: {
     map: 'Harita',
     friends: 'Arkadaşlar',
