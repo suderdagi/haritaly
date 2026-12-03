@@ -29,8 +29,8 @@ export default function PrivacyPage() {
         </p>
         <h3>Places you save</h3>
         <p>
-          The name, category, address, notes, favorite food and drink, the photos you attach, and the coordinates of the
-          place.
+          The name, category, address, notes, favorite food and drink, the photos you attach, the coordinates of the
+          place and the city it is in, which your phone works out from those coordinates.
         </p>
         <h3>Friends and safety</h3>
         <p>Friend requests and friendships, your favorites, the users you block and the reports you send.</p>
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Kaydettiğiniz yerler:</strong> ad, kategori, adres, notlar, favori yemek ve içecek, eklediğiniz
-            fotoğraflar ve yerin koordinatları.
+            fotoğraflar, yerin koordinatları ve telefonunuzun bu koordinatlardan bulduğu şehir.
           </li>
           <li>
             <strong>Arkadaşlar ve güvenlik:</strong> arkadaşlık istekleri ve arkadaşlıklar, favorileriniz, engellediğiniz
