@@ -28,6 +28,7 @@ model User {
   following             Follow[]        @relation("follower")
   followers             Follow[]        @relation("followed")
   places                Place[]
+  sharedMaps            SharedMap[]
   favorites             Favorite[]
   blocking              Block[]         @relation("blocker")
   blockedBy             Block[]         @relation("blocked")
@@ -93,6 +94,24 @@ model Follow {
 enum FollowStatus {
   PENDING
   ACCEPTED
+}
+
+// One of a person's city maps, shared as a web page that opens without the app. Anyone with the
+// link can see it; the random slug keeps it from being guessed, and deleting the row stops sharing.
+// The page shows the owner's shared places in that city as they are now, never private ones.
+model SharedMap {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique @db.VarChar(16)
+  userId    Int
+  city      String   @db.VarChar(80)
+  // The language of the person who shared it ("tr" or "en"): the page and its link preview use it
+  language  String   @default("en") @db.VarChar(5)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, city])
+  @@map("SharedMap")
 }
 
 model Place {
