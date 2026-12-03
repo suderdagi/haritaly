@@ -181,4 +181,21 @@ describe('links and drawing', () => {
     expect(south.y).toBeCloseTo(90);
     expect(projectPlaces([{ latitude: 41, longitude: 29 }], box)).toEqual([{ x: 50, y: 50 }]);
   });
+
+  it('moves markers apart until their numbers can be read', () => {
+    const box = { width: 400, height: 300, pad: 30, gap: 24 };
+    const spots = [
+      { latitude: 41.0256, longitude: 28.9741 },
+      { latitude: 41.0257, longitude: 28.9742 },
+      { latitude: 41.0257, longitude: 28.9742 },
+      { latitude: 40.98, longitude: 29.03 },
+    ];
+    const px = projectPlaces(spots, box).map((p) => ({ x: (p.x / 100) * 400, y: (p.y / 100) * 300 }));
+    for (let i = 0; i < px.length; i++) {
+      for (let j = i + 1; j < px.length; j++) {
+        expect(Math.hypot(px[i].x - px[j].x, px[i].y - px[j].y)).toBeGreaterThanOrEqual(23.9);
+      }
+    }
+    expect(px.every((p) => p.x >= 15 && p.x <= 385 && p.y >= 15 && p.y <= 285)).toBe(true);
+  });
 });

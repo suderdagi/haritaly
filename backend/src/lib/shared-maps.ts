@@ -126,11 +126,13 @@ export type PublicMap = NonNullable<Awaited<ReturnType<typeof getPublicMap>>>;
 /**
  * Where each place sits on the map drawing, as percentages of its width and height, north up. Longitude
  * is squeezed by the cosine of the latitude so distances keep their real proportions; `pad` keeps
- * markers off the edges. A single place, or several in one spot, sit in the middle.
+ * markers off the edges. A single place, or several in one spot, sit in the middle. With `gap`,
+ * markers closer than that are nudged apart until each number can be read, the way a printed map
+ * moves labels; they stay as close to their real spot as that allows.
  */
 export function projectPlaces(
   places: { latitude: number; longitude: number }[],
-  { width, height, pad }: { width: number; height: number; pad: number }
+  { width, height, pad, gap = 0 }: { width: number; height: number; pad: number; gap?: number }
 ) {
   if (places.length === 0) return [];
   const midLatitude = places.reduce((sum, p) => sum + p.latitude, 0) / places.length;
@@ -142,8 +144,47 @@ export function projectPlaces(
     (width - 2 * pad) / Math.max(maxX - minX, 1e-9),
     (height - 2 * pad) / Math.max(maxY - minY, 1e-9)
   );
-  return places.map((_, i) => ({
-    x: ((width / 2 + (xs[i] - (minX + maxX) / 2) * scale) / width) * 100,
-    y: ((height / 2 + (ys[i] - (minY + maxY) / 2) * scale) / height) * 100,
+  const points = places.map((_, i) => ({
+    x: width / 2 + (xs[i] - (minX + maxX) / 2) * scale,
+    y: height / 2 + (ys[i] - (minY + maxY) / 2) * scale,
   }));
+
+  if (gap > 0) spread(points, gap, { width, height, margin: pad / 2 });
+  return points.map((p) => ({ x: (p.x / width) * 100, y: (p.y / height) * 100 }));
+}
+
+/** Pushes overlapping markers apart, a little at a time, keeping them inside the drawing. */
+function spread(
+  points: { x: number; y: number }[],
+  gap: number,
+  { width, height, margin }: { width: number; height: number; margin: number }
+) {
+  for (let round = 0; round < 80; round++) {
+    let moved = false;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        let dx = points[j].x - points[i].x;
+        let dy = points[j].y - points[i].y;
+        let distance = Math.hypot(dx, dy);
+        if (distance >= gap) continue;
+        if (distance < 1e-6) {
+          // Exactly the same spot: part them along an angle that differs for every pair
+          const angle = (i + j) * 2.399963;
+          [dx, dy, distance] = [Math.cos(angle), Math.sin(angle), 1];
+        }
+        const push = (gap - distance) / 2;
+        const [ux, uy] = [dx / distance, dy / distance];
+        points[i].x -= ux * push;
+        points[i].y -= uy * push;
+        points[j].x += ux * push;
+        points[j].y += uy * push;
+        moved = true;
+      }
+    }
+    for (const p of points) {
+      p.x = Math.min(Math.max(p.x, margin), width - margin);
+      p.y = Math.min(Math.max(p.y, margin), height - margin);
+    }
+    if (!moved) return;
+  }
 }
