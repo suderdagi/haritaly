@@ -36,15 +36,30 @@ function dotPositions(places: Place[]): { x: number; y: number }[] {
   }));
 }
 
-/** One city: a little illustrated map with a dot per place, the city's name and how many places. */
-function CityCard({ group, mine, onPress }: { group: CityGroup; mine: boolean; onPress: () => void }) {
+/**
+ * One city: a little illustrated map with a dot per place, the city's name and how many places.
+ * A link icon by the name marks a map you shared, so you see at a glance which ones anyone with the link
+ * can open. It sits outside the little map, where it can never cover a place.
+ */
+function CityCard({
+  group,
+  mine,
+  shared,
+  onPress,
+}: {
+  group: CityGroup;
+  mine: boolean;
+  shared: boolean;
+  onPress: () => void;
+}) {
   const positions = dotPositions(group.places);
+  const label = t.cityMaps.cardLabel(group.city, group.places.length);
   return (
     <PressableScale
       onPress={onPress}
       style={styles.card}
       accessibilityRole="button"
-      accessibilityLabel={t.cityMaps.cardLabel(group.city, group.places.length)}
+      accessibilityLabel={shared ? `${label}, ${t.cityMaps.sharedLabel}` : label}
     >
       <View style={[styles.thumb, { backgroundColor: mine ? colors.accentSoft : colors.socialSoft }]}>
         <Image source={require('../../../assets/map-texture.png')} style={styles.texture} resizeMode="cover" />
@@ -62,9 +77,12 @@ function CityCard({ group, mine, onPress }: { group: CityGroup; mine: boolean; o
         ))}
       </View>
       <View style={styles.text}>
-        <AppText variant="headline" numberOfLines={1}>
-          {group.city}
-        </AppText>
+        <View style={styles.titleRow}>
+          <AppText variant="headline" numberOfLines={1} style={styles.city}>
+            {group.city}
+          </AppText>
+          {shared && <Ionicons name="link" size={16} color={colors.accent} />}
+        </View>
         <AppText variant="footnote" tone="secondary" numberOfLines={1}>
           {t.format.places(group.places.length)}
         </AppText>
@@ -80,10 +98,13 @@ function CityCard({ group, mine, onPress }: { group: CityGroup; mine: boolean; o
 export function CityMaps({
   cities,
   mine,
+  shared,
   onOpen,
 }: {
   cities: CityGroup[];
   mine: boolean;
+  /** The cities you shared as a link */
+  shared?: ReadonlySet<string>;
   onOpen: (city: string) => void;
 }) {
   return (
@@ -95,7 +116,13 @@ export function CityMaps({
       style={styles.bleed}
     >
       {cities.map((group) => (
-        <CityCard key={group.city} group={group} mine={mine} onPress={() => onOpen(group.city)} />
+        <CityCard
+          key={group.city}
+          group={group}
+          mine={mine}
+          shared={shared?.has(group.city) ?? false}
+          onPress={() => onOpen(group.city)}
+        />
       ))}
     </ScrollView>
   );
@@ -154,5 +181,13 @@ const styles = StyleSheet.create({
     paddingTop: space.xs,
     paddingBottom: space.sm,
     gap: 1,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+  },
+  city: {
+    flexShrink: 1,
   },
 });

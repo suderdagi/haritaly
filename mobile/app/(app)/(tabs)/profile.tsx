@@ -7,6 +7,7 @@ import { useAuth } from '@/src/store/auth';
 import { useUserLocation } from '@/src/store/location';
 import { usersAPI } from '@/src/api/users';
 import { placesAPI } from '@/src/api/places';
+import { sharedMapsAPI } from '@/src/api/sharedMaps';
 import { openWebPage } from '@/src/utils/openWebPage';
 import { displayName, Place } from '@/src/types';
 import { groupByCity } from '@/src/lib/cities';
@@ -40,6 +41,7 @@ export default function ProfileScreen() {
   const { scrollY, onScroll } = useScrollTitle();
   const [stats, setStats] = useState<Stats>({ places: null, followers: null, following: null, favorites: null });
   const [myPlaces, setMyPlaces] = useState<Place[]>([]);
+  const [sharedCities, setSharedCities] = useState<ReadonlySet<string>>(new Set());
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
   useFocusEffect(
@@ -58,6 +60,10 @@ export default function ProfileScreen() {
       placesAPI
         .getMyPlaces()
         .then((list) => active && setMyPlaces(list))
+        .catch(() => undefined);
+      sharedMapsAPI
+        .list()
+        .then((maps) => active && setSharedCities(new Set(maps.map((map) => map.city))))
         .catch(() => undefined);
       return () => {
         active = false;
@@ -154,6 +160,7 @@ export default function ProfileScreen() {
             <CityMaps
               cities={cities}
               mine
+              shared={sharedCities}
               onOpen={(city) => router.push({ pathname: '/city-map', params: { userId: user.id, city } })}
             />
           </View>
