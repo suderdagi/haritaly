@@ -119,7 +119,8 @@ model Place {
   favorites      Favorite[]
   reports        Report[]
 
-  @@index([userId])
+  // A person's places newest first: their profile, and the feed of everyone their friends saved
+  @@index([userId, createdAt])
   @@index([userId, city])
   @@index([latitude, longitude])
   @@map("Place")
