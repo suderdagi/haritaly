@@ -32,13 +32,16 @@ export default function PrivacyPage() {
           The name, category, address, notes, favorite food and drink, the photos you attach, the coordinates of the
           place and the city it is in, which your phone works out from those coordinates.
         </p>
-        <h3>Friends and safety</h3>
-        <p>Friend requests and friendships, your favorites, the users you block and the reports you send.</p>
+        <h3>Follows and safety</h3>
+        <p>
+          Who you follow and who follows you, follow requests, whether your account is public, your favorites, the users
+          you block and the reports you send.
+        </p>
         <h3>Location</h3>
         <p>
           With your permission, the app uses your device’s precise location while you are using it: to center the map,
-          to store the coordinates of a place when you save it where you are, and to load your friends’ places in the
-          area shown on the map. For that request the app sends only the center of the map area, rounded to about 1 km,
+          to store the coordinates of a place when you save it where you are, and to load the places of the people you
+          follow in the area shown on the map. For that request the app sends only the center of the map area, rounded to about 1 km,
           and it is not stored. We don’t use your location in the background and we don’t keep a location history.
         </p>
         <h3>Technical data</h3>
@@ -55,25 +58,35 @@ export default function PrivacyPage() {
 
         <h2>Who can see your data</h2>
         <ul>
-          <li>Your places, notes and photos are shown only to you and the people you accept as friends.</li>
           <li>
-            Other signed-in users can find you by name or email address so they can send you a friend request. Search
-            results show your name, email address and bio.
+            Your places, notes and photos are shown only to you and your followers. Following is one-way: the people you
+            follow don’t see your places unless they follow you too. Places you mark private are shown to no one else.
           </li>
           <li>
-            Photos are stored under random, hard-to-guess links. In the app they are shown only to you and your friends,
-            but anyone who is given the exact link can open it.
+            Your account is private unless you make it public: then you approve each follower yourself. If you make it
+            public, any signed-in user can follow you without asking. You can remove a follower at any time.
           </li>
-          <li>If you block someone, you stop being friends and you no longer see each other in search.</li>
+          <li>
+            Other signed-in users can find you by name or email address so they can ask to follow you. Search results and
+            your profile show your name, email address and bio, how many places you share, and how many followers and
+            follows you have.
+          </li>
+          <li>
+            Photos are stored under random, hard-to-guess links. In the app they are shown only to you and your
+            followers, but anyone who is given the exact link can open it.
+          </li>
+          <li>
+            If you block someone, neither of you follows the other anymore and you no longer see each other in search.
+          </li>
         </ul>
 
         <h2>AI summaries (OpenAI)</h2>
         <p>
           A place can show a short “What friends say” summary. It is created only when you tap <em>Summarize with AI</em>{' '}
           and agree to the explanation shown in the app. We then send the notes, descriptions and favorite food and drink
-          that you and your friends saved for that place to OpenAI, which writes the summary. Names, email
-          addresses and photos are not sent: entries are labeled “Friend 1”, “Friend 2” and so on. Your own entries can be
-          part of a summary that one of your friends requests for the same place. Summaries are cached on our server and
+          that you and the people you follow saved for that place to OpenAI, which writes the summary. Names, email
+          addresses and photos are not sent: entries are labeled “Friend 1”, “Friend 2” and so on. Your own shared
+          entries can be part of a summary that one of your followers requests for the same place. Summaries are cached on our server and
           deleted when any account is deleted. OpenAI processes this data as our service provider under its API terms.
         </p>
 
@@ -92,7 +105,7 @@ export default function PrivacyPage() {
         <p>
           We keep your data until you delete it. Deleting a place also deletes its photos. You can delete your account at
           any time in the app under <strong>Profile → Delete account</strong>. This permanently deletes your account,
-          places, photos, friendships, favorites, blocks and reports right away. Database backups kept by our provider for
+          places, photos, follows, favorites, blocks and reports right away. Database backups kept by our provider for
           disaster recovery are overwritten within a few days. You can also ask us to delete your data by email.
         </p>
 
@@ -109,7 +122,7 @@ export default function PrivacyPage() {
         <h2>Security</h2>
         <p>
           All traffic is encrypted with HTTPS, passwords are hashed with bcrypt, and every request is checked so that you
-          can only see your own and your friends’ places.
+          can only see your own places and the shared places of the people you follow.
         </p>
 
         <h2>Changes</h2>
@@ -135,13 +148,14 @@ export default function PrivacyPage() {
             fotoğraflar, yerin koordinatları ve telefonunuzun bu koordinatlardan bulduğu şehir.
           </li>
           <li>
-            <strong>Arkadaşlar ve güvenlik:</strong> arkadaşlık istekleri ve arkadaşlıklar, favorileriniz, engellediğiniz
-            kullanıcılar ve gönderdiğiniz şikâyetler.
+            <strong>Takip ve güvenlik:</strong> kimleri takip ettiğiniz ve kimlerin sizi takip ettiği, takip istekleri,
+            hesabınızın herkese açık olup olmadığı, favorileriniz, engellediğiniz kullanıcılar ve gönderdiğiniz
+            şikâyetler.
           </li>
           <li>
             <strong>Konum:</strong> İzin verirseniz uygulama, siz kullanırken cihazınızın hassas konumunu haritayı
             ortalamak, bulunduğunuz yerde kaydettiğiniz yerin koordinatlarını saklamak ve haritada görünen bölgedeki
-            arkadaş yerlerini yüklemek için kullanır. Bu istek için sunucuya yalnızca harita bölgesinin yaklaşık 1 km’ye
+            takip ettiğiniz kişilerin yerlerini yüklemek için kullanır. Bu istek için sunucuya yalnızca harita bölgesinin yaklaşık 1 km’ye
             yuvarlanmış merkezi gönderilir ve saklanmaz. Konumunuzu arka planda kullanmayız ve konum geçmişi tutmayız.
           </li>
           <li>
@@ -158,25 +172,36 @@ export default function PrivacyPage() {
 
         <h3>Verilerinizi kimler görebilir</h3>
         <ul>
-          <li>Yerleriniz, notlarınız ve fotoğraflarınız yalnızca size ve arkadaş olarak kabul ettiğiniz kişilere gösterilir.</li>
           <li>
-            Giriş yapmış diğer kullanıcılar size arkadaşlık isteği gönderebilmek için sizi ad veya e-posta adresinizle
-            bulabilir. Arama sonuçlarında adınız, e-posta adresiniz ve biyografiniz görünür.
+            Yerleriniz, notlarınız ve fotoğraflarınız yalnızca size ve takipçilerinize gösterilir. Takip tek yönlüdür:
+            takip ettiğiniz kişiler, onlar da sizi takip etmedikçe yerlerinizi görmez. Gizli olarak işaretlediğiniz
+            yerler başka kimseye gösterilmez.
+          </li>
+          <li>
+            Hesabınızı herkese açık yapmadıkça hesabınız gizlidir ve her takipçiyi siz onaylarsınız. Herkese açık
+            yaparsanız giriş yapmış her kullanıcı sizi sormadan takip edebilir. Bir takipçiyi istediğiniz zaman
+            çıkarabilirsiniz.
+          </li>
+          <li>
+            Giriş yapmış diğer kullanıcılar sizi takip etmek isteyebilmek için ad veya e-posta adresinizle bulabilir.
+            Arama sonuçlarında ve profilinizde adınız, e-posta adresiniz, biyografiniz, paylaştığınız yer sayısı ve
+            takipçi ile takip sayılarınız görünür.
           </li>
           <li>
             Fotoğraflar rastgele, tahmin edilmesi zor bağlantılarla saklanır. Uygulamada yalnızca size ve
-            arkadaşlarınıza gösterilir, ancak bağlantının tam adresi kendisine verilen biri onu açabilir.
+            takipçilerinize gösterilir, ancak bağlantının tam adresi kendisine verilen biri onu açabilir.
           </li>
-          <li>Birini engellerseniz arkadaşlığınız sona erer ve aramada birbirinizi artık görmezsiniz.</li>
+          <li>Birini engellerseniz artık birbirinizi takip etmezsiniz ve aramada birbirinizi görmezsiniz.</li>
         </ul>
 
         <h3>Yapay zekâ özetleri (OpenAI)</h3>
         <p>
           Bir yer için kısa bir “What friends say” özeti oluşturulabilir. Özet yalnızca siz <em>Summarize with AI</em>{' '}
           düğmesine dokunup uygulamada gösterilen açıklamayı onayladığınızda oluşturulur. Bu durumda sizin ve
-          arkadaşlarınızın o yer için kaydettiği notlar, açıklamalar ve favori yemek ve içecekler özeti yazması
+          takip ettiğiniz kişilerin o yer için kaydettiği notlar, açıklamalar ve favori yemek ve içecekler özeti yazması
           için OpenAI’a gönderilir. Ad, e-posta ve fotoğraf gönderilmez; kayıtlar “Friend 1”, “Friend 2” gibi
-          etiketlenir. Arkadaşlarınızdan biri aynı yer için özet istediğinde sizin kayıtlarınız da özete dahil olabilir.
+          etiketlenir. Takipçilerinizden biri aynı yer için özet istediğinde paylaştığınız kayıtlar da özete dahil
+          olabilir.
           Özetler sunucumuzda önbelleğe alınır ve herhangi bir hesap silindiğinde silinir. OpenAI bu verileri API
           koşulları kapsamında hizmet sağlayıcımız olarak işler.
         </p>
@@ -192,7 +217,7 @@ export default function PrivacyPage() {
         <p>
           Verilerinizi siz silene kadar saklarız. Bir yeri silmek fotoğraflarını da siler. Hesabınızı uygulamada istediğiniz
           zaman <strong>Profile → Delete account</strong> bölümünden silebilirsiniz. Bu işlem hesabınızı, yerlerinizi,
-          fotoğraflarınızı, arkadaşlıklarınızı, favorilerinizi, engellemelerinizi ve şikâyetlerinizi hemen ve kalıcı olarak
+          fotoğraflarınızı, takiplerinizi, favorilerinizi, engellemelerinizi ve şikâyetlerinizi hemen ve kalıcı olarak
           siler. Sağlayıcımızın felaket kurtarma için tuttuğu veritabanı yedekleri birkaç gün içinde üzerine yazılır.
           Verilerinizin silinmesini e-postayla da isteyebilirsiniz.
         </p>
@@ -210,7 +235,7 @@ export default function PrivacyPage() {
         <h3>Güvenlik</h3>
         <p>
           Tüm trafik HTTPS ile şifrelenir, şifreler bcrypt ile özetlenir ve her istekte yalnızca kendi yerlerinizi ve
-          arkadaşlarınızın yerlerini görebildiğiniz kontrol edilir.
+          takip ettiğiniz kişilerin paylaştığı yerleri görebildiğiniz kontrol edilir.
         </p>
 
         <h3>Değişiklikler</h3>

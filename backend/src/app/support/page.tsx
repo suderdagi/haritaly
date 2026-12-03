@@ -15,29 +15,35 @@ export default function SupportPage() {
 
       <h2>Frequently asked questions</h2>
 
-      <h3>How do I add a friend?</h3>
-      <p>Open the Friends tab, search for their name or email and tap Add. Their places appear on your map once they accept.</p>
+      <h3>How do I follow someone?</h3>
+      <p>
+        Open the People tab, search for their name or email and tap Follow. Their places appear on your map and in your
+        feed once they approve your request, or right away if their account is public.
+      </p>
 
       <h3>Who can see my places?</h3>
-      <p>Only you and the friends you accepted. There is no public profile or feed.</p>
+      <p>
+        Only you and your followers. Unless you make your account public in Profile → Privacy, you approve each follower,
+        and you can remove one at any time from their profile. Places you mark private are seen by no one else.
+      </p>
 
       <h3>How do I report a place or block someone?</h3>
       <p>
-        Open the place and tap the flag icon to report it or block the person who saved it. You can also block a friend
-        from the Friends tab with the ⋮ button. Blocked users are listed under Profile → Blocked users, where you can
+        Open the place and tap the ••• button to report it or block the person who saved it. You can also block someone
+        from their profile with the ••• button. Blocked users are listed under Profile → Blocked users, where you can
         unblock them.
       </p>
 
       <h3>How do I delete my account?</h3>
       <p>
-        Go to Profile → Delete account and enter your password. Your account and all your places, photos and friendships
-        are deleted permanently. If you can’t open the app, email us from the address you signed up with and we will
+        Go to Profile → Delete account and enter your password. Your account and all your places, photos and follows are
+        deleted permanently. If you can’t open the app, email us from the address you signed up with and we will
         delete it for you.
       </p>
 
       <h3>Why does the app ask for my location?</h3>
       <p>
-        To center the map on you, to save a place where you are standing and to show your friends’ places nearby. The
+        To center the map on you, to save a place where you are standing and to show nearby places from people you follow. The
         app only uses your location while it is open. You can change this any time in the iPhone Settings app.
       </p>
 
@@ -50,16 +56,21 @@ export default function SupportPage() {
         <ul>
           <li>
             <strong>Hesap silme:</strong> Profile → Delete account bölümünde şifrenizi girin. Hesabınız ve tüm yerleriniz,
-            fotoğraflarınız ve arkadaşlıklarınız kalıcı olarak silinir.
+            fotoğraflarınız ve takipleriniz kalıcı olarak silinir.
           </li>
           <li>
-            <strong>Şikâyet ve engelleme:</strong> Bir yerin sayfasındaki bayrak simgesiyle yeri şikâyet edebilir veya
+            <strong>Takip:</strong> Kişiler sekmesinde ad veya e-postayla arayıp Takip et’e dokunun. İsteğiniz
+            onaylandığında, hesap herkese açıksa hemen, o kişinin yerleri haritanızda ve akışınızda görünür. Yerlerinizi
+            yalnızca takipçileriniz görür; hesabınız gizliyse her takipçiyi siz onaylarsınız.
+          </li>
+          <li>
+            <strong>Şikâyet ve engelleme:</strong> Bir yerin sayfasındaki ••• düğmesiyle yeri şikâyet edebilir veya
             kaydeden kişiyi engelleyebilirsiniz. Engellediğiniz kişileri Profile → Blocked users bölümünde görebilir ve
             engeli kaldırabilirsiniz.
           </li>
           <li>
-            <strong>Konum:</strong> Haritayı size göre ortalamak, bulunduğunuz yeri kaydetmek ve yakındaki arkadaş yerlerini
-            göstermek için yalnızca uygulama açıkken kullanılır.
+            <strong>Konum:</strong> Haritayı size göre ortalamak, bulunduğunuz yeri kaydetmek ve takip ettiğiniz kişilerin
+            yakındaki yerlerini göstermek için yalnızca uygulama açıkken kullanılır.
           </li>
         </ul>
       </section>

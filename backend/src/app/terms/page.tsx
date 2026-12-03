@@ -28,8 +28,8 @@ export default function TermsPage() {
 
         <h2>Your content</h2>
         <p>
-          You own the places, notes and photos you add. You allow us to store them and show them to you and your friends
-          so the app can work. You are responsible for what you post and must have the right to share it.
+          You own the places, notes and photos you add. You allow us to store them and show them to you and your
+          followers so the app can work. You are responsible for what you post and must have the right to share it.
         </p>
 
         <h2>No tolerance for objectionable content or abusive users</h2>
@@ -47,7 +47,7 @@ export default function TermsPage() {
 
         <h2>AI summaries</h2>
         <p>
-          AI summaries are generated automatically from what you and your friends saved. They can be incomplete or wrong,
+          AI summaries are generated automatically from what you and the people you follow saved. They can be incomplete or wrong,
           so don’t rely on them for important decisions.
         </p>
 
@@ -87,7 +87,7 @@ export default function TermsPage() {
         <h3>İçerikleriniz</h3>
         <p>
           Eklediğiniz yerler, notlar ve fotoğraflar size aittir. Uygulamanın çalışabilmesi için bunları saklamamıza ve size
-          ve arkadaşlarınıza göstermemize izin verirsiniz. Paylaştıklarınızdan siz sorumlusunuz ve paylaşma hakkına sahip
+          ve takipçilerinize göstermemize izin verirsiniz. Paylaştıklarınızdan siz sorumlusunuz ve paylaşma hakkına sahip
           olmalısınız.
         </p>
 
@@ -102,7 +102,7 @@ export default function TermsPage() {
 
         <h3>Yapay zekâ özetleri</h3>
         <p>
-          Özetler sizin ve arkadaşlarınızın kaydettiklerinden otomatik olarak oluşturulur. Eksik veya hatalı olabilirler;
+          Özetler sizin ve takip ettiğiniz kişilerin kaydettiklerinden otomatik olarak oluşturulur. Eksik veya hatalı olabilirler;
           önemli kararlarınızı bunlara dayandırmayın.
         </p>
 

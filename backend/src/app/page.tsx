@@ -6,7 +6,7 @@ export default function HomePage() {
     <main className="page">
       <section className="hero">
         <h1>{site.appName}</h1>
-        <p>Save the places you love, with notes and photos, and see the ones your friends recommend around you.</p>
+        <p>Save the places you love, with notes and photos, and see the ones the people you follow recommend around you.</p>
       </section>
 
       <section className="features">
@@ -15,12 +15,12 @@ export default function HomePage() {
           <p className="muted">Save the cafés, parks and restaurants you love, with notes, your favorite dish and photos.</p>
         </div>
         <div>
-          <h3>Friends only</h3>
-          <p className="muted">Your places are visible only to you and the friends you accept. No public feed, no ads.</p>
+          <h3>Only your followers</h3>
+          <p className="muted">Your places are visible only to you and your followers, and you approve each one. No ads.</p>
         </div>
         <div>
           <h3>What friends say</h3>
-          <p className="muted">Get a short AI summary of what you and your friends wrote about the same place.</p>
+          <p className="muted">Get a short AI summary of what you and the people you follow wrote about the same place.</p>
         </div>
       </section>
 
