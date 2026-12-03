@@ -1,16 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import { Place } from '@/src/types';
 import { placesAPI } from '@/src/api/places';
-import { getErrorMessage } from '@/src/api/client';
-import { haptics } from '@/src/lib/haptics';
-import { t } from '@/src/i18n';
+import { useFavorites } from './useFavorites';
 
 /** The places the map shows: your own, your friends' in the visible area, and which ones are favorites. */
 export const usePlaces = () => {
   const [myPlaces, setMyPlaces] = useState<Place[]>([]);
   const [friendPlaces, setFriendPlaces] = useState<Place[]>([]);
-  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
+  const { isFavorite, toggleFavorite, refreshFavorites } = useFavorites();
   const [loadingMine, setLoadingMine] = useState(false);
   const [loadingFriends, setLoadingFriends] = useState(false);
   const [loadedOnce, setLoadedOnce] = useState(false);
@@ -24,15 +21,6 @@ export const usePlaces = () => {
     } finally {
       setLoadingMine(false);
       setLoadedOnce(true);
-    }
-  }, []);
-
-  const refreshFavorites = useCallback(async () => {
-    try {
-      const favorites = await placesAPI.getFavorites();
-      setFavoriteIds(new Set(favorites.map((p) => p.id)));
-    } catch {
-      // Favorites only add a badge; the map works without them
     }
   }, []);
 
@@ -53,38 +41,11 @@ export const usePlaces = () => {
     }
   }, []);
 
-  const toggleFavorite = useCallback(
-    async (place: Place) => {
-      const next = !favoriteIds.has(place.id);
-      const update = (add: boolean) =>
-        setFavoriteIds((prev) => {
-          const copy = new Set(prev);
-          if (add) copy.add(place.id);
-          else copy.delete(place.id);
-          return copy;
-        });
-
-      // Optimistic, rolled back if the request fails
-      update(next);
-      haptics.selection();
-      try {
-        if (next) await placesAPI.addFavorite(place.id);
-        else await placesAPI.removeFavorite(place.id);
-      } catch (error) {
-        update(!next);
-        Alert.alert(t.common.couldNotUpdateFavorites, getErrorMessage(error, t.common.pleaseTryAgain));
-      }
-    },
-    [favoriteIds]
-  );
-
   const allPlaces = useMemo(() => {
     const byId = new Map<number, Place>();
     for (const place of [...myPlaces, ...friendPlaces]) byId.set(place.id, place);
     return [...byId.values()];
   }, [myPlaces, friendPlaces]);
-
-  const isFavorite = useCallback((placeId: number) => favoriteIds.has(placeId), [favoriteIds]);
 
   return {
     myPlaces,

@@ -43,6 +43,13 @@ export interface Place {
   isPrivate?: boolean;
 }
 
+/** One page of the feed: friends' places, newest first. Pass `nextCursor` back for the next page. */
+export interface FeedPage {
+  places: Place[];
+  /** Null on the last page */
+  nextCursor: string | null;
+}
+
 export type PlaceSummary =
   | { status: 'NOT_ENOUGH_DATA'; mentionCount: number }
   | {

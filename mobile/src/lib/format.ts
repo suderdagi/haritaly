@@ -18,6 +18,38 @@ export function formatDate(iso?: string | null): string | null {
   return date.toLocaleDateString(t.format.dateLocale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+/**
+ * "Just now", "5 minutes ago", "3 hours ago", "Yesterday", "4 days ago", and after a week the date:
+ * "21 Nov", with the year when it isn't this one. Days follow the calendar, so a place saved late last
+ * night is "Yesterday" even when it was only a few hours ago.
+ */
+export function formatTimeAgo(iso?: string | null, now: Date = new Date()): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const elapsed = now.getTime() - date.getTime();
+  // Also covers a phone whose clock is slightly behind the server's
+  if (elapsed < MINUTE) return t.time.justNow;
+  if (elapsed < HOUR) return t.time.minutesAgo(Math.floor(elapsed / MINUTE));
+
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
+  if (days === 0) return t.time.hoursAgo(Math.floor(elapsed / HOUR));
+  if (days === 1) return t.time.yesterday;
+  if (days < 7) return t.time.daysAgo(days);
+  return date.toLocaleDateString(t.format.dateLocale, {
+    day: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
+  });
+}
+
 export function firstName(user?: Pick<User, 'firstName' | 'email'> | null): string {
   if (!user) return t.common.aFriend;
   return user.firstName?.trim() || user.email.split('@')[0];

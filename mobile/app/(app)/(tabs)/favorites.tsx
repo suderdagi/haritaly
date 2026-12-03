@@ -77,7 +77,7 @@ export default function FavoritesScreen() {
             <EmptyState
               icon="cloud-offline-outline"
               title={t.favorites.loadError}
-              message={t.favorites.loadErrorMessage}
+              message={t.common.pullToRetry}
             />
           ) : (
             <EmptyState

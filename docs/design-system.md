@@ -76,6 +76,8 @@ All text goes through `AppText`, which takes a `variant` and a `tone`.
 | `PlaceGlyph`, `PlaceRow` | A place in a list, styled to match its map marker |
 | `MarkerArt` | The marker drawing, shared by the map and the sign-in illustration |
 | `OwnerSwitch`, `CategoryRail` | Map filters: a glass switch for All / Yours / Friends with a sliding thumb, and icon-only category buttons where the chosen one opens into a labeled pill |
+| `FeedCard` | One friend's new places in the feed: their avatar, when and how many, then each place with a full-width photo, its glyph, name, category and city, the note, what to order and a heart. More than three places fold behind "Show more" |
+| `PickChips` | What to order as champagne capsules (dish and drink), on paper or on a tinted card |
 | `RecommendationCard` | Who recommended a place: their avatar, "Mert's pick", the date, their note in quotes and what to order. Lavender for friends, eucalyptus for you |
 | `DirectionsButton`, `FavoriteButton` | The main actions of a place: a charcoal directions pill (with the distance when there is room) and a heart that pops when filled |
 | `LocationExplainer` | The short explanation shown once before the iOS location prompt |

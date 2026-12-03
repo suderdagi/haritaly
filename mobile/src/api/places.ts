@@ -1,5 +1,5 @@
 import { api } from './client';
-import { Photo, Place, PlaceInput, PlaceSummary, ReportReason } from '@/src/types';
+import { FeedPage, Photo, Place, PlaceInput, PlaceSummary, ReportReason } from '@/src/types';
 import { ROUNDING_MARGIN_M, roundToKilometer } from '@/src/lib/geo';
 
 // The nearby endpoint accepts radii up to 50 km
@@ -26,6 +26,9 @@ export const placesAPI = {
       radius: Math.min(Math.round(radius + ROUNDING_MARGIN_M), MAX_NEARBY_RADIUS_M),
     });
   },
+
+  /** The places friends shared, newest first, a page at a time. Without a cursor, the first page. */
+  getFeed: (cursor?: string | null) => api.get<FeedPage>('/feed', cursor ? { cursor } : undefined),
 
   getPlaceDetails: (placeId: number) => api.get<Place>(`/places/${placeId}`),
 
