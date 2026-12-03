@@ -360,6 +360,17 @@ export const tr: Strings = {
     emptyMessage: (name) => `${name ? `${name} bir yer kaydettiğinde` : 'Bir yer kaydettiğinde'} burada ve haritanda görünür.`,
   },
 
+  cityMaps: {
+    yours: 'Haritaların',
+    theirs: (name) => `${genitive(name)} haritaları`,
+    yourMapTitle: (city) => `${city} haritan`,
+    mapTitle: (name, city) => `${genitive(name)} ${city} haritası`,
+    cardLabel: (city, n) => `${city} haritası, ${n} yer`,
+    emptyTitle: 'Burada artık yer yok',
+    emptyMessage: 'Bu şehirdeki yerler silinmiş ya da gizlenmiş.',
+    loadError: 'Harita açılamadı',
+  },
+
   profile: {
     title: 'Profil',
     logOutTitle: 'Çıkış yapılsın mı?',

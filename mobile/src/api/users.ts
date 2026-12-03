@@ -12,7 +12,9 @@ export const usersAPI = {
   /** Someone's public profile, with how many places they share. */
   getUser: (userId: number) => api.get<User>(`/users/${userId}`),
   /** A friend's shared places (or all of your own), newest first. */
-  getUserPlaces: (userId: number) => api.get<Place[]>(`/users/${userId}/places`),
+  /** Someone's shared places (all of your own), optionally only those in one city: one of their city maps */
+  getUserPlaces: (userId: number, city?: string) =>
+    api.get<Place[]>(`/users/${userId}/places`, city ? { city } : undefined),
 
   block: (userId: number) => api.post(`/users/${userId}/block`),
   unblock: (userId: number) => api.delete(`/users/${userId}/block`),
