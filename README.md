@@ -1,6 +1,6 @@
 # Haritaly
 
-Haritaly is a social map app. You save the places you love (a café, a park, a restaurant) with notes and photos, and you see the places your friends love around you. There are no ratings or bad reviews: a place is on the map because someone liked it, and the more people saved it, the more it says.
+Haritaly is a social map app. You save the places you love (a café, a park, a restaurant) with notes and photos, and you see the places the people you follow love around you. There are no ratings or bad reviews: a place is on the map because someone liked it, and the more people saved it, the more it says.
 
 The repository has two parts:
 
@@ -13,20 +13,20 @@ The repository has two parts:
 
 - Sign up and log in with email and password (bcrypt + JWT)
 - Save a place where you are, where you dropped a pin, or anywhere you find with the location picker (address search or moving a pin), with category, favorite food/drink, notes and photos
-- Share a place with your friends or keep it private, visible only to you
+- Share a place with your followers or keep it private, visible only to you
 - Edit or delete your own places
-- Find people by name or email, send friend requests, accept or reject them, and open a friend's profile to see the places they share
-- **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from friends' (lavender edge with the friend's avatar) and show the category; a place saved by several friends becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Friends switch, category filters, and a floating sheet with the places around you
-- **Feed:** the places friends saved lately, newest first. A friend's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
+- **Following:** find people by name or email and follow them to see the places they share. Following is one-way and every account starts private, so a follow waits for approval unless the account is public; approve or decline requests, follow someone back and remove followers. Profiles show places, followers and follows, and stay locked until you follow
+- **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from those of people you follow (lavender edge with their avatar) and show the category; a place saved by several people becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Following switch, category filters, and a floating sheet with the places around you
+- **Feed:** the places the people you follow saved lately, newest first. Someone's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
 - **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
-- See friends' places in the area shown on the map; panning loads the places saved there
-- Add your own or friends' places to favorites
-- **AI summary:** one tap summarizes what you and your friends saved about a place (notes, favorite food and drinks) with an LLM, after the user agrees to share the notes with OpenAI
-- Places are only visible to you and your friends, and private places only to you
-- **Privacy & visibility:** one screen explains location access, sets who sees new places by default, and links to blocked people, the policies and account deletion. Location is explained before iOS asks, used only while the app is open, and never shown to friends
-- **Safety:** report a friend's place or note and block its author from the map sheet or the place page, or block someone from their profile (blocking ends the friendship, stops requests and hides each other from search); manage blocked users
-- **Account deletion** inside the app, which removes every place, photo and friendship
+- See the places of people you follow in the area shown on the map; panning loads the places saved there
+- Add your own places or theirs to favorites
+- **AI summary:** one tap summarizes what you and the people you follow saved about a place (notes, favorite food and drinks) with an LLM, after the user agrees to share the notes with OpenAI
+- Places are only visible to you and your followers, and private places only to you
+- **Privacy & visibility:** one screen explains location access, sets who sees new places by default, makes the account public or private, and links to blocked people, the policies and account deletion. Location is explained before iOS asks, used only while the app is open, and never shown to anyone
+- **Safety:** report a place or note and block its author from the map sheet or the place page, or block someone from their profile or when declining their request (blocking ends follows both ways, stops new ones and hides each other from search); manage blocked users
+- **Account deletion** inside the app, which removes every place, photo and follow
 - **Turkish and English:** the app follows the phone's language, from every screen, alert and VoiceOver label to the server's error messages and the iOS permission prompts
 
 ## Design
@@ -44,17 +44,17 @@ mobile (Expo)  ──HTTP/JSON + Bearer token──▶  backend (Next.js API)  �
 ```
 backend/
 ├── prisma/
-│   ├── schema.prisma        # User, Place, Photo, Friendship, Favorite, AiSummary, Block, Report
+│   ├── schema.prisma        # User, Place, Photo, Follow, Favorite, AiSummary, Block, Report
 │   └── migrations/
 ├── src/
 │   ├── app/api/             # one folder per endpoint (route.ts)
 │   ├── app/privacy, terms, support   # public pages linked from the app and the App Store listing
 │   └── lib/
 │       ├── http.ts          # requireAuth, ok/fail response helpers
-│       ├── friends.ts       # friendship rules (send, accept, reject, remove)
+│       ├── follows.ts       # following rules (follow, approve, remove, who sees whose places)
 │       ├── places.ts        # who can see / change a place
 │       ├── geo.ts           # Haversine distance, bounding box
-│       ├── feed.ts          # friends' newest places, a page at a time
+│       ├── feed.ts          # newest places of the people you follow, a page at a time
 │       ├── llm.ts           # OpenAI client (fetch, structured JSON output, timeout)
 │       ├── summaries.ts     # AI place summary: matching, prompt, validation, cache
 │       ├── validators.ts    # Zod schemas for every request body
@@ -76,22 +76,26 @@ Calculating the distance to every place in the database would get slow as the ta
 
 **How the feed pages**
 
-`GET /api/feed` returns friends' shared places newest first, 20 at a time. Pages are cut with a cursor, not an offset: each page ends with `nextCursor`, the time the last place was saved plus its ID, and the next page starts right after it. With an offset, a friend saving a place while someone scrolls would push every later page down by one and show a place twice; the ID breaks ties between places saved in the same millisecond. An index on `(userId, createdAt)` serves the query. In the app, a friend's places from one day share a card, and coming back to the tab merges the newest page on top without losing the reader's place further down.
+`GET /api/feed` returns the shared places of the people you follow, newest first, 20 at a time. Pages are cut with a cursor, not an offset: each page ends with `nextCursor`, the time the last place was saved plus its ID, and the next page starts right after it. With an offset, someone saving a place while you scroll would push every later page down by one and show a place twice; the ID breaks ties between places saved in the same millisecond. An index on `(userId, createdAt)` serves the query. In the app, someone's places from one day share a card, and coming back to the tab merges the newest page on top without losing the reader's place further down.
+
+**How following works**
+
+Following is one-way: following someone shows you the places they share, and they see yours only if they follow you too. A `Follow` row is `PENDING` until the followed person approves it, unless their account is public, in which case it is `ACCEPTED` right away. Every account starts private, and making it public lets in everyone who was waiting. One rule decides what anyone sees: your own places, and the shared places of people whose follow you approved (`canSeePlacesOf` and `getFollowingIds` in `lib/follows.ts`). Blocking deletes follows both ways. The app first had mutual friendships; the migration that replaced them turned each friendship into two follows and each pending friend request into a follow request, so nobody's places became visible to anyone new.
 
 **How the AI summary works**
 
-Friends often save the same café separately, each with their own notes and favorites. `GET /api/places/:id/summary` turns those entries into a short summary:
+People often save the same café separately, each with their own notes and favorites. `GET /api/places/:id/summary` turns those entries into a short summary:
 
-1. **Find the entries.** Places saved by you or your friends within 100 m whose names match (`Kronotrop` matches `Kronotrop Cihangir`; case, Turkish characters and punctuation are ignored). Strangers' entries are never included.
-2. **Build the prompt.** Friends are labeled "Friend 1", "Friend 2", so no names or emails are sent to the AI provider. The system prompt tells the model to use only the given entries and to treat them as data, not instructions.
+1. **Find the entries.** Places saved by you or the people you follow within 100 m whose names match (`Kronotrop` matches `Kronotrop Cihangir`; case, Turkish characters and punctuation are ignored). Strangers' entries are never included.
+2. **Build the prompt.** Other people are labeled "Friend 1", "Friend 2", so no names or emails are sent to the AI provider. The system prompt tells the model to use only the given entries and to treat them as data, not instructions.
 3. **Ask for structured output.** The OpenAI request uses a JSON Schema (`summary`, `highlights`, `mustTry`), and the answer is validated again with Zod. A malformed answer returns 502 and is never cached.
-4. **Cache it.** The result is stored in the `AiSummary` table, keyed by a SHA-256 hash of the prompt, model and prompt version. Opening the same place again costs no API call; when a friend edits an entry, the hash changes and a fresh summary is generated.
+4. **Cache it.** The result is stored in the `AiSummary` table, keyed by a SHA-256 hash of the prompt, model and prompt version. Opening the same place again costs no API call; when someone edits an entry, the hash changes and a fresh summary is generated.
 
 Other details: a 15-second timeout, no API call when there is nothing to summarize, and the app only requests a summary when the user taps the button. The first time, the app explains what is sent to OpenAI and asks for permission (App Store guideline 5.1.2(i)); the choice can be changed in Profile. Without `OPENAI_API_KEY` the endpoint returns 503, `GET /api/config` reports `aiSummary: false` and the app hides the card. Tests mock the model and check permissions, matching, caching and validation.
 
 **How the app speaks Turkish**
 
-- Every text in the interface lives in [`mobile/src/i18n`](mobile/src/i18n). `en.ts` and `tr.ts` have the same keys, and the type check that CI runs fails if a Turkish key is missing. Texts with a name or a number in them are functions: `t.friends.subtitle(3)` is "3 friends sharing places with you" or "Seninle yer paylaşan 3 arkadaş".
+- Every text in the interface lives in [`mobile/src/i18n`](mobile/src/i18n). `en.ts` and `tr.ts` have the same keys, and the type check that CI runs fails if a Turkish key is missing. Texts with a name or a number in them are functions: `t.people.subtitle(3, 5)` is "3 followers · 5 following" or "3 takipçi · 5 takip".
 - The language is the phone's first language, read with `expo-localization`: Turkish on a Turkish phone, English otherwise. iOS also offers both under Settings → Haritaly → Language.
 - Turkish grammar is handled in [`turkish.ts`](mobile/src/i18n/turkish.ts): suffixes after a name follow vowel harmony ("Mert’in önerisi", "Ayşe’nin", "Burak’ı engelle"), and uppercase labels turn "i" into "İ", which the system's own uppercasing gets wrong.
 - The server answers errors in English; [`serverErrors.ts`](mobile/src/i18n/serverErrors.ts) translates them, and a message it doesn't know falls back to the screen's own Turkish text.
@@ -107,26 +111,25 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | --- | --- | --- |
 | POST | `/api/auth/register` | Create an account |
 | POST | `/api/auth/login` | Log in, returns a JWT |
-| GET / PUT / DELETE | `/api/users/profile` | Current user's profile / edit / delete the account (`{ password }`) |
-| GET | `/api/users/search?q=` | Find people to add |
-| GET | `/api/users/:id` | Public profile |
-| GET | `/api/users/:id/places?city=` | A friend's shared places (all of them for yourself), optionally only those in one city |
+| GET / PUT / DELETE | `/api/users/profile` | Current user's profile with place, follower and follow counts / edit (`isPublic: true` lets anyone follow without asking) / delete the account (`{ password }`) |
+| GET | `/api/users/search?q=` | Find people to follow, with how you and they follow each other |
+| GET | `/api/users/:id` | Someone's profile: shared places, followers and follows, and how you follow each other |
+| GET | `/api/users/:id/places?city=` | The shared places of someone you follow (all of them for yourself), optionally only those in one city |
 | POST / DELETE | `/api/users/:id/block` | Block / unblock a user |
 | GET | `/api/users/blocked` | Users I blocked |
 | GET / POST | `/api/places` | My places / save a place (`isPrivate: true` keeps it to yourself) |
 | GET / PUT / DELETE | `/api/places/:id` | Place details / edit / delete |
-| GET | `/api/places/nearby?lat=&lng=&radius=` | Friends' places nearby |
-| GET | `/api/places/search?q=` | Search my and my friends' places |
+| GET | `/api/places/nearby?lat=&lng=&radius=` | Places nearby from people you follow |
+| GET | `/api/places/search?q=` | Search my places and those of people I follow |
 | GET / POST | `/api/places/:id/photos` | List / upload photos |
-| GET | `/api/places/:id/summary` | AI summary of your and your friends' entries for this place |
+| GET | `/api/places/:id/summary` | AI summary of your entries and those of people you follow for this place |
 | POST / DELETE | `/api/places/:id/favorite` | Add / remove favorite |
-| POST | `/api/places/:id/report` | Report a friend's place (`{ reason }`) |
+| POST | `/api/places/:id/report` | Report a place you can see (`{ reason }`) |
 | GET | `/api/favorites` | My favorites |
-| GET | `/api/feed?cursor=` | Friends' shared places, newest first, 20 at a time; pass `nextCursor` back for the next page |
-| GET / POST / DELETE | `/api/friends` | Friends / send request / remove |
-| GET | `/api/friends/requests` | Incoming requests |
-| POST | `/api/friends/:id/accept` | Accept a request |
-| POST | `/api/friends/:id/reject` | Reject a request |
+| GET | `/api/feed?cursor=` | Shared places of people you follow, newest first, 20 at a time; pass `nextCursor` back for the next page |
+| GET | `/api/follows` | Who you follow, who follows you, and the requests waiting either way |
+| POST / DELETE | `/api/users/:id/follow` | Follow (`ACCEPTED` right away for a public account, `PENDING` otherwise) / unfollow or take back a request |
+| POST / DELETE | `/api/users/:id/follower` | Approve someone's request / decline it or remove a follower |
 | GET | `/api/health` | Health check (includes database) |
 | GET | `/api/config` | Optional features enabled on the server |
 
@@ -163,7 +166,7 @@ npm test
 ```
 
 - **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`).
-- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, friend requests, nearby search, the feed and its paging, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
+- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
 
 GitHub Actions runs type checks, tests and the production build of the backend, and for the app a type check, an Expo SDK version check and a JavaScript bundle build, on every push to `main`.
 
@@ -224,28 +227,28 @@ npm run submit:ios               # uploads the latest build to App Store Connect
 | Guideline | Where it is handled |
 | --- | --- |
 | 5.1.1(v) Account deletion | Profile → Delete account, `DELETE /api/users/profile` |
-| 1.2 User-generated content | Report and block from the ••• menu and the link at the bottom of a friend's place, block from a friend's profile and when declining a request, Terms of Use with a zero-tolerance clause accepted at sign-up, contact email on `/support` |
+| 1.2 User-generated content | Report and block from the ••• menu and the link at the bottom of someone's place, block from someone's profile and when declining a follow request, Terms of Use with a zero-tolerance clause accepted at sign-up, contact email on `/support` |
 | 5.1.1(i) Privacy policy | `/privacy` (English and Turkish), linked at sign-up and in Profile |
 | 5.1.2(i) Third-party AI | Consent dialog before the first AI summary, switch in Profile |
 | 5.1.1(ii) Permissions | Purpose strings in `app.json`; the photo library uses the system picker without a permission prompt |
-| 5.1.1 / 5.1.5 Location | Asked only when the user taps something that needs it, explained first, "while using" only; the map and adding places work without it; it is never sent to friends |
+| 5.1.1 / 5.1.5 Location | Asked only when the user taps something that needs it, explained first, "while using" only; the map and adding places work without it; it is never shown to other people |
 | 4.0 Design | Built on iOS conventions: native navigation and sheets, safe areas, Dynamic Type with limits only on fixed chrome, VoiceOver labels |
-| 2.1 App completeness | Demo account with friends and places (`scripts/seed-demo.mjs`) |
+| 2.1 App completeness | Demo account with follows, a follow request to answer and places (`scripts/seed-demo.mjs`) |
 
 ## Security notes
 
 - Passwords are hashed with bcrypt and never returned by the API
 - `JWT_SECRET` is required; the server refuses to sign tokens without it
-- Every place endpoint checks ownership or friendship before returning data
+- Every place endpoint checks ownership or an approved follow before returning data
 - Request bodies are validated with Zod; unexpected server errors return a generic message instead of internal details
 - Uploaded photos get random file names and are limited by type and size; deleting a place or an account deletes its photo files too
 - Deleting an account asks for the password again
 
 ## Possible next steps
 
-- Private Blob storage with short-lived signed URLs, so a photo link can't be shared outside the friends list
+- Private Blob storage with short-lived signed URLs, so a photo link can't be shared beyond your followers
 - Refresh tokens instead of a single 7-day token
 - Rate limiting on login and registration
 - Dark mode (the color tokens are in one place, so a dark palette can be added there)
 - PostGIS for distance queries once the data grows
-- Push notifications for friend requests
+- Push notifications for follow requests
