@@ -43,6 +43,7 @@ export const en = {
     tryAgain: 'Try again',
     pleaseTryAgain: 'Please try again.',
     checkConnection: 'Check your connection and try again.',
+    pullToRetry: 'Check your connection and pull down to try again.',
     error: 'Error',
     you: 'You',
     aFriend: 'A friend',
@@ -110,6 +111,7 @@ export const en = {
 
   tabs: {
     map: 'Map',
+    feed: 'Feed',
     friends: 'Friends',
     favorites: 'Favorites',
     profile: 'Profile',
@@ -322,10 +324,24 @@ export const en = {
     title: 'Favorites',
     subtitle: (n: number) => `${count(n, 'place')} you love`,
     loadError: 'Couldn’t load favorites',
-    loadErrorMessage: 'Check your connection and pull down to try again.',
     emptyTitle: 'Nothing here yet',
     emptyMessage: 'Tap the heart on any place, yours or a friend’s, to keep it close.',
     exploreMap: 'Explore the map',
+  },
+
+  feed: {
+    title: 'Feed',
+    subtitle: 'The newest places your friends love',
+    savedPlaces: (n: number) => `saved ${count(n, 'place')}`,
+    showMore: (n: number) => `Show ${count(n, 'more place', 'more places')}`,
+    photoCount: (n: number) => count(n, 'photo'),
+    loadError: 'Couldn’t load your feed',
+    loadMoreError: 'Couldn’t load more places',
+    noFriendsTitle: 'Your feed fills up with friends',
+    noFriendsMessage: 'Add the people you know. Every place they save shows up here first.',
+    findFriends: 'Find friends',
+    emptyTitle: 'No places yet',
+    emptyMessage: 'When your friends save a place, you’ll see it here first.',
   },
 
   friends: {

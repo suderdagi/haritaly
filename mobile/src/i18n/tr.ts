@@ -36,6 +36,7 @@ export const tr: Strings = {
     tryAgain: 'Tekrar dene',
     pleaseTryAgain: 'Lütfen tekrar dene.',
     checkConnection: 'İnternet bağlantını kontrol edip tekrar dene.',
+    pullToRetry: 'İnternet bağlantını kontrol et, tekrar denemek için ekranı aşağı çek.',
     error: 'Hata',
     you: 'Sen',
     aFriend: 'Bir arkadaş',
@@ -102,6 +103,7 @@ export const tr: Strings = {
 
   tabs: {
     map: 'Harita',
+    feed: 'Akış',
     friends: 'Arkadaşlar',
     favorites: 'Favoriler',
     profile: 'Profil',
@@ -319,10 +321,24 @@ export const tr: Strings = {
     title: 'Favoriler',
     subtitle: (n) => `Sevdiğin ${n} yer`,
     loadError: 'Favoriler yüklenemedi',
-    loadErrorMessage: 'İnternet bağlantını kontrol et, tekrar denemek için ekranı aşağı çek.',
     emptyTitle: 'Burada henüz bir şey yok',
     emptyMessage: 'İster senin ister bir arkadaşının olsun, bir yeri el altında tutmak için kalbe dokun.',
     exploreMap: 'Haritayı keşfet',
+  },
+
+  feed: {
+    title: 'Akış',
+    subtitle: 'Arkadaşlarının sevdiği en yeni yerler',
+    savedPlaces: (n) => `${n} yer kaydetti`,
+    showMore: (n) => `${n} yer daha göster`,
+    photoCount: (n) => `${n} fotoğraf`,
+    loadError: 'Akış yüklenemedi',
+    loadMoreError: 'Daha fazla yer yüklenemedi',
+    noFriendsTitle: 'Akış arkadaşlarla dolar',
+    noFriendsMessage: 'Tanıdığın kişileri ekle. Kaydettikleri her yer önce burada görünür.',
+    findFriends: 'Arkadaş bul',
+    emptyTitle: 'Henüz yer yok',
+    emptyMessage: 'Arkadaşların bir yer kaydettiğinde ilk burada görürsün.',
   },
 
   friends: {
