@@ -17,6 +17,7 @@ The repository has two parts:
 - Edit or delete your own places
 - Find people by name or email, send friend requests, accept or reject them, and open a friend's profile to see the places they share
 - **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from friends' (lavender edge with the friend's avatar) and show the category; a place saved by several friends becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Friends switch, category filters, and a floating sheet with the places around you
+- **Feed:** the places friends saved lately, newest first. A friend's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
 - **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
 - See friends' places in the area shown on the map; panning loads the places saved there
@@ -53,6 +54,7 @@ backend/
 │       ├── friends.ts       # friendship rules (send, accept, reject, remove)
 │       ├── places.ts        # who can see / change a place
 │       ├── geo.ts           # Haversine distance, bounding box
+│       ├── feed.ts          # friends' newest places, a page at a time
 │       ├── llm.ts           # OpenAI client (fetch, structured JSON output, timeout)
 │       ├── summaries.ts     # AI place summary: matching, prompt, validation, cache
 │       ├── validators.ts    # Zod schemas for every request body
@@ -71,6 +73,10 @@ Route handlers stay small: they authenticate, validate the input with Zod and ca
 **How nearby search works**
 
 Calculating the distance to every place in the database would get slow as the table grows. The `/places/nearby` endpoint first narrows the rows with a bounding box query on the indexed `latitude`/`longitude` columns, then calculates the exact distance with the Haversine formula only for those candidates, filters by radius and sorts by distance.
+
+**How the feed pages**
+
+`GET /api/feed` returns friends' shared places newest first, 20 at a time. Pages are cut with a cursor, not an offset: each page ends with `nextCursor`, the time the last place was saved plus its ID, and the next page starts right after it. With an offset, a friend saving a place while someone scrolls would push every later page down by one and show a place twice; the ID breaks ties between places saved in the same millisecond. An index on `(userId, createdAt)` serves the query. In the app, a friend's places from one day share a card, and coming back to the tab merges the newest page on top without losing the reader's place further down.
 
 **How the AI summary works**
 
@@ -116,6 +122,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | POST / DELETE | `/api/places/:id/favorite` | Add / remove favorite |
 | POST | `/api/places/:id/report` | Report a friend's place (`{ reason }`) |
 | GET | `/api/favorites` | My favorites |
+| GET | `/api/feed?cursor=` | Friends' shared places, newest first, 20 at a time; pass `nextCursor` back for the next page |
 | GET / POST / DELETE | `/api/friends` | Friends / send request / remove |
 | GET | `/api/friends/requests` | Incoming requests |
 | POST | `/api/friends/:id/accept` | Accept a request |
@@ -156,7 +163,7 @@ npm test
 ```
 
 - **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`).
-- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, friend requests, nearby search, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
+- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, friend requests, nearby search, the feed and its paging, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
 
 GitHub Actions runs type checks, tests and the production build of the backend, and for the app a type check, an Expo SDK version check and a JavaScript bundle build, on every push to `main`.
 
