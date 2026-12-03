@@ -4,7 +4,7 @@ import { fail, ok, parseId, requireAuth } from '@/src/lib/http';
 
 type Params = { params: Promise<{ id: string }> };
 
-// POST /api/users/:id/block — block a user (also ends the friendship)
+// POST /api/users/:id/block — block a user (also ends following either way)
 export async function POST(req: NextRequest, { params }: Params) {
   try {
     const { id: userId } = requireAuth(req);
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   }
 }
 
-// DELETE /api/users/:id/block — unblock (the friendship is not restored)
+// DELETE /api/users/:id/block — unblock (follows are not restored)
 export async function DELETE(req: NextRequest, { params }: Params) {
   try {
     const { id: userId } = requireAuth(req);

@@ -8,8 +8,8 @@ import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
 import * as register from '@/src/app/api/auth/register/route';
 import * as places from '@/src/app/api/places/route';
-import * as friends from '@/src/app/api/friends/route';
-import * as accept from '@/src/app/api/friends/[id]/accept/route';
+import * as followUser from '@/src/app/api/users/[id]/follow/route';
+import * as follower from '@/src/app/api/users/[id]/follower/route';
 import * as summary from '@/src/app/api/places/[id]/summary/route';
 
 vi.mock('@/src/lib/llm', async (importOriginal) => ({
@@ -57,7 +57,7 @@ async function reset() {
   await db.favorite.deleteMany();
   await db.photo.deleteMany();
   await db.place.deleteMany();
-  await db.friendship.deleteMany();
+  await db.follow.deleteMany();
   await db.user.deleteMany();
 }
 
@@ -75,10 +75,9 @@ beforeAll(async () => {
   ali = await signUp('ali@summary.test');
   stranger = await signUp('stranger@summary.test');
 
-  // Sude and Ali are friends
-  await friends.POST(request('/api/friends', { method: 'POST', token: sude.token, body: { receiverId: ali.id } }));
-  const pending = await db.friendship.findFirstOrThrow({ where: { receiverId: ali.id } });
-  await accept.POST(request(`/api/friends/${pending.id}/accept`, { method: 'POST', token: ali.token }), params(pending.id));
+  // Sude follows Ali, and Ali approved
+  await followUser.POST(request(`/api/users/${ali.id}/follow`, { method: 'POST', token: sude.token }), params(ali.id));
+  await follower.POST(request(`/api/users/${sude.id}/follower`, { method: 'POST', token: ali.token }), params(sude.id));
 
   sudePlaceId = await savePlace(sude.token, {
     name: 'Kronotrop', ...KRONOTROP, favoriteFood: 'Cheesecake', notes: 'Harika kahve',
@@ -88,9 +87,9 @@ beforeAll(async () => {
     name: 'Kronotrop Cihangir', latitude: KRONOTROP.latitude + 0.0002, longitude: KRONOTROP.longitude,
     favoriteDrink: 'Filtre kahve',
   });
-  // Not friends with Sude: must never reach the prompt
+  // Sude doesn't follow the stranger: must never reach the prompt
   await savePlace(stranger.token, { name: 'Kronotrop', ...KRONOTROP, notes: 'SECRET NOTE' });
-  // Friend's entry for a different place nearby: must not be matched
+  // Ali's entry for a different place nearby: must not be matched
   await savePlace(ali.token, { name: 'Petra Roasting', ...KRONOTROP, notes: 'Other place' });
 });
 
@@ -104,7 +103,7 @@ afterAll(async () => {
 });
 
 describe('place summary', () => {
-  it('summarizes entries from the user and their friends only', async () => {
+  it('summarizes entries from the user and the people they follow only', async () => {
     llm.mockResolvedValue(goodAnswer);
 
     const { status, json } = await getSummary(sude.token, sudePlaceId);
@@ -126,7 +125,7 @@ describe('place summary', () => {
     expect(llm).not.toHaveBeenCalled();
   });
 
-  it('builds a new summary when a friend edits their entry', async () => {
+  it('builds a new summary when someone they follow edits their entry', async () => {
     await db.place.updateMany({ where: { userId: ali.id, name: 'Kronotrop Cihangir' }, data: { notes: 'Cortado da güzel' } });
     llm.mockResolvedValue(goodAnswer);
 

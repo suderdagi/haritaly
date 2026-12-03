@@ -10,9 +10,9 @@ import * as login from '@/src/app/api/auth/login/route';
 import * as places from '@/src/app/api/places/route';
 import * as place from '@/src/app/api/places/[id]/route';
 import * as nearby from '@/src/app/api/places/nearby/route';
-import * as friends from '@/src/app/api/friends/route';
-import * as requests from '@/src/app/api/friends/requests/route';
-import * as accept from '@/src/app/api/friends/[id]/accept/route';
+import * as follows from '@/src/app/api/follows/route';
+import * as followUser from '@/src/app/api/users/[id]/follow/route';
+import * as follower from '@/src/app/api/users/[id]/follower/route';
 import * as favorite from '@/src/app/api/places/[id]/favorite/route';
 import * as favorites from '@/src/app/api/favorites/route';
 import * as userSearch from '@/src/app/api/users/search/route';
@@ -47,7 +47,7 @@ async function reset() {
   await db.favorite.deleteMany();
   await db.photo.deleteMany();
   await db.place.deleteMany();
-  await db.friendship.deleteMany();
+  await db.follow.deleteMany();
   await db.user.deleteMany();
 }
 
@@ -114,7 +114,7 @@ describe('places', () => {
     placeId = json.data.id;
   });
 
-  it('hides a place from users who are not friends', async () => {
+  it('hides a place from people who do not follow its owner', async () => {
     const res = await place.GET(request(`/api/places/${placeId}`, { token: sude.token }), params(placeId));
     expect(res.status).toBe(403);
   });
@@ -127,20 +127,24 @@ describe('places', () => {
     expect(res.status).toBe(403);
   });
 
-  it('returns friends places in nearby search after a friendship is accepted', async () => {
-    // No friends yet → nothing nearby
+  it('shows nearby places of someone you follow once they approve', async () => {
+    // Following nobody yet → nothing nearby
     let res: Response = await nearby.GET(request('/api/places/nearby?lat=40.99&lng=29.03', { token: sude.token }));
     expect((await res.json()).data).toHaveLength(0);
 
-    // Sude finds Ali and sends a request, Ali accepts it
+    // Sude finds Ali and asks to follow him. His account is private, so he has to approve.
     res = await userSearch.GET(request('/api/users/search?q=ali', { token: sude.token }));
     const [found] = (await res.json()).data;
-    expect(found).toMatchObject({ id: ali.id, relation: 'NONE' });
+    expect(found).toMatchObject({ id: ali.id, isPublic: false, relation: { youFollow: 'NONE', followsYou: 'NONE' } });
 
-    await friends.POST(request('/api/friends', { method: 'POST', token: sude.token, body: { receiverId: ali.id } }));
-    res = await requests.GET(request('/api/friends/requests', { token: ali.token }));
-    const [pending] = (await res.json()).data;
-    res = await accept.POST(request(`/api/friends/${pending.id}/accept`, { method: 'POST', token: ali.token }), params(pending.id));
+    res = await followUser.POST(request(`/api/users/${ali.id}/follow`, { method: 'POST', token: sude.token }), params(ali.id));
+    expect((await res.json()).data).toEqual({ status: 'PENDING' });
+    res = await nearby.GET(request('/api/places/nearby?lat=40.99&lng=29.03&radius=3000', { token: sude.token }));
+    expect((await res.json()).data).toHaveLength(0);
+
+    res = await follows.GET(request('/api/follows', { token: ali.token }));
+    expect((await res.json()).data.requests).toMatchObject([{ id: sude.id }]);
+    res = await follower.POST(request(`/api/users/${sude.id}/follower`, { method: 'POST', token: ali.token }), params(sude.id));
     expect(res.status).toBe(200);
 
     res = await nearby.GET(request('/api/places/nearby?lat=40.99&lng=29.03&radius=3000', { token: sude.token }));
@@ -154,13 +158,13 @@ describe('places', () => {
     expect((await res.json()).data).toHaveLength(0);
   });
 
-  it('lets friends view place details', async () => {
+  it('lets followers view place details', async () => {
     const res = await place.GET(request(`/api/places/${placeId}`, { token: sude.token }), params(placeId));
     expect(res.status).toBe(200);
     expect((await res.json()).data.isFavorite).toBe(false);
   });
 
-  it('adds and removes a friend\'s place from favorites', async () => {
+  it('adds and removes a followed person\'s place from favorites', async () => {
     const add = () =>
       favorite.POST(request(`/api/places/${placeId}/favorite`, { method: 'POST', token: sude.token }), params(placeId));
 
@@ -200,12 +204,12 @@ describe('private places', () => {
     let res: Response = await place.GET(request(`/api/places/${privateId}`, { token: ali.token }), params(privateId));
     expect(res.status).toBe(200);
 
-    // To a friend it looks like it does not exist
+    // To a follower it looks like it does not exist
     res = await place.GET(request(`/api/places/${privateId}`, { token: sude.token }), params(privateId));
     expect(res.status).toBe(404);
   });
 
-  it("keeps private places out of friends' nearby results, search and favorites", async () => {
+  it("keeps private places out of followers' nearby results, search and favorites", async () => {
     let res: Response = await nearby.GET(
       request('/api/places/nearby?lat=40.99&lng=29.03&radius=3000', { token: sude.token })
     );
@@ -223,7 +227,7 @@ describe('private places', () => {
     expect(res.status).toBe(404);
   });
 
-  it("drops a place from friends' favorites when its owner makes it private", async () => {
+  it("drops a place from followers' favorites when its owner makes it private", async () => {
     sharedId = (await create('Yogurtcu Park', false)).id;
     await favorite.POST(request(`/api/places/${sharedId}/favorite`, { method: 'POST', token: sude.token }), params(sharedId));
     let res: Response = await favorites.GET(request('/api/favorites', { token: sude.token }));
@@ -248,8 +252,8 @@ describe('private places', () => {
   });
 });
 
-describe('friend profiles', () => {
-  it("lists a friend's shared places and counts only those", async () => {
+describe('profiles', () => {
+  it("lists the shared places of someone you follow and counts only those", async () => {
     let res: Response = await userPlaces.GET(request(`/api/users/${ali.id}/places`, { token: sude.token }), params(ali.id));
     expect(res.status).toBe(200);
     const shared = (await res.json()).data as { isPrivate: boolean }[];
@@ -266,7 +270,7 @@ describe('friend profiles', () => {
     expect(own.some((p) => p.isPrivate)).toBe(true);
   });
 
-  it('refuses people who are not friends', async () => {
+  it('refuses people who do not follow them', async () => {
     const zeynep = await signUp('zeynep@test.com', 'Zeynep');
     const res = await userPlaces.GET(request(`/api/users/${ali.id}/places`, { token: zeynep.token }), params(ali.id));
     expect(res.status).toBe(403);
@@ -280,7 +284,7 @@ describe('city maps', () => {
     return (await res.json()).data as { id: number; city: string | null };
   };
 
-  it("saves a place's city and lists a friend's places in one city", async () => {
+  it("saves a place's city and lists someone's places in one city", async () => {
     const kugulu = await save({ name: 'Kuğulu Park', category: 'Park', latitude: 39.9015, longitude: 32.8606, city: 'Ankara' });
     expect(kugulu.city).toBe('Ankara');
     await save({ name: 'Café de Flore', category: 'Cafe', latitude: 48.854, longitude: 2.3326, city: 'Paris' });
@@ -293,7 +297,7 @@ describe('city maps', () => {
     expect((await res.json()).data.map((p: { name: string }) => p.name)).toEqual(['Kuğulu Park']);
   });
 
-  it("keeps private places out of a friend's city map", async () => {
+  it("keeps private places out of a follower's view of a city map", async () => {
     await save({ name: 'Secret Bistro', latitude: 48.86, longitude: 2.35, city: 'Paris', isPrivate: true });
 
     let res: Response = await userPlaces.GET(

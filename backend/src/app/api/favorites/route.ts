@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
 import { serializePlace } from '@/src/lib/serializers';
-import { getFriendIds } from '@/src/lib/friends';
+import { getFollowingIds } from '@/src/lib/follows';
 import { placeInclude, visibleToViewer } from '@/src/lib/places';
 import { fail, ok, requireAuth } from '@/src/lib/http';
 
@@ -9,11 +9,11 @@ import { fail, ok, requireAuth } from '@/src/lib/http';
 export async function GET(req: NextRequest) {
   try {
     const { id: userId } = requireAuth(req);
-    const friendIds = await getFriendIds(userId);
+    const followingIds = await getFollowingIds(userId);
 
     const favorites = await db.favorite.findMany({
-      // If a friendship ends or a friend makes a place private, it silently disappears from favorites
-      where: { userId, place: visibleToViewer(userId, friendIds) },
+      // A place silently leaves favorites when you stop following its owner or they make it private
+      where: { userId, place: visibleToViewer(userId, followingIds) },
       include: { place: { include: placeInclude } },
       orderBy: { createdAt: 'desc' },
     });

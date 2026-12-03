@@ -14,8 +14,8 @@ import * as blocked from '@/src/app/api/users/blocked/route';
 import * as places from '@/src/app/api/places/route';
 import * as place from '@/src/app/api/places/[id]/route';
 import * as report from '@/src/app/api/places/[id]/report/route';
-import * as friends from '@/src/app/api/friends/route';
-import * as accept from '@/src/app/api/friends/[id]/accept/route';
+import * as followUser from '@/src/app/api/users/[id]/follow/route';
+import * as follower from '@/src/app/api/users/[id]/follower/route';
 import * as favorite from '@/src/app/api/places/[id]/favorite/route';
 import * as config from '@/src/app/api/config/route';
 
@@ -44,10 +44,13 @@ async function signUp(email: string, firstName: string): Promise<TestUser> {
   return { token: json.data.token, id: json.data.user.id };
 }
 
-async function makeFriends(a: TestUser, b: TestUser) {
-  const res = await friends.POST(request('/api/friends', { method: 'POST', token: a.token, body: { receiverId: b.id } }));
-  const requestId = (await res.json()).data.id;
-  await accept.POST(request(`/api/friends/${requestId}/accept`, { method: 'POST', token: b.token }), params(requestId));
+const askToFollow = (a: TestUser, b: TestUser) =>
+  followUser.POST(request(`/api/users/${b.id}/follow`, { method: 'POST', token: a.token }), params(b.id));
+
+/** `a` follows `b`, and `b` approves. */
+async function follow(a: TestUser, b: TestUser) {
+  await askToFollow(a, b);
+  await follower.POST(request(`/api/users/${a.id}/follower`, { method: 'POST', token: b.token }), params(a.id));
 }
 
 async function savePlace(user: TestUser, name: string) {
@@ -69,7 +72,7 @@ async function reset() {
   await db.favorite.deleteMany();
   await db.photo.deleteMany();
   await db.place.deleteMany();
-  await db.friendship.deleteMany();
+  await db.follow.deleteMany();
   await db.user.deleteMany();
 }
 
@@ -100,7 +103,8 @@ describe('account deletion', () => {
   });
 
   it('removes the user and everything they created', async () => {
-    await makeFriends(sude, ali);
+    await follow(sude, ali);
+    await follow(ali, sude);
     const sudesPlace = await savePlace(sude, 'Kronotrop');
     const alisPlace = await savePlace(ali, 'Moda Sahili');
     await favorite.POST(request(`/api/places/${alisPlace}/favorite`, { method: 'POST', token: sude.token }), params(alisPlace));
@@ -111,7 +115,7 @@ describe('account deletion', () => {
 
     expect(await db.user.count({ where: { id: sude.id } })).toBe(0);
     expect(await db.place.count({ where: { id: sudesPlace } })).toBe(0);
-    expect(await db.friendship.count()).toBe(0);
+    expect(await db.follow.count()).toBe(0);
     expect(await db.favorite.count()).toBe(0);
     expect(await db.aiSummary.count()).toBe(0);
 
@@ -130,26 +134,26 @@ describe('blocking', () => {
   const blockUser = (user: TestUser, target: TestUser) =>
     block.POST(request(`/api/users/${target.id}/block`, { method: 'POST', token: user.token }), params(target.id));
 
-  it('ends the friendship and hides the blocker’s places', async () => {
-    await makeFriends(sude, ali);
+  it('ends following both ways and hides the blocker’s places', async () => {
+    await follow(sude, ali);
+    await follow(ali, sude);
     const sudesPlace = await savePlace(sude, 'Kronotrop');
 
     expect((await blockUser(sude, ali)).status).toBe(200);
 
-    expect(await db.friendship.count()).toBe(0);
+    expect(await db.follow.count()).toBe(0);
     const res = await place.GET(request(`/api/places/${sudesPlace}`, { token: ali.token }), params(sudesPlace));
     expect(res.status).toBe(403);
   });
 
-  it('stops friend requests and search results in both directions', async () => {
+  it('stops follows and search results in both directions', async () => {
     await blockUser(sude, ali);
 
     for (const [from, to] of [
       [ali, sude],
       [sude, ali],
     ]) {
-      const res = await friends.POST(request('/api/friends', { method: 'POST', token: from.token, body: { receiverId: to.id } }));
-      expect(res.status).toBe(403);
+      expect((await askToFollow(from, to)).status).toBe(403);
     }
 
     expect(await search(ali, 'sude')).toHaveLength(0);
@@ -178,8 +182,8 @@ describe('reporting', () => {
   const reportPlace = (user: TestUser, placeId: number, body: unknown) =>
     report.POST(request(`/api/places/${placeId}/report`, { method: 'POST', token: user.token, body }), params(placeId));
 
-  it("lets a friend report a place and stores the report for review", async () => {
-    await makeFriends(sude, ali);
+  it("lets a follower report a place and stores the report for review", async () => {
+    await follow(sude, ali);
     const alisPlace = await savePlace(ali, 'Moda Sahili');
 
     const res = await reportPlace(sude, alisPlace, { reason: 'INAPPROPRIATE', details: 'Offensive note' });
@@ -194,7 +198,7 @@ describe('reporting', () => {
   });
 
   it('only accepts known reasons', async () => {
-    await makeFriends(sude, ali);
+    await follow(sude, ali);
     const alisPlace = await savePlace(ali, 'Moda Sahili');
 
     expect((await reportPlace(sude, alisPlace, { reason: 'BORING' })).status).toBe(400);

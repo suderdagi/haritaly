@@ -2,21 +2,21 @@ import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
 import { NearbyQuerySchema } from '@/src/lib/validators';
 import { serializePlace } from '@/src/lib/serializers';
-import { getFriendIds } from '@/src/lib/friends';
+import { getFollowingIds } from '@/src/lib/follows';
 import { placeInclude } from '@/src/lib/places';
 import { boundingBox, distanceInMeters } from '@/src/lib/geo';
 import { fail, ok, requireAuth } from '@/src/lib/http';
 
 // GET /api/places/nearby?lat=..&lng=..&radius=5000&category=Cafe
-// Places saved by the user's friends within `radius` meters, closest first.
+// Places shared by the people the user follows within `radius` meters, closest first.
 export async function GET(req: NextRequest) {
   try {
     const { id: userId } = requireAuth(req);
     const query = NearbyQuerySchema.parse(Object.fromEntries(req.nextUrl.searchParams));
     const center = { latitude: query.lat, longitude: query.lng };
 
-    const friendIds = await getFriendIds(userId);
-    if (friendIds.length === 0) {
+    const followingIds = await getFollowingIds(userId);
+    if (followingIds.length === 0) {
       return ok([]);
     }
 
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     const box = boundingBox(center, query.radius);
     const candidates = await db.place.findMany({
       where: {
-        userId: { in: friendIds },
+        userId: { in: followingIds },
         isPrivate: false,
         latitude: { gte: box.minLat, lte: box.maxLat },
         longitude: { gte: box.minLng, lte: box.maxLng },

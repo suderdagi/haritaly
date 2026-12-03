@@ -2,11 +2,11 @@ import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
 import { ValidationError } from '@/src/lib/errors';
 import { serializePlace } from '@/src/lib/serializers';
-import { getFriendIds } from '@/src/lib/friends';
+import { getFollowingIds } from '@/src/lib/follows';
 import { placeInclude, visibleToViewer } from '@/src/lib/places';
 import { fail, ok, requireAuth } from '@/src/lib/http';
 
-// GET /api/places/search?q=kahve — searches the user's and their friends' places
+// GET /api/places/search?q=kahve — searches the user's places and those of the people they follow
 export async function GET(req: NextRequest) {
   try {
     const { id: userId } = requireAuth(req);
@@ -16,11 +16,11 @@ export async function GET(req: NextRequest) {
       throw new ValidationError('Search query must be at least 2 characters');
     }
 
-    const friendIds = await getFriendIds(userId);
+    const followingIds = await getFollowingIds(userId);
     const places = await db.place.findMany({
       where: {
         AND: [
-          visibleToViewer(userId, friendIds),
+          visibleToViewer(userId, followingIds),
           {
             OR: [
               { name: { contains: q, mode: 'insensitive' } },

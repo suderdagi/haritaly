@@ -19,12 +19,14 @@ model User {
   latitude              Decimal?        @db.Decimal(10, 8)
   longitude             Decimal?        @db.Decimal(11, 8)
   lastLocationUpdate    DateTime?
+  // A public account can be followed without asking. Otherwise each follower waits for approval.
+  isPublic              Boolean         @default(false)
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
   // Relations
-  sentFriendRequests    Friendship[]    @relation("sender")
-  receivedFriendRequests Friendship[]   @relation("receiver")
+  following             Follow[]        @relation("follower")
+  followers             Follow[]        @relation("followed")
   places                Place[]
   favorites             Favorite[]
   blocking              Block[]         @relation("blocker")
@@ -34,7 +36,7 @@ model User {
   @@map("User")
 }
 
-// "blocker" blocked "blocked": they can't be friends, send requests or find each other in search
+// "blocker" blocked "blocked": neither can follow the other or find them in search
 model Block {
   blockerId Int
   blockedId Int
@@ -48,7 +50,7 @@ model Block {
   @@map("Block")
 }
 
-// A user reporting a friend's place as objectionable. Reviewed by hand (see README).
+// A user reporting the place of someone they follow as objectionable. Reviewed by hand (see README).
 model Report {
   id         Int          @id @default(autoincrement())
   reporterId Int
@@ -71,26 +73,26 @@ enum ReportStatus {
   RESOLVED
 }
 
-model Friendship {
-  id           Int              @id @default(autoincrement())
-  senderId     Int
-  receiverId   Int
-  status       FriendshipStatus @default(PENDING)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+// One person following another. People see the shared places of those they follow.
+// A follow is PENDING until the followed person approves it, unless their account is public.
+model Follow {
+  followerId Int
+  followedId Int
+  status     FollowStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
-  sender       User             @relation("sender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver     User             @relation("receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  follower   User         @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followed   User         @relation("followed", fields: [followedId], references: [id], onDelete: Cascade)
 
-  @@unique([senderId, receiverId])
-  @@index([receiverId, status])
-  @@map("Friendship")
+  @@id([followerId, followedId])
+  @@index([followedId, status])
+  @@map("Follow")
 }
 
-enum FriendshipStatus {
+enum FollowStatus {
   PENDING
   ACCEPTED
-  REJECTED
 }
 
 model Place {
@@ -109,7 +111,7 @@ model Place {
   notes          String?
   favoriteFood   String?
   favoriteDrink  String?
-  // Private places are only visible to their owner, never to friends
+  // Private places are only visible to their owner, never to followers
   isPrivate      Boolean    @default(false)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
@@ -119,7 +121,7 @@ model Place {
   favorites      Favorite[]
   reports        Report[]
 
-  // A person's places newest first: their profile, and the feed of everyone their friends saved
+  // A person's places newest first: their profile, and the feed of the people someone follows
   @@index([userId, createdAt])
   @@index([userId, city])
   @@index([latitude, longitude])

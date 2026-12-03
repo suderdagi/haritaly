@@ -20,6 +20,8 @@ export const UpdateProfileSchema = z.object({
   lastName: z.string().trim().max(50).optional(),
   bio: z.string().trim().max(300).optional(),
   profilePicture: z.string().url().optional(),
+  // Public: anyone can follow without asking
+  isPublic: z.boolean().optional(),
 });
 
 // Places
@@ -74,11 +76,6 @@ export const FeedQuerySchema = z.object({
     .refine((cursor) => cursor.id <= MAX_INT, 'Invalid cursor')
     .optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
-});
-
-// Friends
-export const FriendRequestSchema = z.object({
-  receiverId: z.number().int().positive('receiverId is required'),
 });
 
 // Account

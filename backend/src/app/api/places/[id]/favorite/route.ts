@@ -5,7 +5,7 @@ import { fail, ok, parseId, requireAuth } from '@/src/lib/http';
 
 type Params = { params: Promise<{ id: string }> };
 
-// POST /api/places/:id/favorite — add a place (own or a friend's) to favorites
+// POST /api/places/:id/favorite — add a place (your own or one you can see) to favorites
 export async function POST(req: NextRequest, { params }: Params) {
   try {
     const { id: userId } = requireAuth(req);

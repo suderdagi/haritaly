@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { z } from 'zod';
 import { prisma } from './db';
-import { getFriendIds } from './friends';
+import { getFollowingIds } from './follows';
 import { boundingBox, distanceInMeters } from './geo';
 import { completeJson, llmModel, LLMResponseError } from './llm';
 
@@ -100,18 +100,18 @@ export function hashInput(prompt: string, model: string): string {
   return createHash('sha256').update(`${PROMPT_VERSION}\n${model}\n${prompt}`).digest('hex');
 }
 
-/** Entries for the same place saved by the viewer or their friends, newest first. */
+/** Entries for the same place saved by the viewer or the people they follow, newest first. */
 export async function findMentions(
   viewerId: number,
   place: { name: string; latitude: number; longitude: number }
 ): Promise<Mention[]> {
-  const friendIds = await getFriendIds(viewerId);
+  const followingIds = await getFollowingIds(viewerId);
   const box = boundingBox(place, MATCH_RADIUS_M);
 
   const candidates = await prisma.place.findMany({
     where: {
-      // The viewer's own entries, and friends' entries that are not private
-      OR: [{ userId: viewerId }, { userId: { in: friendIds }, isPrivate: false }],
+      // The viewer's own entries, and the shared entries of the people they follow
+      OR: [{ userId: viewerId }, { userId: { in: followingIds }, isPrivate: false }],
       latitude: { gte: box.minLat, lte: box.maxLat },
       longitude: { gte: box.minLng, lte: box.maxLng },
     },

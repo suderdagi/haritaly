@@ -5,7 +5,7 @@ import { ReportPlaceSchema } from '@/src/lib/validators';
 import { getVisiblePlace } from '@/src/lib/places';
 import { fail, ok, parseId, requireAuth } from '@/src/lib/http';
 
-// POST /api/places/:id/report { reason, details? } — report a friend's place as objectionable
+// POST /api/places/:id/report { reason, details? } — report the place of someone you follow as objectionable
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id: userId } = requireAuth(req);

@@ -1,12 +1,12 @@
 import { prisma } from './db';
 import { publicUserSelect } from './selects';
-import { areFriends } from './friends';
+import { canSeePlacesOf } from './follows';
 import { AuthorizationError, NotFoundError } from './errors';
 
-/** Prisma filter for places a viewer may see: their own, and their friends' shared (not private) ones. */
-export function visibleToViewer(viewerId: number, friendIds: number[]) {
+/** Prisma filter for places a viewer may see: their own, and the shared (not private) ones of people they follow. */
+export function visibleToViewer(viewerId: number, followingIds: number[]) {
   return {
-    OR: [{ userId: viewerId }, { userId: { in: friendIds }, isPrivate: false }],
+    OR: [{ userId: viewerId }, { userId: { in: followingIds }, isPrivate: false }],
   };
 }
 
@@ -15,7 +15,7 @@ export const placeInclude = {
   user: { select: publicUserSelect },
 } as const;
 
-/** A place is visible to its owner and to the owner's friends. */
+/** A place is visible to its owner and to the owner's followers. */
 export async function getVisiblePlace(viewerId: number, placeId: number) {
   const place = await prisma.place.findUnique({ where: { id: placeId }, include: placeInclude });
 
@@ -28,8 +28,8 @@ export async function getVisiblePlace(viewerId: number, placeId: number) {
     if (place.isPrivate) {
       throw new NotFoundError('Place not found');
     }
-    if (!(await areFriends(viewerId, place.userId))) {
-      throw new AuthorizationError('You can only view places saved by you or your friends');
+    if (!(await canSeePlacesOf(viewerId, place.userId))) {
+      throw new AuthorizationError('You can only view places saved by you or people you follow');
     }
   }
 

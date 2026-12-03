@@ -6,4 +6,6 @@ export const publicUserSelect = {
   lastName: true,
   profilePicture: true,
   bio: true,
+  // Whether following them needs their approval
+  isPublic: true,
 } as const;

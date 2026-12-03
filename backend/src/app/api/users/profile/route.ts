@@ -4,12 +4,13 @@ import { NotFoundError } from '@/src/lib/errors';
 import { DeleteAccountSchema, UpdateProfileSchema } from '@/src/lib/validators';
 import { publicUserSelect } from '@/src/lib/selects';
 import { deleteAccount } from '@/src/lib/account';
+import { followCounts } from '@/src/lib/follows';
 import { fail, ok, requireAuth } from '@/src/lib/http';
 
 const profileSelect = {
   ...publicUserSelect,
   createdAt: true,
-  _count: { select: { places: true } },
+  _count: { select: { places: true, ...followCounts } },
 } as const;
 
 export async function GET(req: NextRequest) {
@@ -32,7 +33,13 @@ export async function PUT(req: NextRequest) {
     const { id: userId } = requireAuth(req);
     const data = UpdateProfileSchema.parse(await req.json());
 
-    const user = await db.user.update({ where: { id: userId }, data, select: profileSelect });
+    const user = await db.$transaction(async (tx) => {
+      if (data.isPublic) {
+        // Going public lets in everyone who was waiting, as if the account had been public all along
+        await tx.follow.updateMany({ where: { followedId: userId, status: 'PENDING' }, data: { status: 'ACCEPTED' } });
+      }
+      return tx.user.update({ where: { id: userId }, data, select: profileSelect });
+    });
     return ok(user);
   } catch (error) {
     return fail(error);

@@ -2,12 +2,12 @@ import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
 import { AuthorizationError, NotFoundError } from '@/src/lib/errors';
 import { serializePlace } from '@/src/lib/serializers';
-import { areFriends } from '@/src/lib/friends';
+import { canSeePlacesOf } from '@/src/lib/follows';
 import { isBlockedEitherWay } from '@/src/lib/blocks';
 import { placeInclude } from '@/src/lib/places';
 import { fail, ok, parseId, requireAuth } from '@/src/lib/http';
 
-// GET /api/users/:id/places — a friend's shared places (or all of your own), newest first.
+// GET /api/users/:id/places — the shared places of someone you follow (or all of your own), newest first.
 // `?city=İstanbul` keeps only the places in that city: one of their city maps.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,8 +21,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       if (await isBlockedEitherWay(viewerId, userId)) {
         throw new NotFoundError('User not found');
       }
-      if (!(await areFriends(viewerId, userId))) {
-        throw new AuthorizationError('You can only see the places of your friends');
+      if (!(await canSeePlacesOf(viewerId, userId))) {
+        throw new AuthorizationError('Follow this person to see their places');
       }
     }
 

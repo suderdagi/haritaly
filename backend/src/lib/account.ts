@@ -22,7 +22,7 @@ export async function deleteAccount(userId: number, password: string) {
   const photos = await prisma.photo.findMany({ where: { place: { userId } }, select: { url: true } });
 
   await prisma.$transaction([
-    // Places, photos, friendships, favorites, blocks and reports are removed by ON DELETE CASCADE
+    // Places, photos, follows, favorites, blocks and reports are removed by ON DELETE CASCADE
     prisma.user.delete({ where: { id: userId } }),
     // Cached AI summaries are keyed by a hash of their input, so there is no way to tell which ones
     // were built from this user's notes. The cache is cheap to rebuild, so it is cleared entirely.

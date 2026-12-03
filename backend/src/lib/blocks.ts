@@ -4,8 +4,8 @@ import { NotFoundError, ValidationError } from './errors';
 
 /**
  * Blocking is one of the safety tools the App Store requires for apps with user content.
- * When A blocks B: their friendship and any pending request are removed, neither can send
- * the other a request, and they no longer appear in each other's search results.
+ * When A blocks B: follows and follow requests between them are removed either way, neither can
+ * follow the other, and they no longer appear in each other's search results.
  */
 
 /** IDs of users the given user blocked or was blocked by. */
@@ -40,13 +40,13 @@ export async function blockUser(blockerId: number, blockedId: number) {
     throw new NotFoundError('User not found');
   }
 
-  // Both writes succeed or neither does, so a block never leaves the friendship in place
+  // Both writes succeed or neither does, so a block never leaves a follow in place
   await prisma.$transaction([
-    prisma.friendship.deleteMany({
+    prisma.follow.deleteMany({
       where: {
         OR: [
-          { senderId: blockerId, receiverId: blockedId },
-          { senderId: blockedId, receiverId: blockerId },
+          { followerId: blockerId, followedId: blockedId },
+          { followerId: blockedId, followedId: blockerId },
         ],
       },
     }),
