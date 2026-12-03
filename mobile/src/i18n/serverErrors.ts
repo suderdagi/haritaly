@@ -37,6 +37,11 @@ const TURKISH: Record<string, string> = {
   'Follow this person to see their places': 'Yerlerini görmek için bu kişiyi takip et.',
   'You cannot block yourself': 'Kendini engelleyemezsin.',
 
+  // Shared city maps
+  'City is required': 'Şehri yaz.',
+  'You have no shared places in this city': 'Bu şehirdeki yerlerinin hepsi gizli; paylaşılacak bir yer yok.',
+  'Shared map not found': 'Bu harita zaten paylaşılmıyor.',
+
   // AI summaries
   'AI features are not configured on this server': 'Yapay zekâ özetleri şu anda kullanılamıyor.',
   'Could not generate an AI response right now, please try again': 'Özet şu anda oluşturulamadı, lütfen tekrar dene.',

@@ -115,6 +115,15 @@ export interface BlockedUser extends User {
   blockedAt: string;
 }
 
+/** One of your city maps with a link: anyone who has it can open the map as a web page, without the app */
+export interface SharedMap {
+  slug: string;
+  city: string;
+  /** The language of its page and link preview: the app's language when it was shared */
+  language: 'tr' | 'en';
+  url: string;
+}
+
 /** Must match REPORT_REASONS in the backend validators */
 export type ReportReason = 'INAPPROPRIATE' | 'SPAM' | 'OTHER';
 
