@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { placesAPI } from '@/src/api/places';
 import { getErrorMessage } from '@/src/api/client';
 import { getAppConfig } from '@/src/api/config';
+import { useAuth } from '@/src/store/auth';
 import { hasAiConsent, setAiConsent } from '@/src/utils/aiConsent';
 import { openWebPage } from '@/src/utils/openWebPage';
 import { PlaceSummary } from '@/src/types';
@@ -18,6 +19,7 @@ import { t } from '@/src/i18n';
  * The card is hidden when the server has no AI provider configured.
  */
 export function AISummaryCard({ placeId }: { placeId: number }) {
+  const { user } = useAuth();
   const [enabled, setEnabled] = useState(false);
   const [summary, setSummary] = useState<PlaceSummary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -45,7 +47,8 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
 
   // Nothing is sent to the AI provider until the user has agreed once
   const handlePress = async () => {
-    if (await hasAiConsent()) {
+    if (!user) return;
+    if (await hasAiConsent(user.id)) {
       load();
       return;
     }
@@ -55,7 +58,7 @@ export function AISummaryCard({ placeId }: { placeId: number }) {
       {
         text: t.ai.allow,
         onPress: async () => {
-          await setAiConsent(true);
+          await setAiConsent(user.id, true);
           load();
         },
       },

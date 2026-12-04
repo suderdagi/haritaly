@@ -31,7 +31,8 @@ function Point({ icon, children }: { icon: IconName; children: string }) {
 /** Everything Haritaly shares and with whom, in plain words, with the controls next to each part. */
 export default function PrivacyScreen() {
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  const userId = user?.id;
   const { status, requestLocation } = useUserLocation();
   const [visibility, setVisibility] = useState<Visibility>('followers');
   const [counts, setCounts] = useState<{ total: number; private: number } | null>(null);
@@ -49,7 +50,7 @@ export default function PrivacyScreen() {
         .then((places) => active && setCounts({ total: places.length, private: places.filter((p) => p.isPrivate).length }))
         .catch(() => {});
       getAppConfig().then((c) => active && setAiAvailable(c.aiSummary));
-      hasAiConsent().then((a) => active && setAiAllowed(a));
+      if (userId) hasAiConsent(userId).then((a) => active && setAiAllowed(a));
       usersAPI
         .getProfile()
         .then((profile) => active && setIsPublic(profile.isPublic ?? false))
@@ -57,7 +58,7 @@ export default function PrivacyScreen() {
       return () => {
         active = false;
       };
-    }, [])
+    }, [userId])
   );
 
   const privateNote = counts ? t.privacy.privateCount(counts.private, counts.total) : null;
@@ -169,7 +170,7 @@ export default function PrivacyScreen() {
             switchValue={aiAllowed}
             onSwitchChange={async (allowed) => {
               setAiAllowed(allowed);
-              await setAiConsent(allowed);
+              if (userId) await setAiConsent(userId, allowed);
             }}
           />
         ) : null}
