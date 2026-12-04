@@ -91,11 +91,21 @@ export const shareTexts = {
 
 export type ShareTexts = (typeof shareTexts)['en'];
 
-/** "Cihangir" from "Firuzağa, Cihangir": the last part of an address, unless it only repeats the city. */
+/** A name as people read it: case, accents and every kind of i ignored, so "Istanbul" is "İstanbul". */
+const fold = (name: string) =>
+  name.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+
+/**
+ * "Cihangir" from "Firuzağa, Cihangir": the last part of an address. Addresses from the phone's geocoder
+ * can end with the city ("Moda Cd. 12, Kadıköy, İstanbul"); then the district is the part before it.
+ * With only a street or a name before the city, there is no district to show.
+ */
 export function districtOf(address: string | null, city: string): string | null {
-  const last = address?.split(',').map((part) => part.trim()).filter(Boolean).pop();
-  if (!last || last.toLocaleLowerCase('tr') === city.toLocaleLowerCase('tr')) return null;
-  return last;
+  const parts = address?.split(',').map((part) => part.trim()).filter(Boolean) ?? [];
+  const last = parts.pop();
+  if (!last) return null;
+  if (fold(last) !== fold(city)) return last;
+  return parts.length >= 2 ? parts[parts.length - 1] : null;
 }
 
 /** A link that opens the place in Apple Maps on Apple devices and in Google Maps everywhere else. */
