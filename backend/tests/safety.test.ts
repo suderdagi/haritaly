@@ -127,6 +127,10 @@ describe('account deletion', () => {
       request('/api/auth/login', { method: 'POST', body: { email: 'sude@test.com', password: 'password123' } })
     );
     expect(loginRes.status).toBe(401);
+
+    // A phone still signed in to the account is sent back to the login screen
+    const profileRes = await profile.GET(request('/api/users/profile', { token: sude.token }));
+    expect(profileRes.status).toBe(401);
   });
 });
 

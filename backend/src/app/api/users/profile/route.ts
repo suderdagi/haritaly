@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
-import { NotFoundError } from '@/src/lib/errors';
+import { AuthenticationError } from '@/src/lib/errors';
 import { DeleteAccountSchema, UpdateProfileSchema } from '@/src/lib/validators';
 import { publicUserSelect } from '@/src/lib/selects';
 import { deleteAccount } from '@/src/lib/account';
@@ -18,8 +18,10 @@ export async function GET(req: NextRequest) {
     const { id: userId } = requireAuth(req);
     const user = await db.user.findUnique({ where: { id: userId }, select: profileSelect });
 
+    // The account was deleted, for example on another phone: the sign-in it gave this one is over too,
+    // and a 401 sends the app back to the login screen
     if (!user) {
-      throw new NotFoundError('User not found');
+      throw new AuthenticationError('Invalid or expired token');
     }
 
     return ok(user);
