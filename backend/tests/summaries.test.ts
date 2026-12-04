@@ -4,8 +4,15 @@ import { completeJson, LLMResponseError, LLMUnavailableError } from '@/src/lib/l
 
 describe('place name matching', () => {
   it('ignores case, Turkish characters and punctuation', () => {
-    expect(normalizeName('Kahve Dünyası!')).toBe('kahve dunyası');
+    expect(normalizeName('Kahve Dünyası!')).toBe('kahve dunyasi');
     expect(namesMatch('KAHVE DÜNYASI', 'kahve dünyası')).toBe(true);
+  });
+
+  it('treats every kind of i alike, as the app does', () => {
+    // In Turkish, "I" lowercases to the dotless "ı"; a name typed in capitals must still match
+    expect(namesMatch('PIZZA HUT', 'Pizza Hut')).toBe(true);
+    expect(namesMatch('IŞIK KAFE', 'Işık Kafe')).toBe(true);
+    expect(namesMatch('İSTİKLAL', 'istiklal')).toBe(true);
   });
 
   it('matches a branch name that contains the short name', () => {

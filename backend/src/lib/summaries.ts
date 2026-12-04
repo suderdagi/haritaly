@@ -19,10 +19,15 @@ const MAX_MENTIONS = 20;
 // Bump this when the prompt or output format changes, so old cached answers are not reused
 const PROMPT_VERSION = 2;
 
-/** Lowercase (Turkish-aware), drop accents and punctuation: "Kahve Dünyası!" -> "kahve dunyasi" */
+/**
+ * Lowercase, drop accents and punctuation: "Kahve Dünyası!" -> "kahve dunyasi". Every kind of i becomes
+ * a plain i, the way the app compares names, so "PIZZA" (lowercased in Turkish to "pızza") still matches
+ * "Pizza" and the summary covers the same entries the map groups into one spot.
+ */
 export function normalizeName(name: string): string {
   return name
     .toLocaleLowerCase('tr')
+    .replace(/ı/g, 'i')
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
