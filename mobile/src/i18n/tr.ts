@@ -485,6 +485,7 @@ export const tr: Strings = {
     whoSeesNewPlaces: 'Yeni yerleri kimler görür',
     followersSee: 'Takipçilerin paylaştığın bir yeri notların ve fotoğraflarınla birlikte görür.',
     privateStaysOff: 'Gizli bir yer takipçilerinin haritalarında, aramalarında ve favorilerinde görünmez.',
+    sharedMapsSee: 'Bir şehir haritanı bağlantıyla paylaşırsan, bağlantıyı alan herkes o şehirdeki yerlerini görür; gizli olanlar hariç.',
     changePerPlace: 'Bunu her yeri kaydederken ayrıca değiştirebilirsin.',
     privateCount: (privateCount, total) =>
       total === 0

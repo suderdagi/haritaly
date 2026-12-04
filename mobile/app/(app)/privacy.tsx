@@ -137,6 +137,7 @@ export default function PrivacyScreen() {
         </View>
         <Point icon="people-outline">{t.privacy.followersSee}</Point>
         <Point icon="lock-closed-outline">{t.privacy.privateStaysOff}</Point>
+        <Point icon="link-outline">{t.privacy.sharedMapsSee}</Point>
         <AppText variant="footnote" tone="tertiary" style={styles.cardNote}>
           {t.privacy.changePerPlace}
           {privateNote ? ` ${privateNote}` : ''}

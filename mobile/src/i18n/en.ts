@@ -491,6 +491,7 @@ export const en = {
     whoSeesNewPlaces: 'Who sees new places',
     followersSee: 'Your followers see a shared place with your notes and photos.',
     privateStaysOff: 'A private place stays off your followers’ maps, searches and favorites.',
+    sharedMapsSee: 'If you share a city map as a link, anyone with the link sees that city’s places, except the private ones.',
     changePerPlace: 'You can change this for each place when you save it.',
     privateCount: (privateCount: number, total: number) =>
       total === 0
