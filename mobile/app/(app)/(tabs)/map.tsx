@@ -170,7 +170,9 @@ export default function MapScreen() {
 
   const visiblePlaces = useMemo(() => {
     const byId = new Map<number, Place>();
-    for (const place of [...allPlaces, ...foundPlaces]) byId.set(place.id, place);
+    // A place found by searching shows until the map loads its area; from then on the fresh copy wins,
+    // so an edit made since the search shows up
+    for (const place of [...foundPlaces, ...allPlaces]) byId.set(place.id, place);
     return [...byId.values()].filter((p) => {
       const mine = p.userId === user?.id;
       if (owner === 'mine' && !mine) return false;
@@ -211,8 +213,20 @@ export default function MapScreen() {
     setSelectedPlaceId(null);
     setSnapshot(null);
     setDraft(null);
+    // Search results have done their job; the places loaded for the area take over
+    setFoundPlaces([]);
     sheetRef.current?.snapToIndex(0);
   }, []);
+
+  // A place of yours deleted elsewhere (from its page, say) leaves the map and the sheet, instead of staying
+  // on as a copy kept from a search or from the moment it was selected
+  useEffect(() => {
+    if (!loadedOnce) return;
+    const kept = new Set(myPlaces.map((p) => p.id));
+    const deleted = (p: Place) => p.userId === user?.id && !kept.has(p.id);
+    setFoundPlaces((prev) => (prev.some(deleted) ? prev.filter((p) => !deleted(p)) : prev));
+    if (snapshot && deleted(snapshot.primary)) clearSelection();
+  }, [myPlaces, loadedOnce, user?.id, snapshot, clearSelection]);
 
   const handleMapPress = (event: MapPressEvent) => {
     // On iOS a marker tap also reaches the map; only taps on empty map clear the selection
