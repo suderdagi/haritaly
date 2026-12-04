@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setUnauthorizedHandler, TOKEN_KEY } from '@/src/api/client';
+import { usersAPI } from '@/src/api/users';
 import { User } from '@/src/types';
 
 const USER_KEY = 'userData';
@@ -51,13 +52,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const stored: User = JSON.parse(userData);
         setUserToken(token);
         setUser(stored);
+
+        // The name or bio may have changed on another phone. An account deleted there answers 401,
+        // which signs this phone out too (see the handler below).
+        usersAPI
+          .getProfile()
+          .then(async (fresh) => {
+            // Unless the user signed out or switched accounts in the meantime
+            if ((await AsyncStorage.getItem(TOKEN_KEY)) === token) await updateUser({ ...stored, ...fresh });
+          })
+          .catch(() => undefined);
       } catch {
         // Nothing usable was stored: start signed out
       } finally {
         setIsLoading(false);
       }
     })();
-  }, []);
+  }, [updateUser]);
 
   // An expired token anywhere in the app sends the user back to login
   useEffect(() => {
