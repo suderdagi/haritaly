@@ -39,7 +39,8 @@ type List = 'following' | 'followers';
  */
 export default function PeopleScreen() {
   const router = useRouter();
-  const { list: listParam } = useLocalSearchParams<{ list?: string }>();
+  // `at` changes on every tap, so the same list opens again after switching to the other one here
+  const { list: listParam, at } = useLocalSearchParams<{ list?: string; at?: string }>();
   const { scrollY, onScroll } = useScrollTitle();
   const [lists, setLists] = useState<FollowLists>(NOBODY);
   const [list, setList] = useState<List>('following');
@@ -54,7 +55,7 @@ export default function PeopleScreen() {
   // Tapping the follower or following count on the profile opens that list
   useEffect(() => {
     if (listParam === 'following' || listParam === 'followers') setList(listParam);
-  }, [listParam]);
+  }, [listParam, at]);
 
   const load = useCallback(async () => {
     try {

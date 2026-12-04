@@ -133,13 +133,13 @@ export default function ProfileScreen() {
           <Stat
             value={stats.followers}
             label={t.profile.statFollowers}
-            onPress={() => router.navigate({ pathname: '/people', params: { list: 'followers' } })}
+            onPress={() => router.navigate({ pathname: '/people', params: { list: 'followers', at: String(Date.now()) } })}
           />
           <View style={styles.statDivider} />
           <Stat
             value={stats.following}
             label={t.profile.statFollowing}
-            onPress={() => router.navigate({ pathname: '/people', params: { list: 'following' } })}
+            onPress={() => router.navigate({ pathname: '/people', params: { list: 'following', at: String(Date.now()) } })}
           />
           <View style={styles.statDivider} />
           <Stat value={stats.favorites} label={t.profile.statFavorites} onPress={() => router.navigate('/favorites')} />
