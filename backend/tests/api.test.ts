@@ -82,6 +82,16 @@ describe('auth', () => {
     expect(res.status).toBe(401);
   });
 
+  it('answers a sign-up sent twice at once with one account and a conflict', async () => {
+    const body = { email: 'twice@test.com', password: 'password123' };
+    const responses = await Promise.all([
+      register.POST(request('/api/auth/register', { method: 'POST', body })),
+      register.POST(request('/api/auth/register', { method: 'POST', body })),
+    ]);
+    expect(responses.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(await db.user.count({ where: { email: 'twice@test.com' } })).toBe(1);
+  });
+
   it('does not allow registering the same email twice', async () => {
     const res = await register.POST(
       request('/api/auth/register', { method: 'POST', body: { email: 'SUDE@test.com', password: 'password123' } })

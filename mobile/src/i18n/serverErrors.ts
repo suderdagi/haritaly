@@ -49,6 +49,7 @@ const TURKISH: Record<string, string> = {
   // General
   'Access denied': 'Bunu yapmaya iznin yok.',
   'Resource not found': 'Aradığın şey bulunamadı.',
+  'This already exists': 'Bu zaten var.',
   'Internal server error': 'Sunucuda bir sorun oluştu. Biraz sonra tekrar dene.',
 };
 

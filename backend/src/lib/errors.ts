@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 
 export class AppError extends Error {
@@ -56,6 +57,14 @@ export function handleError(error: unknown): { statusCode: number; message: stri
 
   if (error instanceof SyntaxError) {
     return { statusCode: 400, message: 'Invalid JSON body' };
+  }
+
+  // Two requests racing each other: answer as the slower one would have been answered a moment later
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    // A unique row the other request created first
+    if (error.code === 'P2002') return { statusCode: 409, message: 'This already exists' };
+    // A row the other request deleted first
+    if (error.code === 'P2025') return { statusCode: 404, message: 'Resource not found' };
   }
 
   // Never leak internal error details (DB errors, stack traces) to the client
