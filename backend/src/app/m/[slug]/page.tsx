@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -15,6 +16,9 @@ type Props = {
 // Built on every visit: a new place shows up right away, a deleted or hidden one disappears
 export const dynamic = 'force-dynamic';
 
+// The link preview and the page need the same map: one database read per visit serves both
+const loadMap = cache(getPublicMap);
+
 // The drawing's proportions; markers keep `pad` from its edges and `gap` from each other
 const MAP = { width: 400, height: 300, pad: 34, gap: 40 };
 
@@ -23,7 +27,7 @@ const fullName = (map: PublicMap) => [map.owner.firstName, map.owner.lastName].f
 
 /** The link preview: in the sharer's language, since the app that fetches it sends none of its own. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const map = await getPublicMap((await params).slug);
+  const map = await loadMap((await params).slug);
   if (!map) return { robots: { index: false, follow: false } };
 
   const t = shareTexts[map.language];
@@ -61,7 +65,7 @@ function DrinkIcon() {
 /** A city map someone shared: their places in one city, drawn and listed, readable without the app. */
 export default async function SharedMapPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const map = await getPublicMap(slug);
+  const map = await loadMap(slug);
   if (!map) notFound();
 
   const { lang } = await searchParams;
