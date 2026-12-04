@@ -23,7 +23,7 @@ The repository has two parts:
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
 - See the places of people you follow in the area shown on the map; panning loads the places saved there
 - Add your own places or theirs to favorites
-- **AI summary:** one tap summarizes what you and the people you follow saved about a place (notes, favorite food and drinks) with an LLM, after the user agrees to share the notes with OpenAI
+- **AI summary:** one tap summarizes what you and the people you follow saved about a place (notes, favorite food and drinks) with an LLM, after the user agrees to share the notes with OpenAI (an answer belongs to one account: anyone else signing in on the phone is asked again)
 - Places are only visible to you and your followers, unless you share a city map as a link, and private places only to you
 - **Privacy & visibility:** one screen explains location access, sets who sees new places by default, makes the account public or private, and links to blocked people, the policies and account deletion. Location is explained before iOS asks, used only while the app is open, and never shown to anyone
 - **Safety:** report a place or note and block its author from the map sheet or the place page, or block someone from their profile or when declining their request (blocking ends follows both ways, stops new ones and hides each other from search); manage blocked users
@@ -127,7 +127,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | GET / POST | `/api/places` | My places / save a place (`isPrivate: true` keeps it to yourself) |
 | GET / PUT / DELETE | `/api/places/:id` | Place details / edit / delete |
 | GET | `/api/places/nearby?lat=&lng=&radius=` | Places nearby from people you follow |
-| GET | `/api/places/search?q=` | Search my places and those of people I follow |
+| GET | `/api/places/search?q=` | Search my places and those of people I follow: names, addresses, cities, favorite dishes and drinks |
 | GET / POST | `/api/places/:id/photos` | List / upload photos |
 | GET | `/api/places/:id/summary` | AI summary of your entries and those of people you follow for this place |
 | POST / DELETE | `/api/places/:id/favorite` | Add / remove favorite |
