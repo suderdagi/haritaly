@@ -46,10 +46,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (async () => {
       try {
         const [[, token], [, userData]] = await AsyncStorage.multiGet([TOKEN_KEY, USER_KEY]);
-        if (token && userData) {
-          setUserToken(token);
-          setUser(JSON.parse(userData));
-        }
+        if (!token || !userData) return;
+        // Read before anything is set, so damaged data leaves the app signed out rather than half signed in
+        const stored: User = JSON.parse(userData);
+        setUserToken(token);
+        setUser(stored);
+      } catch {
+        // Nothing usable was stored: start signed out
       } finally {
         setIsLoading(false);
       }
