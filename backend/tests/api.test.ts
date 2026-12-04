@@ -331,6 +331,19 @@ describe('city maps', () => {
     expect((await byDrink.json()).data.map((p: { name: string }) => p.name)).toEqual(['Kahve Durağı']);
   });
 
+  it('clears optional details sent as null when a place is edited', async () => {
+    const saved = await save({ name: 'Notlu Yer', latitude: 41.01, longitude: 29.0, notes: 'Çok güzel', favoriteFood: 'Simit' });
+
+    const res = await place.PUT(
+      request(`/api/places/${saved.id}`, { method: 'PUT', token: ali.token, body: { notes: null, favoriteFood: null } }),
+      params(saved.id)
+    );
+    const json = await res.json();
+    expect(res.status).toBe(200);
+    expect(json.data.notes).toBeNull();
+    expect(json.data.favoriteFood).toBeNull();
+  });
+
   it('lets the owner fill in the city of an older place', async () => {
     const older = await save({ name: 'Old Favorite', latitude: 41.0, longitude: 29.0 });
     expect(older.city).toBeNull();

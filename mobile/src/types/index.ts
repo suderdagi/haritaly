@@ -66,17 +66,18 @@ export type PlaceSummary =
       mustTry: string[];
     };
 
+/** A place to save. When editing, null clears a detail and a missing one keeps what was saved. */
 export type PlaceInput = {
   name: string;
   latitude: number;
   longitude: number;
-  description?: string;
-  category?: string;
-  address?: string;
+  description?: string | null;
+  category?: string | null;
+  address?: string | null;
   city?: string;
-  notes?: string;
-  favoriteFood?: string;
-  favoriteDrink?: string;
+  notes?: string | null;
+  favoriteFood?: string | null;
+  favoriteDrink?: string | null;
   isPrivate?: boolean;
 };
 

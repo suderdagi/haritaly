@@ -28,7 +28,7 @@ import { PendingLocation, takePendingLocation } from '@/src/lib/pendingLocation'
 import { getDefaultVisibility } from '@/src/lib/preferences';
 import { preparePhoto } from '@/src/utils/preparePhoto';
 import { chooseOption } from '@/src/utils/chooseOption';
-import { Photo, Place } from '@/src/types';
+import { Photo, Place, PlaceInput } from '@/src/types';
 import { AppText, Button, Chip, PressableScale, Segmented, TextField } from '@/src/components/ui';
 import { LocationPreview } from '@/src/components/place/LocationPreview';
 import { t } from '@/src/i18n';
@@ -241,15 +241,16 @@ export default function AddPlaceScreen() {
       return;
     }
 
-    const details = {
+    // An emptied field goes as null, which clears it when editing; left out, the server would keep the old text
+    const details: PlaceInput = {
       name,
-      category: form.category || undefined,
-      address: form.address.trim() || undefined,
+      category: form.category || null,
+      address: form.address.trim() || null,
       // Normally known since the point was chosen; a place saved before cities existed gets one now
       city: (city.current ?? (await lookUpLocation(location)).city) || undefined,
-      favoriteFood: form.favoriteFood.trim() || undefined,
-      favoriteDrink: form.favoriteDrink.trim() || undefined,
-      notes: form.notes.trim() || undefined,
+      favoriteFood: form.favoriteFood.trim() || null,
+      favoriteDrink: form.favoriteDrink.trim() || null,
+      notes: form.notes.trim() || null,
       isPrivate: form.isPrivate,
       latitude: location.latitude,
       longitude: location.longitude,
