@@ -6,7 +6,8 @@ import { getFollowingIds } from '@/src/lib/follows';
 import { placeInclude, visibleToViewer } from '@/src/lib/places';
 import { fail, ok, requireAuth } from '@/src/lib/http';
 
-// GET /api/places/search?q=kahve — searches the user's places and those of the people they follow
+// GET /api/places/search?q=kahve — searches the user's places and those of the people they follow: names,
+// addresses, cities and the favorite dishes and drinks saved with them
 export async function GET(req: NextRequest) {
   try {
     const { id: userId } = requireAuth(req);
@@ -25,7 +26,9 @@ export async function GET(req: NextRequest) {
             OR: [
               { name: { contains: q, mode: 'insensitive' } },
               { address: { contains: q, mode: 'insensitive' } },
+              { city: { contains: q, mode: 'insensitive' } },
               { favoriteFood: { contains: q, mode: 'insensitive' } },
+              { favoriteDrink: { contains: q, mode: 'insensitive' } },
             ],
           },
         ],

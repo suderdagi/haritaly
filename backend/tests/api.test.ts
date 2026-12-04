@@ -311,6 +311,16 @@ describe('city maps', () => {
     expect((await res.json()).data).toHaveLength(2);
   });
 
+  it('finds places by their city and by a favorite drink', async () => {
+    await save({ name: 'Kahve Durağı', latitude: 39.92, longitude: 32.85, city: 'Ankara', favoriteDrink: 'Filtre kahve' });
+
+    const byCity = await search.GET(request(`/api/places/search?q=${encodeURIComponent('Ankara')}`, { token: ali.token }));
+    expect((await byCity.json()).data.map((p: { name: string }) => p.name)).toContain('Kahve Durağı');
+
+    const byDrink = await search.GET(request('/api/places/search?q=filtre', { token: ali.token }));
+    expect((await byDrink.json()).data.map((p: { name: string }) => p.name)).toEqual(['Kahve Durağı']);
+  });
+
   it('lets the owner fill in the city of an older place', async () => {
     const older = await save({ name: 'Old Favorite', latitude: 41.0, longitude: 29.0 });
     expect(older.city).toBeNull();
