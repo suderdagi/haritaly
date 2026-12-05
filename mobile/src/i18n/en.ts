@@ -458,7 +458,10 @@ export const en = {
     initialsNote: 'Your initials are your picture',
     bio: 'Bio',
     bioPlaceholder: 'A line about you',
-    emailFixed: 'Your email can’t be changed.',
+    emailFixed: 'Your email can’t be changed. Only you see it.',
+    username: 'Username',
+    usernameHint: 'People find you by it. Your email stays private.',
+    usernameRules: '3–20 letters, numbers, dots or underscores',
   },
 
   blocked: {

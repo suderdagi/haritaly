@@ -3,7 +3,7 @@ import { BlockedUser, Place, Profile, User } from '@/src/types';
 
 export const usersAPI = {
   getProfile: () => api.get<User>('/users/profile'),
-  updateProfile: (data: { firstName?: string; lastName?: string; bio?: string; isPublic?: boolean }) =>
+  updateProfile: (data: { username?: string; firstName?: string; lastName?: string; bio?: string; isPublic?: boolean }) =>
     api.put<User>('/users/profile', data),
 
   /** Permanently deletes the account. The password is checked again on the server. */

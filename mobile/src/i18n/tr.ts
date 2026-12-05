@@ -453,7 +453,10 @@ export const tr: Strings = {
     initialsNote: 'Baş harflerin profil resmin olur',
     bio: 'Biyografi',
     bioPlaceholder: 'Kendini anlatan bir cümle',
-    emailFixed: 'E-posta adresin değiştirilemez.',
+    emailFixed: 'E-posta adresin değiştirilemez. Onu yalnızca sen görürsün.',
+    username: 'Kullanıcı adı',
+    usernameHint: 'Seni bununla bulurlar. E-posta adresin gizli kalır.',
+    usernameRules: '3–20 harf, rakam, nokta ya da alt çizgi',
   },
 
   blocked: {
