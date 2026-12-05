@@ -11,11 +11,12 @@ The repository has two parts:
 
 ## Features
 
-- Sign up and log in with email and password (bcrypt + JWT)
+- Sign up and log in with email and password (bcrypt + JWT); repeated wrong passwords lock sign-in for 15 minutes
 - Save a place where you are, where you dropped a pin, or anywhere you find with the location picker (address search or moving a pin), with category, favorite food/drink, notes and photos
 - Share a place with your followers or keep it private, visible only to you
 - Edit or delete your own places
-- **Following:** find people by name or email and follow them to see the places they share. Following is one-way and every account starts private, so a follow waits for approval unless the account is public; approve or decline requests, follow someone back and remove followers. Profiles show places, followers and follows, and stay locked until you follow
+- **Usernames:** everyone has a @username, made from their name at sign-up and changeable in Edit Profile. Other people see names and usernames only; email addresses are never sent to them
+- **Following:** find people by name, @username or full email address and follow them to see the places they share. Following is one-way and every account starts private, so a follow waits for approval unless the account is public; approve or decline requests, follow someone back and remove followers. Profiles show places, followers and follows, and stay locked until you follow
 - **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from those of people you follow (lavender edge with their avatar) and show the category; a place saved by several people becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Following switch, category filters, and a floating sheet with the places around you
 - **Feed:** the places the people you follow saved lately, newest first. Someone's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
 - **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
@@ -117,9 +118,9 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/api/auth/register` | Create an account |
-| POST | `/api/auth/login` | Log in, returns a JWT |
-| GET / PUT / DELETE | `/api/users/profile` | Current user's profile with place, follower and follow counts / edit (`isPublic: true` lets anyone follow without asking) / delete the account (`{ password }`) |
-| GET | `/api/users/search?q=` | Find people to follow, with how you and they follow each other |
+| POST | `/api/auth/login` | Log in, returns a JWT; 429 after 10 wrong passwords for an email (or 50 from one address) in 15 minutes |
+| GET / PUT / DELETE | `/api/users/profile` | Current user's profile with place, follower and follow counts / edit (`username` must be free; `isPublic: true` lets anyone follow without asking) / delete the account (`{ password }`) |
+| GET | `/api/users/search?q=` | Find people to follow by name, @username or full email address, with how you and they follow each other |
 | GET | `/api/users/:id` | Someone's profile: shared places, followers and follows, and how you follow each other |
 | GET | `/api/users/:id/places?city=` | The shared places of someone you follow (all of them for yourself), optionally only those in one city |
 | POST / DELETE | `/api/users/:id/block` | Block / unblock a user |
