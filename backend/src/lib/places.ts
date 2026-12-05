@@ -13,6 +13,9 @@ export function visibleToViewer(viewerId: number, followingIds: number[]) {
 export const placeInclude = {
   photos: true,
   user: { select: publicUserSelect },
+  // How often the owner went back, and the latest time: enough for "Been 3 times · last Dec 5"
+  _count: { select: { visits: true } },
+  visits: { select: { visitedAt: true }, orderBy: { visitedAt: 'desc' }, take: 1 },
 } as const;
 
 /** A place is visible to its owner and to the owner's followers. */

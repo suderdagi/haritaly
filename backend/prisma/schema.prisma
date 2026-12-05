@@ -20,6 +20,18 @@ model LoginAttempt {
   @@map("LoginAttempt")
 }
 
+// The owner went back to a place they saved: "Yine gittim". Saving it counts as the first visit.
+model Visit {
+  id        Int      @id @default(autoincrement())
+  placeId   Int
+  visitedAt DateTime @default(now())
+
+  place     Place    @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@index([placeId, visitedAt])
+  @@map("Visit")
+}
+
 model User {
   id                    Int             @id @default(autoincrement())
   email                 String          @unique
@@ -153,6 +165,7 @@ model Place {
   photos         Photo[]
   favorites      Favorite[]
   reports        Report[]
+  visits         Visit[]
 
   // A person's places newest first: their profile, and the feed of the people someone follows
   @@index([userId, createdAt])
