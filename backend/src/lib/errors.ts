@@ -39,6 +39,13 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class TooManyRequestsError extends AppError {
+  constructor(message: string) {
+    super(429, message);
+    this.name = 'TooManyRequestsError';
+  }
+}
+
 export class ConflictError extends AppError {
   constructor(message: string) {
     super(409, message);

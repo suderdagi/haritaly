@@ -8,6 +8,18 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// A failed sign-in, kept for a day to slow down password guessing: by the email tried, and by the address it came from
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  // "email:sude@example.com" or "ip:203.0.113.7"
+  key       String   @db.VarChar(320)
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@index([createdAt])
+  @@map("LoginAttempt")
+}
+
 model User {
   id                    Int             @id @default(autoincrement())
   email                 String          @unique

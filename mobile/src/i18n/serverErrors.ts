@@ -50,6 +50,7 @@ const TURKISH: Record<string, string> = {
   'Access denied': 'Bunu yapmaya iznin yok.',
   'Resource not found': 'Aradığın şey bulunamadı.',
   'This already exists': 'Bu zaten var.',
+  'Too many sign-in attempts. Try again in 15 minutes.': 'Çok fazla hatalı deneme oldu. 15 dakika sonra tekrar dene.',
   'Internal server error': 'Sunucuda bir sorun oluştu. Biraz sonra tekrar dene.',
 };
 
