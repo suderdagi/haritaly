@@ -261,8 +261,9 @@ export const tr: Strings = {
   },
 
   visits: {
-    mine: (times) => (times === 1 ? 'Buraya bir kez gittin' : `Buraya ${times} kez gittin`),
-    theirs: (name, times) => `${name} buraya ${times} kez gitti`,
+    prompt: 'Tekrar gittin mi?',
+    mine: (times) => `Buraya ${times} kez gittin`,
+    theirs: (times) => `Buraya ${times} kez gitti`,
     last: (day) => `Son gidiş: ${day}`,
     today: 'bugün',
     yesterday: 'dün',

@@ -19,11 +19,14 @@ export function RecommendationCard({
   isMine,
   onPressPerson,
   size = 'large',
+  footer,
 }: {
   place: Place;
   isMine: boolean;
   onPressPerson?: () => void;
   size?: 'large' | 'compact';
+  /** Below a hairline at the bottom of the card, such as how often they went back */
+  footer?: React.ReactNode;
 }) {
   const large = size === 'large';
   const person = place.user;
@@ -67,6 +70,7 @@ export function RecommendationCard({
       ) : null}
 
       <PickChips place={place} onTint style={styles.picks} />
+      {footer ? <View style={styles.footer}>{footer}</View> : null}
     </View>
   );
 }
@@ -105,5 +109,11 @@ const styles = StyleSheet.create({
   },
   picks: {
     marginTop: space.sm,
+  },
+  footer: {
+    marginTop: space.md,
+    paddingTop: space.sm + 2,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(41, 45, 43, 0.12)',
   },
 });

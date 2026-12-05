@@ -264,8 +264,9 @@ export const en = {
   },
 
   visits: {
-    mine: (times: number) => (times === 1 ? 'You’ve been here once' : `You’ve been here ${times} times`),
-    theirs: (name: string, times: number) => `${name} has been here ${times} times`,
+    prompt: 'Been back?',
+    mine: (times: number) => `You’ve been here ${times} times`,
+    theirs: (times: number) => `Been here ${times} times`,
     last: (day: string) => `Last time: ${day}`,
     today: 'today',
     yesterday: 'yesterday',
