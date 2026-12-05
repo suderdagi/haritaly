@@ -94,6 +94,7 @@ export default function EditProfileScreen() {
         </View>
         <TextField
           label={t.editProfile.username}
+          icon="at"
           value={username}
           // No spaces or capitals in a username: typed ones are taken out right away
           onChangeText={(text) => setUsername(text.replace(/\s/g, '').toLowerCase())}
