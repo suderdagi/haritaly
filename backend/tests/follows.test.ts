@@ -271,3 +271,42 @@ describe('usernames', () => {
     expect((await res.json()).error).toBe('This username is taken');
   });
 });
+
+describe('email addresses', () => {
+  const search = async (viewer: TestUser, q: string) => {
+    const res = await userSearch.GET(request(`/api/users/search?q=${encodeURIComponent(q)}`, { token: viewer.token }));
+    return (await res.json()).data as { id: number; firstName: string; email?: string }[];
+  };
+
+  it('find their owner only when typed in full', async () => {
+    expect((await search(sude, 'ALI@test.com')).map((p) => p.firstName)).toEqual(['Ali']);
+    // Part of an address finds nobody, so addresses can't be collected by searching
+    expect(await search(sude, 'test.com')).toEqual([]);
+    expect(await search(sude, '@test')).toEqual([]);
+  });
+
+  it('are never shown to other people', async () => {
+    await askToFollow(sude, ali);
+    await approve(ali, sude);
+
+    const found = await search(sude, 'ali');
+    const res = await userPlaces.GET(request(`/api/users/${ali.id}/places`, { token: sude.token }), params(ali.id));
+    const placeOwner = (await res.json()).data[0].user;
+    const profileRes = await userProfile.GET(request(`/api/users/${ali.id}`, { token: sude.token }), params(ali.id));
+    const people = [...found, placeOwner, (await profileRes.json()).data, ...Object.values(await lists(ali)).flat()];
+
+    expect(people.length).toBeGreaterThan(3);
+    expect(people.every((person) => person.email === undefined)).toBe(true);
+
+    // Your own account still has yours
+    const own = await profile.GET(request('/api/users/profile', { token: sude.token }));
+    expect((await own.json()).data.email).toBe('sude@test.com');
+  });
+
+  it('give way to usernames and full names in search', async () => {
+    await profile.PUT(request('/api/users/profile', { method: 'PUT', token: ali.token, body: { lastName: 'Kaya', username: 'kayali' } }));
+    expect((await search(sude, '@kay')).map((p) => p.firstName)).toEqual(['Ali']);
+    expect((await search(sude, 'ali kay')).map((p) => p.firstName)).toEqual(['Ali']);
+    expect(await search(sude, 'ali yılmaz')).toEqual([]);
+  });
+});

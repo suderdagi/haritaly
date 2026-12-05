@@ -1,7 +1,9 @@
-/** Public user fields. Never include `password` in API responses. */
+/**
+ * What other people see of a user. Never `password`, and never `email`: people know each other by name and
+ * username, and an email address is only for signing in.
+ */
 export const publicUserSelect = {
   id: true,
-  email: true,
   username: true,
   firstName: true,
   lastName: true,
