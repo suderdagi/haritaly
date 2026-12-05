@@ -7,6 +7,6 @@ export const site = {
   /** Set APP_STORE_URL once the app is live: shared maps then link to the App Store instead of this site. */
   appStoreUrl: process.env.APP_STORE_URL || null,
   /** Update this date whenever the privacy policy or the terms change. */
-  legalUpdatedAt: '4 December 2026',
-  legalUpdatedAtTr: '4 Aralık 2026',
+  legalUpdatedAt: '5 December 2026',
+  legalUpdatedAtTr: '5 Aralık 2026',
 };

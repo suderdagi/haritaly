@@ -17,7 +17,7 @@ export default function SupportPage() {
 
       <h3>How do I follow someone?</h3>
       <p>
-        Open the People tab, search for their name or email and tap Follow. Their places appear on your map and in your
+        Open the People tab, search for their name or username and tap Follow. Their places appear on your map and in your
         feed once they approve your request, or right away if their account is public.
       </p>
 
@@ -68,7 +68,7 @@ export default function SupportPage() {
             fotoğraflarınız ve takipleriniz kalıcı olarak silinir.
           </li>
           <li>
-            <strong>Takip:</strong> Kişiler sekmesinde ad veya e-postayla arayıp Takip et’e dokunun. İsteğiniz
+            <strong>Takip:</strong> Kişiler sekmesinde ad veya kullanıcı adıyla arayıp Takip et’e dokunun. İsteğiniz
             onaylandığında, hesap herkese açıksa hemen, o kişinin yerleri haritanızda ve akışınızda görünür. Yerlerinizi
             yalnızca takipçileriniz görür; hesabınız gizliyse her takipçiyi siz onaylarsınız.
           </li>

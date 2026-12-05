@@ -24,8 +24,13 @@ export default function PrivacyPage() {
         <h2>Data we collect</h2>
         <h3>Account</h3>
         <p>
-          Your email address, your password (we only store a one-way bcrypt hash, never the password itself), and the
-          first name, last name and bio you choose to add.
+          Your email address, your password (we only store a one-way bcrypt hash, never the password itself), your
+          username, and the first name, last name and bio you choose to add.
+        </p>
+        <h3>Failed sign-ins</h3>
+        <p>
+          When a sign-in fails, the email address that was tried and the network (IP) address it came from, kept for one
+          day to stop people from guessing passwords.
         </p>
         <h3>Places you save</h3>
         <p>
@@ -72,9 +77,9 @@ export default function PrivacyPage() {
             public, any signed-in user can follow you without asking. You can remove a follower at any time.
           </li>
           <li>
-            Other signed-in users can find you by name or email address so they can ask to follow you. Search results and
-            your profile show your name, email address and bio, how many places you share, and how many followers and
-            follows you have.
+            Other signed-in users can find you by name, by username, or by your email address if they type all of it, so
+            they can ask to follow you. Search results and your profile show your name, username and bio, how many places
+            you share, and how many followers and follows you have. Your email address is never shown to other users.
           </li>
           <li>
             Photos are stored under random, hard-to-guess links. In the app they are shown only to you and your
@@ -155,7 +160,11 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Hesap:</strong> e-posta adresiniz, şifreniz (şifrenin kendisini değil, yalnızca tek yönlü bcrypt
-            özetini saklarız) ve eklemeyi seçtiğiniz ad, soyad ve biyografi.
+            özetini saklarız), kullanıcı adınız ve eklemeyi seçtiğiniz ad, soyad ve biyografi.
+          </li>
+          <li>
+            <strong>Başarısız girişler:</strong> bir giriş denemesi başarısız olduğunda denenen e-posta adresi ve
+            denemenin geldiği ağ (IP) adresi; şifre tahminini önlemek için bir gün saklanır.
           </li>
           <li>
             <strong>Kaydettiğiniz yerler:</strong> ad, kategori, adres, notlar, favori yemek ve içecek, eklediğiniz
@@ -201,9 +210,10 @@ export default function PrivacyPage() {
             çıkarabilirsiniz.
           </li>
           <li>
-            Giriş yapmış diğer kullanıcılar sizi takip etmek isteyebilmek için ad veya e-posta adresinizle bulabilir.
-            Arama sonuçlarında ve profilinizde adınız, e-posta adresiniz, biyografiniz, paylaştığınız yer sayısı ve
-            takipçi ile takip sayılarınız görünür.
+            Giriş yapmış diğer kullanıcılar sizi takip etmek isteyebilmek için adınızla, kullanıcı adınızla ya da e-posta
+            adresinizin tamamını yazarak bulabilir. Arama sonuçlarında ve profilinizde adınız, kullanıcı adınız,
+            biyografiniz, paylaştığınız yer sayısı ve takipçi ile takip sayılarınız görünür. E-posta adresiniz diğer
+            kullanıcılara hiçbir zaman gösterilmez.
           </li>
           <li>
             Fotoğraflar rastgele, tahmin edilmesi zor bağlantılarla saklanır. Uygulamada yalnızca size ve
