@@ -141,7 +141,8 @@ export const type = {
   subheadMedium: { fontSize: 14, lineHeight: 19, fontWeight: '500' },
   footnote: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
-  overline: { fontSize: 11, lineHeight: 14, fontWeight: '600', letterSpacing: 0.9, textTransform: 'uppercase' },
+  // Small labels over a field or a short list, in sentence case like the rest of the interface
+  overline: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
 export type TypeVariant = keyof typeof type;
