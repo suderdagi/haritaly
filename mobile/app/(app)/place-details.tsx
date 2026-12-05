@@ -18,7 +18,7 @@ import { useLargeText } from '@/src/lib/textScale';
 import { chooseOption } from '@/src/utils/chooseOption';
 import { confirmBlock, reportPlace } from '@/src/utils/safety';
 import { displayName, Place } from '@/src/types';
-import { AppText, EmptyState, PressableScale, Tag } from '@/src/components/ui';
+import { AppText, EmptyState, PressableScale, SectionHeader, Tag } from '@/src/components/ui';
 import { PhotoCarousel } from '@/src/components/place/PhotoGallery';
 import { AISummaryCard } from '@/src/components/AISummaryCard/AISummaryCard';
 import { SpotMarker } from '@/src/components/map/Markers';
@@ -223,27 +223,17 @@ export default function PlaceDetailsScreen() {
         )}
 
         <View style={styles.body}>
-          {/* Title block */}
-          <View style={styles.kicker}>
-            <Ionicons name={categoryIcon(place.category)} size={13} color={colors.textSecondary} />
-            <AppText variant="overline" tone="secondary">
-              {[categoryLabel(place.category), district].filter(Boolean).join('  ·  ')}
-            </AppText>
-          </View>
-          <AppText variant="largeTitle" style={styles.title} accessibilityRole="header">
+          {/* The name, then what and where it is in one quiet line, as in Maps */}
+          <AppText variant="largeTitle" accessibilityRole="header">
             {place.name}
           </AppText>
-
-          {(distance || (isOwner && place.isPrivate)) && (
-            <View style={styles.metaRow}>
-              {distance && (
-                <AppText variant="subhead" tone="secondary">
-                  {t.common.away(distance)}
-                </AppText>
-              )}
-              {isOwner && place.isPrivate ? <Tag label={t.placeDetails.onlyYou} icon="lock-closed" /> : null}
-            </View>
-          )}
+          <View style={styles.metaRow}>
+            <Ionicons name={categoryIcon(place.category)} size={15} color={colors.textSecondary} />
+            <AppText variant="subhead" tone="secondary" style={styles.metaText}>
+              {[categoryLabel(place.category), district, distance && t.common.away(distance)].filter(Boolean).join(' · ')}
+            </AppText>
+            {isOwner && place.isPrivate ? <Tag label={t.placeDetails.onlyYou} icon="lock-closed" /> : null}
+          </View>
 
           {/* Who recommends it, in their words */}
           <View style={styles.recommendation}>
@@ -262,9 +252,7 @@ export default function PlaceDetailsScreen() {
 
           {/* Where it is */}
           <View style={styles.section}>
-            <AppText variant="overline" tone="secondary" style={styles.sectionTitle}>
-              {t.placeDetails.location}
-            </AppText>
+            <SectionHeader title={t.placeDetails.location} />
             <PressableScale onPress={() => openInMaps(place)} scaleTo={0.985} style={styles.locationCard} accessibilityRole="button">
               <View style={styles.locationIcon}>
                 <Ionicons name="location-outline" size={18} color={colors.text} />
@@ -361,26 +349,17 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
     backgroundColor: colors.background,
   },
-  kicker: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  title: {
-    marginTop: space.xs,
-  },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: space.xs,
-    marginTop: space.sm,
+    gap: 6,
+    marginTop: space.xs,
+  },
+  metaText: {
+    flexShrink: 1,
   },
   section: {
     marginTop: space.xxl,
-  },
-  sectionTitle: {
-    marginBottom: space.sm,
   },
   locationCard: {
     flexDirection: 'row',
