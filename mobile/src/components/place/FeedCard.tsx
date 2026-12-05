@@ -107,11 +107,11 @@ function FeedPlace({
 }) {
   // The city says where the place is in a feed that spans cities; without one, the district from the address
   const where = place.city || place.address?.split(',').map((s) => s.trim()).filter(Boolean).pop();
-  // Going back says the most about a place: "Been 3 times"
+  const meta = [place.category && categoryLabel(place.category), where].filter(Boolean).join(' · ');
+  // Going back says the most about a place, so it gets a line of its own in the color of people you follow
   const times = place.revisits && place.revisits.count > 0 ? t.feed.beenTimes(place.revisits.count + 1) : null;
-  const meta = [place.category && categoryLabel(place.category), where, times].filter(Boolean).join(' · ');
   const photos = place.photos ?? [];
-  const label = [place.name, meta, photos.length > 0 && t.feed.photoCount(photos.length), place.notes];
+  const label = [place.name, meta, times, photos.length > 0 && t.feed.photoCount(photos.length), place.notes];
 
   return (
     <PressableScale
@@ -153,6 +153,14 @@ function FeedPlace({
                 {meta}
               </AppText>
             ) : null}
+            {times ? (
+              <View style={styles.visits}>
+                <Ionicons name="repeat" size={13} color={colors.social} />
+                <AppText variant="footnote" tone="social">
+                  {times}
+                </AppText>
+              </View>
+            ) : null}
           </View>
           <FavoriteButton active={favorite} onPress={onToggleFavorite} size={40} />
         </View>
@@ -170,6 +178,12 @@ function FeedPlace({
 }
 
 const styles = StyleSheet.create({
+  visits: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 1,
+  },
   card: {
     borderRadius: radius.lg,
     borderCurve: 'continuous',
