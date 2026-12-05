@@ -11,7 +11,7 @@ import { t } from '@/src/i18n';
  * The App Store requires apps with user content to offer both.
  */
 
-export function confirmBlock(user: Pick<User, 'id' | 'firstName' | 'lastName' | 'email'>, onBlocked: () => void) {
+export function confirmBlock(user: Pick<User, 'id' | 'firstName' | 'lastName' | 'username'>, onBlocked: () => void) {
   Alert.alert(
     t.safety.blockTitle(displayName(user)),
     t.safety.blockMessage,

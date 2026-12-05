@@ -50,7 +50,7 @@ export function formatTimeAgo(iso?: string | null, now: Date = new Date()): stri
   });
 }
 
-export function firstName(user?: Pick<User, 'firstName' | 'email'> | null): string {
+export function firstName(user?: Pick<User, 'firstName' | 'username'> | null): string {
   if (!user) return t.common.someone;
-  return user.firstName?.trim() || user.email.split('@')[0];
+  return user.firstName?.trim() || user.username;
 }

@@ -183,6 +183,11 @@ export default function PersonScreen() {
           <AppText variant="title1" align="center" style={styles.name} accessibilityRole="header">
             {fullName}
           </AppText>
+          {person.firstName || person.lastName ? (
+            <AppText variant="subhead" tone="secondary" align="center">
+              @{person.username}
+            </AppText>
+          ) : null}
           {person.bio ? (
             <AppText variant="callout" tone="secondary" align="center" style={styles.bio}>
               {person.bio}

@@ -15,12 +15,11 @@ const TINTS = [
 ];
 
 /** The same person always gets the same color. */
-function tintFor(user: Pick<User, 'id' | 'email'>) {
-  const key = user.id ?? [...user.email].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
-  return TINTS[Math.abs(key) % TINTS.length];
+function tintFor(user: Pick<User, 'id'>) {
+  return TINTS[Math.abs(user.id) % TINTS.length];
 }
 
-type AvatarUser = Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'profilePicture'>;
+type AvatarUser = Pick<User, 'id' | 'username' | 'firstName' | 'lastName' | 'profilePicture'>;
 
 export interface AvatarProps {
   user: AvatarUser;
@@ -63,7 +62,7 @@ export function AvatarStack({ users, size = 24, max = 3 }: { users: AvatarUser[]
   return (
     <View style={styles.stack}>
       {shown.map((u, i) => (
-        <Avatar key={u.id ?? u.email} user={u} size={size} ring style={i > 0 && { marginLeft: -size * 0.32 }} />
+        <Avatar key={u.id} user={u} size={size} ring style={i > 0 && { marginLeft: -size * 0.32 }} />
       ))}
     </View>
   );

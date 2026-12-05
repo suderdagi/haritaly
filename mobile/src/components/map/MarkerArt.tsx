@@ -43,7 +43,7 @@ export function MarkerArt({
   icon: IconName;
   selected?: boolean;
   /** Whose pick it is, for the initials on a friend's marker. */
-  friend?: Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'profilePicture'> | null;
+  friend?: Pick<User, 'id' | 'username' | 'firstName' | 'lastName' | 'profilePicture'> | null;
   /** How many people saved this place. */
   people?: number;
   favorite?: boolean;

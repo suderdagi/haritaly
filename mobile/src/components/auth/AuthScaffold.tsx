@@ -10,7 +10,7 @@ import { MARKER_BOX, MarkerArt, MarkerKind, TIP_Y } from '../map/MarkerArt';
 // the status bar, its bottom fades into the page. Markers are placed in fractions of it, by their tips.
 const HERO_RATIO = 780 / 1179;
 const HERO_BLEED = 40 / 260;
-const FRIEND = { id: 2, email: 'friend@haritaly.app', firstName: 'Ada', lastName: 'Kaya', profilePicture: null };
+const FRIEND = { id: 2, username: 'adakaya', firstName: 'Ada', lastName: 'Kaya', profilePicture: null };
 
 const MARKERS: { x: number; y: number; kind: MarkerKind; icon: IconName; people?: number; friend?: typeof FRIEND }[] = [
   // The two ends of the dotted route in the illustration (see assets/source/login-hero.svg)

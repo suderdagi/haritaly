@@ -232,7 +232,7 @@ export default function PeopleScreen() {
                   <ListRow
                     key={person.id}
                     title={displayName(person)}
-                    subtitle={person.email}
+                    subtitle={`@${person.username}`}
                     subtitleLines={1}
                     leading={<Avatar user={person} size={AVATAR} />}
                     onPress={() => openProfile(person)}
@@ -325,7 +325,7 @@ export default function PeopleScreen() {
                     <ListRow
                       key={person.id}
                       title={displayName(person)}
-                      subtitle={person.email}
+                      subtitle={`@${person.username}`}
                       subtitleLines={1}
                       leading={<Avatar user={person} size={AVATAR} />}
                       onPress={() => openProfile(person)}

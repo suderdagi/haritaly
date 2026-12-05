@@ -111,7 +111,7 @@ export default function ProfileScreen() {
               {displayName(user)}
             </AppText>
             <AppText variant="subhead" tone="secondary" numberOfLines={1}>
-              {user.email}
+              @{user.username}
             </AppText>
           </View>
         </View>

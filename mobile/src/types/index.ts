@@ -2,7 +2,10 @@ import { toUpper } from '@/src/i18n';
 
 export interface User {
   id: number;
-  email: string;
+  /** How others find and see the person: "sudeerdagi" */
+  username: string;
+  /** Only on your own account: other people's email addresses are never sent */
+  email?: string;
   firstName: string | null;
   lastName: string | null;
   profilePicture?: string | null;
@@ -167,8 +170,10 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
-export const displayName = (user: Pick<User, 'firstName' | 'lastName' | 'email'>) =>
-  [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email;
+/** "Sude Erdağı", or "@sudeerdagi" for someone who gave no name */
+export const displayName = (user: Pick<User, 'firstName' | 'lastName' | 'username'>) =>
+  [user.firstName, user.lastName].filter(Boolean).join(' ') || `@${user.username ?? ''}`;
 
-export const initials = (user: Pick<User, 'firstName' | 'lastName' | 'email'>) =>
-  toUpper((user.firstName?.[0] ?? '') + (user.lastName?.[0] ?? '') || user.email[0]);
+// A profile saved on the phone before usernames existed has none until it is refreshed at launch
+export const initials = (user: Pick<User, 'firstName' | 'lastName' | 'username'>) =>
+  toUpper((user.firstName?.[0] ?? '') + (user.lastName?.[0] ?? '') || user.username?.[0] || '?');
