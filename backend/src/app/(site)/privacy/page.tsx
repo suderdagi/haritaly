@@ -35,7 +35,8 @@ export default function PrivacyPage() {
         <h3>Places you save</h3>
         <p>
           The name, category, address, notes, favorite food and drink, the photos you attach, the coordinates of the
-          place and the city it is in, which your phone works out from those coordinates.
+          place and the city it is in, which your phone works out from those coordinates. When you tap “I Went Again”,
+          the day you went back; whoever can see the place sees how often and when last.
         </p>
         <h3>Follows and safety</h3>
         <p>
@@ -168,7 +169,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Kaydettiğiniz yerler:</strong> ad, kategori, adres, notlar, favori yemek ve içecek, eklediğiniz
-            fotoğraflar, yerin koordinatları ve telefonunuzun bu koordinatlardan bulduğu şehir.
+            fotoğraflar, yerin koordinatları ve telefonunuzun bu koordinatlardan bulduğu şehir. “Yine gittim”e
+            dokunduğunuzda yere yeniden gittiğiniz gün; yeri görebilen herkes kaç kez ve en son ne zaman gittiğinizi görür.
           </li>
           <li>
             <strong>Takip ve güvenlik:</strong> kimleri takip ettiğiniz ve kimlerin sizi takip ettiği, takip istekleri,
