@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { USERNAME_PATTERN } from './usernames';
+import { isTimeZone } from './time-zones';
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
 
@@ -91,6 +92,13 @@ export const ShareMapSchema = z.object({
   city: z.string().trim().min(1, 'City is required').max(80),
   // The sharer's language: the page and its link preview are written in it
   language: z.enum(['tr', 'en']).default('en'),
+});
+
+// Year in review
+export const RecapQuerySchema = z.object({
+  year: z.coerce.number({ error: 'Invalid year' }).int('Invalid year').min(2000, 'Invalid year').max(2100, 'Invalid year'),
+  // The phone's time zone, so the year starts at the user's own midnight
+  timeZone: z.string().max(64).refine(isTimeZone, 'Unknown time zone').default('UTC'),
 });
 
 // Account
