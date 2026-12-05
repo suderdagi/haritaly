@@ -11,6 +11,8 @@ datasource db {
 model User {
   id                    Int             @id @default(autoincrement())
   email                 String          @unique
+  // How others find and see the account; the email address stays private
+  username              String          @unique @db.VarChar(20)
   password              String
   firstName             String?
   lastName              String?

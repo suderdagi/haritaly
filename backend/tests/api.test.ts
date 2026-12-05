@@ -92,6 +92,19 @@ describe('auth', () => {
     expect(await db.user.count({ where: { email: 'twice@test.com' } })).toBe(1);
   });
 
+  it('gives each new account a username made from its name', async () => {
+    const signUpAs = async (email: string, firstName?: string, lastName?: string) => {
+      const res = await register.POST(
+        request('/api/auth/register', { method: 'POST', body: { email, password: 'password123', firstName, lastName } })
+      );
+      return (await res.json()).data.user.username;
+    };
+    expect(await signUpAs('sude.e@test.com', 'Sude', 'Erdağı')).toBe('sudeerdagi');
+    expect(await signUpAs('other.sude@test.com', 'Sude', 'Erdağı')).toBe('sudeerdagi2');
+    // Without a name: the app's name, numbered after the accounts already using it
+    expect(await signUpAs('noname@test.com')).toMatch(/^haritaly\d*$/);
+  });
+
   it('does not allow registering the same email twice', async () => {
     const res = await register.POST(
       request('/api/auth/register', { method: 'POST', body: { email: 'SUDE@test.com', password: 'password123' } })

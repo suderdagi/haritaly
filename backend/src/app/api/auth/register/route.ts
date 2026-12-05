@@ -5,8 +5,15 @@ import { hashPassword } from '@/src/lib/auth';
 import { generateToken } from '@/src/lib/jwt';
 import { RegisterSchema } from '@/src/lib/validators';
 import { ConflictError } from '@/src/lib/errors';
-import { publicUserSelect } from '@/src/lib/selects';
+import { accountSelect } from '@/src/lib/selects';
+import { isUsernameTaken, nextFreeUsername, usernameFromName } from '@/src/lib/usernames';
 import { fail, ok } from '@/src/lib/http';
+
+/** The first username made from `base` that nobody has. */
+async function freeUsername(base: string): Promise<string> {
+  const taken = await db.user.findMany({ where: { username: { startsWith: base } }, select: { username: true } });
+  return nextFreeUsername(base, new Set(taken.map((user) => user.username)));
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,23 +24,28 @@ export async function POST(req: NextRequest) {
       throw new ConflictError('This email is already registered');
     }
 
-    const user = await db.user
-      .create({
-        data: {
-          email,
-          password: await hashPassword(password),
-          firstName: firstName || null,
-          lastName: lastName || null,
-        },
-        select: publicUserSelect,
-      })
-      .catch((error) => {
-        // A double tap sends the form twice: the first request has just created the account
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-          throw new ConflictError('This email is already registered');
-        }
-        throw error;
-      });
+    const data = {
+      email,
+      password: await hashPassword(password),
+      firstName: firstName || null,
+      lastName: lastName || null,
+    };
+    // A username made from the name, which the owner can change later. Someone signing up with the
+    // same name at the same moment can take it first; then the next free one is used.
+    const base = usernameFromName(firstName, lastName);
+    let user;
+    for (let attempt = 0; !user; attempt++) {
+      user = await db.user
+        .create({ data: { ...data, username: await freeUsername(base) }, select: accountSelect })
+        .catch((error) => {
+          if (isUsernameTaken(error) && attempt < 4) return undefined;
+          // A double tap sends the form twice: the first request has just created the account
+          if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+            throw new ConflictError('This email is already registered');
+          }
+          throw error;
+        });
+    }
 
     const token = generateToken({ id: user.id, email: user.email });
     return ok({ user, token }, 201);
