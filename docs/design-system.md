@@ -9,7 +9,7 @@ Everything below lives in code. Tokens are in [`mobile/src/theme/tokens.ts`](../
 1. **The map leads.** Apple's muted map style, no points of interest, and only the controls that are needed float over it.
 2. **One meaning per accent.** Most of the interface is neutral. Color appears only where it says something.
 3. **Native first.** Native navigation, sheets, action sheets, alerts and permission prompts. Custom components follow iOS proportions and continuous ("squircle") corners.
-4. **Quiet hierarchy.** Semibold headings rather than bold, generous spacing, and hairlines instead of heavy borders.
+4. **Quiet hierarchy.** Semibold headings rather than bold, generous spacing, and hairlines instead of heavy borders. Everything is in sentence case, section titles included; nothing is set in tracked capitals.
 5. **Honest UI.** No control is shown that does not work. Empty, loading and error states are designed like any other state.
 6. **Only good places.** There are no star ratings or bad reviews. Saving a place is the recommendation, and how many people saved it is the signal, shown where other apps show stars.
 
@@ -41,14 +41,14 @@ The font is the system font, which is SF Pro on iPhone. Large sizes are tracked 
 | `largeTitle` | 32 / 38 | 600 | Screen titles, place names |
 | `title1` | 26 / 32 | 600 | Profile names |
 | `title2` | 21 / 26 | 600 | Sheet titles |
-| `title3` | 18 / 23 | 600 | Section titles, empty states |
+| `title3` | 18 / 23 | 600 | Section titles (`SectionHeader`), empty states |
 | `headline` | 16 / 21 | 600 | Row titles, buttons |
 | `body` | 16 / 23 | 400 | Running text |
 | `callout` | 15 / 21 | 400 | Descriptions |
 | `subhead` | 14 / 19 | 400 | Metadata |
 | `footnote` | 13 / 18 | 400 | Hints and notes |
 | `caption` | 12 / 16 | 500 | Labels under icons |
-| `overline` | 11 / 14 | 600, uppercase, +0.9 | Section labels |
+| `overline` | 13 / 18 | 600 | Small labels over fields and short lists ("Location", "What to order"), in sentence case |
 
 All text goes through `AppText`, which takes a `variant` and a `tone`.
 
@@ -70,18 +70,22 @@ All text goes through `AppText`, which takes a `variant` and a `tone`.
 | `TextField` | Soft field with label, icon, error, hint and character count. Focus shows a charcoal outline |
 | `Card`, `ListGroup`, `ListRow` | Paper surfaces and iOS-style grouped rows with tinted icon tiles, values, switches and chevrons |
 | `Avatar`, `AvatarStack` | Initials on a pastel chosen from the person's ID, or their photo |
-| `Tag`, `SectionHeader`, `EmptyState`, `Skeleton` | Small labels, section labels, designed empty states, loading placeholders |
+| `Tag`, `SectionHeader`, `EmptyState`, `Skeleton` | Small labels; a section title in sentence case with an optional count in a capsule ("Follow requests (1)"); designed empty states; loading placeholders |
 | `ScreenHeader`, `LargeTitle` | Large title that hands over to a small centered title on scroll |
 | `Segmented` | Two or three options in one control (radio group for VoiceOver), used for who can see a place |
 | `PlaceGlyph`, `PlaceRow` | A place in a list, styled to match its map marker |
 | `MarkerArt` | The marker drawing, shared by the map and the sign-in illustration |
 | `OwnerSwitch`, `CategoryRail` | Map filters: a glass switch for All / Yours / Following with a sliding thumb, and icon-only category buttons where the chosen one opens into a labeled pill |
-| `FeedCard` | One person's new places in the feed: their avatar, when and how many, then each place with a full-width photo, its glyph, name, category and city, the note, what to order and a heart. More than three places fold behind "Show more" |
+| `FeedCard` | One person's new places in the feed: their avatar, when and how many, then each place with a full-width photo, its glyph, name, category and city, a lavender line with the repeat icon when they went back ("been 4 times"), the note, what to order and a heart. More than three places fold behind "Show more" |
 | `PickChips` | What to order as champagne capsules (dish and drink), on paper or on a tinted card |
-| `RecommendationCard` | Who recommended a place: their avatar, "Mert's pick", the date, their note in quotes and what to order. Lavender for others, eucalyptus for you |
+| `RecommendationCard` | Who recommended a place: their avatar, "Mert's pick", the date, their note in quotes and what to order. Lavender for others, eucalyptus for you. Under a hairline at its foot, `Visits`: how often its author went back and when last; on your own place, a question ("Been back?") with the "I Went Again" button, which turns into "Went Today" with a check |
 | `DirectionsButton`, `FavoriteButton` | The main actions of a place: a charcoal directions pill (with the distance when there is room) and a heart that pops when filled |
 | `LocationExplainer` | The short explanation shown once before the iOS location prompt |
 | `CityMaps` | A person's city maps in a row: each card is a little illustrated map (contour texture, a dot per place in its real position, north up) with the city and how many places. Eucalyptus for you, lavender for others. A link icon beside the city marks a map you shared |
+
+## Place page
+
+The page opens with the place's name, then one quiet line: the category's icon, category, district and distance, as in Maps. The recommendation follows, with visits at its foot, then the AI summary and the location. Profiles set their counts as semibold numbers followed by their words in grey ("**9** places  **2** followers"), spaced apart rather than joined with dots.
 
 ## The map's visual language
 
