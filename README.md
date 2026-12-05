@@ -21,6 +21,7 @@ The repository has two parts:
 - **Feed:** the places the people you follow saved lately, newest first. Someone's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
 - **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
 - **Yine gittim (I went again):** one tap on your own place counts going back to it; the place shows how often you've been and when last, and your followers see "been 4 times" on the place and in the feed. A second tap the same day offers to take it back
+- **Year in review:** through December and January the profile offers a look back at the year: how many places you saved and in how many cities, the months as columns of dots (a dot per place), your city maps of the year, the kinds of places, your first place and the one you went back to most, and the year's photos, favorites and follows. The year starts at midnight in the phone's time zone, and it can be shared as a short text that never names a private place
 - **Shared city maps:** share one of your city maps as a link anyone can open in a browser, without the app: a drawn map of your places in that city and a list with their notes, photos and what to order, each opening in Apple Maps or Google Maps. Pasted into WhatsApp or iMessage, the link shows a preview image of the map. Private places never appear, the page stays out of search engines, and you can stop sharing at any time; your profile marks the maps that have a link
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
 - See the places of people you follow in the area shown on the map; panning loads the places saved there
@@ -140,6 +141,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | POST / DELETE | `/api/users/:id/follow` | Follow (`ACCEPTED` right away for a public account, `PENDING` otherwise) / unfollow or take back a request |
 | POST / DELETE | `/api/users/:id/follower` | Approve someone's request / decline it or remove a follower |
 | POST / DELETE | `/api/places/:id/visits` | "Yine gittim": count going back to your place (409 when already counted in the last 6 hours) / take back the latest visit. Every place carries `revisits: { count, lastAt }` |
+| GET | `/api/recap?year=&timeZone=` | Your year: places by month, city and category, the first one and the one you went back to most, and the year's photos, favorites and follows, counted from midnight in `timeZone` (an IANA name such as `Europe/Istanbul`; UTC by default) |
 | GET / POST | `/api/shared-maps` | Your city maps that have a link / share a city map as a web page at `/m/<slug>` (`{ city, language }`; sharing it again returns the same link) |
 | DELETE | `/api/shared-maps/:slug` | Stop sharing a city map: its link stops working |
 | GET | `/api/health` | Health check (includes database) |
@@ -173,14 +175,15 @@ On a physical phone, `localhost` means the phone itself, so use your computer's 
 ## Tests
 
 ```bash
-cd backend
-npm test
+cd backend && npm test   # the API
+cd mobile && npm test    # the app's own logic
 ```
 
-- **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`).
-- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, shared maps and what their page reveals, favorites, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
+- **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`), and calendar months in any time zone.
+- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, shared maps and what their page reveals, favorites, going back to a place, the year in review, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
+- **App tests** (Vitest) cover the Turkish grammar the interface writes after names (Mert’in, İstanbul’da, Paris’te) and the year in review's texts in both languages and its date logic.
 
-GitHub Actions runs type checks, tests and the production build of the backend, and for the app a type check, an Expo SDK version check and a JavaScript bundle build, on every push to `main`.
+GitHub Actions runs type checks, tests and the production build of the backend, and for the app a type check, its tests, an Expo SDK version check and a JavaScript bundle build, on every push to `main`.
 
 ## Deployment
 
@@ -260,7 +263,7 @@ npm run submit:ios               # uploads the latest build to App Store Connect
 
 - Private Blob storage with short-lived signed URLs, so a photo link can't be shared beyond your followers
 - Refresh tokens instead of a single 7-day token
-- Rate limiting on login and registration
+- Rate limiting on registration, like the one on sign-in
 - Dark mode (the color tokens are in one place, so a dark palette can be added there)
 - PostGIS for distance queries once the data grows
 - Push notifications for follow requests

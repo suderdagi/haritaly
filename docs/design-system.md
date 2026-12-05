@@ -82,10 +82,16 @@ All text goes through `AppText`, which takes a `variant` and a `tone`.
 | `DirectionsButton`, `FavoriteButton` | The main actions of a place: a charcoal directions pill (with the distance when there is room) and a heart that pops when filled |
 | `LocationExplainer` | The short explanation shown once before the iOS location prompt |
 | `CityMaps` | A person's city maps in a row: each card is a little illustrated map (contour texture, a dot per place in its real position, north up) with the city and how many places. Eucalyptus for you, lavender for others. A link icon beside the city marks a map you shared |
+| `MonthDots` | A year as twelve columns of dots, January first, a dot per place saved that month (a dot stands for a few places in a full year). The busiest month is eucalyptus, the rest sage; an empty month keeps a short dash so the year still reads as twelve months. A compact size fits the profile card |
+| `RecapCard` | The way into the year in review from the profile in December and January: the year's dots on a sage tile, "Your 2026 on Haritaly" and how many places in how many cities |
 
 ## Place page
 
 The page opens with the place's name, then one quiet line: the category's icon, category, district and distance, as in Maps. The recommendation follows, with visits at its foot, then the AI summary and the location. Profiles set their counts as semibold numbers followed by their words in grey ("**9** places  **2** followers"), spaced apart rather than joined with dots.
+
+## Year in review
+
+The screen opens with one sentence in large regular type whose numbers are set in semibold eucalyptus ("This year you saved **9** places in **3** cities"); a no-break space keeps each number with its word. Then the months as `MonthDots` on a paper card with the busiest month named under it, the city maps of the year, the kinds of places as small pills with their glyphs, the first place and the most revisited one, the rest of the year as plain sentences in a list, and one dark button to share it. Sections appear only when they have something to say.
 
 ## The map's visual language
 
