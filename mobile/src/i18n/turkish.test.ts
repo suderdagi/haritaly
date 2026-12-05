@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accusative, capitalizeTr, genitive, lowerTr, pluralPossessive, upperTr } from './turkish';
+import { accusative, capitalizeTr, genitive, locative, lowerTr, pluralPossessive, upperTr } from './turkish';
 
 describe('Turkish suffixes', () => {
   it('writes "of" after a name', () => {
@@ -23,6 +23,21 @@ describe('Turkish suffixes', () => {
       'Burak’ı',
       'Oğuz’u',
       'Mert Kaya’yı',
+    ]);
+  });
+
+  it('writes "in" after a place, hardening after voiceless consonants', () => {
+    expect(
+      ['İstanbul', 'İzmir', 'Ankara', 'Kayseri', 'Elazığ', 'Rize', 'Köln', 'Bodrum'].map(locative)
+    ).toEqual(['İstanbul’da', 'İzmir’de', 'Ankara’da', 'Kayseri’de', 'Elazığ’da', 'Rize’de', 'Köln’de', 'Bodrum’da']);
+    expect(['Paris', 'New York', 'Muş', 'Sivas', 'Tokat', 'Zürich', 'Bitlis'].map(locative)).toEqual([
+      'Paris’te',
+      'New York’ta',
+      'Muş’ta',
+      'Sivas’ta',
+      'Tokat’ta',
+      'Zürich’te',
+      'Bitlis’te',
     ]);
   });
 
