@@ -348,6 +348,7 @@ export const en = {
     subtitle: 'The newest places from people you follow',
     savedPlaces: (n: number) => `saved ${count(n, 'place')}`,
     showMore: (n: number) => `Show ${count(n, 'more place', 'more places')}`,
+    beenTimes: (times: number) => `been ${times} times`,
     photoCount: (n: number) => count(n, 'photo'),
     loadError: 'Couldn’t load your feed',
     loadMoreError: 'Couldn’t load more places',

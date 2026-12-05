@@ -107,7 +107,9 @@ function FeedPlace({
 }) {
   // The city says where the place is in a feed that spans cities; without one, the district from the address
   const where = place.city || place.address?.split(',').map((s) => s.trim()).filter(Boolean).pop();
-  const meta = [place.category && categoryLabel(place.category), where].filter(Boolean).join(' · ');
+  // Going back says the most about a place: "Been 3 times"
+  const times = place.revisits && place.revisits.count > 0 ? t.feed.beenTimes(place.revisits.count + 1) : null;
+  const meta = [place.category && categoryLabel(place.category), where, times].filter(Boolean).join(' · ');
   const photos = place.photos ?? [];
   const label = [place.name, meta, photos.length > 0 && t.feed.photoCount(photos.length), place.notes];
 

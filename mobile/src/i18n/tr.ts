@@ -345,6 +345,7 @@ export const tr: Strings = {
     subtitle: 'Takip ettiklerinin en yeni yerleri',
     savedPlaces: (n) => `${n} yer kaydetti`,
     showMore: (n) => `${n} yer daha göster`,
+    beenTimes: (times) => `${times} kez gitti`,
     photoCount: (n) => `${n} fotoğraf`,
     loadError: 'Akış yüklenemedi',
     loadMoreError: 'Daha fazla yer yüklenemedi',
