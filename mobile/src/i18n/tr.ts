@@ -260,6 +260,19 @@ export const tr: Strings = {
       name ? `Bu yeri şikâyet et ya da ${accusative(name)} engelle` : 'Bu yeri şikâyet et ya da kaydeden kişiyi engelle',
   },
 
+  visits: {
+    mine: (times) => (times === 1 ? 'Buraya bir kez gittin' : `Buraya ${times} kez gittin`),
+    theirs: (name, times) => `${name} buraya ${times} kez gitti`,
+    last: (day) => `Son gidiş: ${day}`,
+    today: 'bugün',
+    yesterday: 'dün',
+    wentAgain: 'Yine gittim',
+    wentToday: 'Bugün gittin',
+    undoTitle: 'Bugünkü gidiş geri alınsın mı?',
+    undo: 'Geri al',
+    saveError: 'Gidiş kaydedilemedi',
+  },
+
   addPlace: {
     openError: 'Bu yer açılamadı',
     discardChanges: 'Değişiklikleri kaydetmeden çıkılsın mı?',

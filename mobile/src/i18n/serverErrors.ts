@@ -50,6 +50,8 @@ const TURKISH: Record<string, string> = {
   'Access denied': 'Bunu yapmaya iznin yok.',
   'Resource not found': 'Aradığın şey bulunamadı.',
   'This already exists': 'Bu zaten var.',
+  'This visit is already counted': 'Bu gidiş zaten sayıldı.',
+  'No visit to take back': 'Geri alınacak bir gidiş yok.',
   'This username is taken': 'Bu kullanıcı adı alınmış.',
   'Usernames are 3–20 letters, numbers, dots or underscores': 'Kullanıcı adı 3–20 harf, rakam, nokta ya da alt çizgiden oluşur.',
   'Too many sign-in attempts. Try again in 15 minutes.': 'Çok fazla hatalı deneme oldu. 15 dakika sonra tekrar dene.',

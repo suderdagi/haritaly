@@ -263,6 +263,19 @@ export const en = {
       `Report this place or block ${name ?? 'the person who saved it'}`,
   },
 
+  visits: {
+    mine: (times: number) => (times === 1 ? 'You’ve been here once' : `You’ve been here ${times} times`),
+    theirs: (name: string, times: number) => `${name} has been here ${times} times`,
+    last: (day: string) => `Last time: ${day}`,
+    today: 'today',
+    yesterday: 'yesterday',
+    wentAgain: 'I Went Again',
+    wentToday: 'Went Today',
+    undoTitle: 'Take back today’s visit?',
+    undo: 'Take Back',
+    saveError: 'Couldn’t save the visit',
+  },
+
   addPlace: {
     openError: 'Could not open this place',
     discardChanges: 'Discard your changes?',

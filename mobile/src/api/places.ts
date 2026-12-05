@@ -44,6 +44,12 @@ export const placesAPI = {
 
   deletePlace: (placeId: number) => api.delete(`/places/${placeId}`),
 
+  /** "Yine gittim": you went back to your place. Returns the place with its visits counted. */
+  markVisit: (placeId: number) => api.post<Place>(`/places/${placeId}/visits`),
+
+  /** Takes back the latest visit, after a tap made by mistake. */
+  undoVisit: (placeId: number) => api.delete<Place>(`/places/${placeId}/visits`),
+
   /** Report a friend's place as objectionable. Reports are reviewed by hand. */
   reportPlace: (placeId: number, reason: ReportReason) =>
     api.post(`/places/${placeId}/report`, { reason }),

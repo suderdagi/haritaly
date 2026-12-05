@@ -23,6 +23,7 @@ import { PhotoCarousel } from '@/src/components/place/PhotoGallery';
 import { AISummaryCard } from '@/src/components/AISummaryCard/AISummaryCard';
 import { SpotMarker } from '@/src/components/map/Markers';
 import { RecommendationCard } from '@/src/components/place/Recommendation';
+import { VisitsCard } from '@/src/components/place/VisitsCard';
 import { DirectionsButton } from '@/src/components/place/PlaceActions';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -253,6 +254,8 @@ export default function PlaceDetailsScreen() {
                 !isOwner && place.user ? () => router.push({ pathname: '/person', params: { userId: place.user!.id } }) : undefined
               }
             />
+            {/* The answer carries no favorite flag, so the one on screen stays */}
+            <VisitsCard place={place} isMine={isOwner} onChange={(updated) => setPlace((current) => ({ ...current, ...updated }))} />
           </View>
 
           <AISummaryCard placeId={place.id} />

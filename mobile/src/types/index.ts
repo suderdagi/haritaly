@@ -41,6 +41,8 @@ export interface Place {
   createdAt: string;
   updatedAt: string;
   photos?: Photo[];
+  /** How often the owner went back after saving it ("Yine gittim"), and when last */
+  revisits?: { count: number; lastAt: string | null };
   user?: User;
   /** Meters from the search center, only set by the nearby endpoint */
   distance?: number;
