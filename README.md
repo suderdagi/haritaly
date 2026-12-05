@@ -20,6 +20,7 @@ The repository has two parts:
 - **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from those of people you follow (lavender edge with their avatar) and show the category; a place saved by several people becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Following switch, category filters, and a floating sheet with the places around you
 - **Feed:** the places the people you follow saved lately, newest first. Someone's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
 - **City maps:** every profile opens with a row of city cards (İstanbul, Ankara, Paris), each a little illustrated map of that person's places in the city; tapping one opens their city map. The app files each place under its city when it is saved (the province in Turkey), and fills in older places in the background
+- **Yine gittim (I went again):** one tap on your own place counts going back to it; the place shows how often you've been and when last, and your followers see "been 4 times" on the place and in the feed. A second tap the same day offers to take it back
 - **Shared city maps:** share one of your city maps as a link anyone can open in a browser, without the app: a drawn map of your places in that city and a list with their notes, photos and what to order, each opening in Apple Maps or Google Maps. Pasted into WhatsApp or iMessage, the link shows a preview image of the map. Private places never appear, the page stays out of search engines, and you can stop sharing at any time; your profile marks the maps that have a link
 - **Who recommended it:** every place leads with the person behind it: their avatar, "Mert's pick", their note and what to order; lists show how many people saved a place where other apps show stars
 - See the places of people you follow in the area shown on the map; panning loads the places saved there
@@ -46,7 +47,7 @@ mobile (Expo)  ──HTTP/JSON + Bearer token──▶  backend (Next.js API)  �
 ```
 backend/
 ├── prisma/
-│   ├── schema.prisma        # User, Place, Photo, Follow, Favorite, SharedMap, AiSummary, Block, Report
+│   ├── schema.prisma        # User, Place, Visit, Photo, Follow, Favorite, SharedMap, LoginAttempt, AiSummary, Block, Report
 │   └── migrations/
 ├── src/
 │   ├── app/api/             # one folder per endpoint (route.ts)
@@ -138,6 +139,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | GET | `/api/follows` | Who you follow, who follows you, and the requests waiting either way |
 | POST / DELETE | `/api/users/:id/follow` | Follow (`ACCEPTED` right away for a public account, `PENDING` otherwise) / unfollow or take back a request |
 | POST / DELETE | `/api/users/:id/follower` | Approve someone's request / decline it or remove a follower |
+| POST / DELETE | `/api/places/:id/visits` | "Yine gittim": count going back to your place (409 when already counted in the last 6 hours) / take back the latest visit. Every place carries `revisits: { count, lastAt }` |
 | GET / POST | `/api/shared-maps` | Your city maps that have a link / share a city map as a web page at `/m/<slug>` (`{ city, language }`; sharing it again returns the same link) |
 | DELETE | `/api/shared-maps/:slug` | Stop sharing a city map: its link stops working |
 | GET | `/api/health` | Health check (includes database) |
