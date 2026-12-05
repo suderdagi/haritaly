@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { USERNAME_PATTERN } from './usernames';
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
 
@@ -16,6 +17,13 @@ export const LoginSchema = z.object({
 });
 
 export const UpdateProfileSchema = z.object({
+  // Typed with or without the @, in any case: "@Sude.E" is saved as "sude.e"
+  username: z
+    .string()
+    .trim()
+    .transform((name) => name.replace(/^@/, '').toLowerCase())
+    .pipe(z.string().regex(USERNAME_PATTERN, 'Usernames are 3–20 letters, numbers, dots or underscores'))
+    .optional(),
   firstName: z.string().trim().max(50).optional(),
   lastName: z.string().trim().max(50).optional(),
   bio: z.string().trim().max(300).optional(),

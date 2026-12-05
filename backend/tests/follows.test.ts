@@ -250,3 +250,24 @@ describe('profiles and search', () => {
     expect(all.every((p) => p.password === undefined)).toBe(true);
   });
 });
+
+describe('usernames', () => {
+  const rename = (user: TestUser, username: string) =>
+    profile.PUT(request('/api/users/profile', { method: 'PUT', token: user.token, body: { username } }));
+
+  it('can be changed, typed with an @ or in capitals', async () => {
+    const res = await rename(sude, '@Sude.E');
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.username).toBe('sude.e');
+  });
+
+  it('must follow the rules and be free', async () => {
+    expect((await rename(sude, 'su')).status).toBe(400);
+    expect((await rename(sude, 'sude..e')).status).toBe(400);
+
+    // Ali tries Sude's, made from her name at sign-up
+    const res = await rename(ali, 'sude');
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('This username is taken');
+  });
+});
