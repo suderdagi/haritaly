@@ -415,7 +415,13 @@ export const en = {
     missingMessage: 'This person can’t be found.',
     menuLabel: 'More options',
     stats: (places: number, followers: number, following: number) =>
-      `${count(places, 'place')} · ${count(followers, 'follower')} · ${following} following`,
+      `${count(places, 'place')}, ${count(followers, 'follower')}, ${following} following`,
+    // The words after each number in the profile's stats
+    statWords: (places: number, followers: number): string[] => [
+      places === 1 ? 'place' : 'places',
+      followers === 1 ? 'follower' : 'followers',
+      'following',
+    ],
     theirPlaces: 'Their places',
     emptyTitle: 'No places yet',
     emptyMessage: (name: string | null) =>

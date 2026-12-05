@@ -193,9 +193,18 @@ export default function PersonScreen() {
               {person.bio}
             </AppText>
           ) : null}
-          <AppText variant="subhead" tone="secondary" align="center" style={styles.stats}>
-            {t.person.stats(counts.places, counts.followers ?? 0, counts.following ?? 0)}
-          </AppText>
+          {/* The numbers stand out and their words step back, with no dots between them */}
+          <View
+            style={styles.stats}
+            accessible
+            accessibilityLabel={t.person.stats(counts.places, counts.followers ?? 0, counts.following ?? 0)}
+          >
+            {[counts.places, counts.followers ?? 0, counts.following ?? 0].map((value, i) => (
+              <AppText key={i} variant="subhead" tone="secondary">
+                <AppText variant="subheadMedium">{value}</AppText> {t.person.statWords(counts.places, counts.followers ?? 0)[i]}
+              </AppText>
+            ))}
+          </View>
 
           {!isMe && (
             <View style={styles.actions}>
@@ -329,6 +338,10 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   stats: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    columnGap: space.md,
     marginTop: space.sm,
   },
   actions: {
