@@ -8,10 +8,13 @@ import { useUserLocation } from '@/src/store/location';
 import { usersAPI } from '@/src/api/users';
 import { placesAPI } from '@/src/api/places';
 import { sharedMapsAPI } from '@/src/api/sharedMaps';
+import { recapAPI } from '@/src/api/recap';
 import { openWebPage } from '@/src/utils/openWebPage';
-import { displayName, Place } from '@/src/types';
+import { displayName, Place, Recap } from '@/src/types';
 import { groupByCity } from '@/src/lib/cities';
+import { recapYearFor } from '@/src/lib/recap';
 import { CityMaps } from '@/src/components/place/CityMaps';
+import { RecapCard } from '@/src/components/recap/RecapCard';
 import {
   AppText,
   Avatar,
@@ -42,6 +45,8 @@ export default function ProfileScreen() {
   const [stats, setStats] = useState<Stats>({ places: null, followers: null, following: null, favorites: null });
   const [myPlaces, setMyPlaces] = useState<Place[]>([]);
   const [sharedCities, setSharedCities] = useState<ReadonlySet<string>>(new Set());
+  // The year in review, through December and January
+  const [recap, setRecap] = useState<Recap | null>(null);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
   useFocusEffect(
@@ -65,6 +70,13 @@ export default function ProfileScreen() {
         .list()
         .then((maps) => active && setSharedCities(new Set(maps.map((map) => map.city))))
         .catch(() => undefined);
+      const recapYear = recapYearFor(new Date());
+      if (recapYear !== null) {
+        recapAPI
+          .get(recapYear)
+          .then((data) => active && setRecap(data))
+          .catch(() => undefined);
+      }
       return () => {
         active = false;
       };
@@ -153,6 +165,14 @@ export default function ProfileScreen() {
           onPress={() => router.push('/edit-profile')}
           style={styles.edit}
         />
+
+        {recap && (recap.places > 0 || recap.visits > 0) && (
+          <RecapCard
+            recap={recap}
+            onPress={() => router.push({ pathname: '/recap', params: { year: recap.year } })}
+            style={styles.recap}
+          />
+        )}
 
         {cities.length > 0 && (
           <View style={styles.block}>
@@ -286,6 +306,10 @@ const styles = StyleSheet.create({
   },
   edit: {
     marginTop: space.sm,
+    marginHorizontal: screenPadding,
+  },
+  recap: {
+    marginTop: space.xl,
     marginHorizontal: screenPadding,
   },
   block: {
