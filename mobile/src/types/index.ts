@@ -131,6 +131,34 @@ export interface SharedMap {
 }
 
 /** Must match REPORT_REASONS in the backend validators */
+/** A place the year in review mentions. Private ones are left out of the text you share. */
+export interface RecapPlace {
+  id: number;
+  name: string;
+  category: string | null;
+  isPrivate: boolean;
+}
+
+/** Your year on Haritaly, counted in the phone's time zone (GET /api/recap) */
+export interface Recap {
+  year: number;
+  /** Places saved during the year */
+  places: number;
+  /** Places saved each month, January first */
+  months: number[];
+  cities: { city: string; places: number }[];
+  categories: { category: string; places: number }[];
+  firstPlace: (RecapPlace & { savedAt: string }) | null;
+  /** The place you said "Yine gittim" to most often */
+  mostVisited: (RecapPlace & { visits: number }) | null;
+  visits: number;
+  photos: number;
+  favorites: number;
+  favoritedByOthers: number;
+  newFollowers: number;
+  newFollowing: number;
+}
+
 export type ReportReason = 'INAPPROPRIATE' | 'SPAM' | 'OTHER';
 
 /** Optional server features, from GET /api/config */

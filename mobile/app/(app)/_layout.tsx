@@ -46,6 +46,7 @@ export default function AppLayout() {
         <Stack.Screen name="edit-profile" options={{ title: t.screens.editProfile, presentation: 'modal' }} />
         <Stack.Screen name="blocked-users" options={{ title: t.screens.blockedPeople }} />
         <Stack.Screen name="privacy" options={{ title: t.screens.privacy }} />
+        <Stack.Screen name="recap" options={{ title: '' }} />
       </Stack>
     </LocationProvider>
   );

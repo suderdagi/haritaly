@@ -6,6 +6,12 @@ const possessive = (name: string) => (/s$/i.test(name) ? `${name}'` : `${name}'s
 /** "1 place", "3 places" */
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** "once", "twice", "3 times" */
+const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+
+// Keeps a number on the same line as the word it counts
+const NBSP = '\u00A0';
+
 /** "Ayşe", "Ayşe and Mert", "Ayşe, Mert and 2 others" */
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? '';
@@ -472,6 +478,68 @@ export const en = {
     helpLegal: 'Help & legal',
     helpSupport: 'Help & Support',
     deleteNote: 'Deleting your account removes your places, photos, favorites and follows for good.',
+  },
+
+  // The year in review, offered on the profile through December and January
+  recap: {
+    title: (year: number) => `Your ${year}`,
+    card: (year: number) => `Your ${year} on Haritaly`,
+    cardSubtitle: (places: number, cities: number) =>
+      cities > 1 ? `${count(places, 'place')} in ${count(cities, 'city', 'cities')}` : count(places, 'place'),
+    when: (year: number, currentYear: number) =>
+      year === currentYear ? 'This year' : year === currentYear - 1 ? 'Last year' : `In ${year}`,
+    // Numbers between ** are set in semibold
+    saved: (when: string, places: number, cities: number, onlyCity: string | null) =>
+      cities > 1
+        ? `${when} you saved **${places}**${NBSP}places in **${cities}**${NBSP}cities.`
+        : onlyCity
+          ? `${when} you saved **${places}**${NBSP}${places === 1 ? 'place, in' : 'places, all in'} ${onlyCity}.`
+          : `${when} you saved **${places}**${NBSP}${places === 1 ? 'place' : 'places'}.`,
+    savedNothing: (when: string) => `${when} you didn’t save a new place.`,
+    busiest: (month: string, places: number) =>
+      `Your busiest month was ${month}: **${places}** ${places === 1 ? 'place' : 'places'}.`,
+    months: [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ],
+    monthInitials: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+    perDot: (places: number) => `Each dot is ${places} places`,
+    monthsLabel: (parts: string[]) => `Places by month: ${parts.join(', ')}`,
+    cities: 'Your cities',
+    categories: 'What you saved',
+    places: 'Places of the year',
+    mostVisited: (n: number) => `You went back ${times(n)}, more than anywhere else`,
+    firstPlace: (day: string) => `Your first place of the year, ${day}`,
+    overTheYear: 'Over the year',
+    photos: (n: number) => `You added ${count(n, 'photo')}`,
+    visits: (n: number) => `You went back to your places ${times(n)}`,
+    favorites: (n: number) => `You added ${count(n, 'place')} to your favorites`,
+    favoritedByOthers: (n: number) => `Others added your places to their favorites ${times(n)}`,
+    newFollowers: (n: number) => `${count(n, 'person', 'people')} started following you`,
+    newFollowing: (n: number) => `You started following ${count(n, 'person', 'people')}`,
+    share: 'Share Your Year',
+    // Private places are never named here
+    shareText: (year: number, places: number, cities: number, onlyCity: string | null, mostVisited: string | null) =>
+      (cities > 1
+        ? `In ${year} I saved ${count(places, 'place')} on Haritaly, in ${cities} cities.`
+        : onlyCity
+          ? `In ${year} I saved ${count(places, 'place')} on Haritaly, ${places === 1 ? 'in' : 'all in'} ${onlyCity}.`
+          : `In ${year} I saved ${count(places, 'place')} on Haritaly.`) +
+      (mostVisited ? ` The place I went back to most: ${mostVisited}.` : ''),
+    emptyTitle: 'Nothing saved this year yet',
+    emptyMessage: 'Save a place you love, and your year starts adding up here.',
+    addPlace: 'Add a Place',
+    loadError: 'Couldn’t load your year',
   },
 
   editProfile: {

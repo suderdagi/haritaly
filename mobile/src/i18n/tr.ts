@@ -1,5 +1,5 @@
 import type { Strings } from './en';
-import { accusative, capitalizeTr, genitive, pluralPossessive } from './turkish';
+import { accusative, capitalizeTr, genitive, locative, pluralPossessive } from './turkish';
 
 /** "Ayşe", "Ayşe ve Mert", "Ayşe, Mert ve 2 kişi daha" */
 function joinNames(names: string[]): string {
@@ -462,6 +462,49 @@ export const tr: Strings = {
     helpLegal: 'Yardım ve yasal',
     helpSupport: 'Yardım ve destek',
     deleteNote: 'Hesabını silmek yerlerini, fotoğraflarını, favorilerini ve takiplerini kalıcı olarak kaldırır.',
+  },
+
+  recap: {
+    title: (year) => `${year} özetin`,
+    card: (year) => `${year} özetin hazır`,
+    cardSubtitle: (places, cities) => (cities > 1 ? `${cities} şehirde ${places} yer` : `${places} yer`),
+    when: (year, currentYear) => (year === currentYear ? 'Bu yıl' : year === currentYear - 1 ? 'Geçen yıl' : `${year} yılında`),
+    saved: (when, places, cities, onlyCity) =>
+      cities > 1
+        ? `${when} **${places}**\u00A0yer kaydettin, **${cities}**\u00A0şehirde.`
+        : onlyCity
+          ? `${when} **${places}**\u00A0yer kaydettin, ${places === 1 ? '' : 'hepsi '}${locative(onlyCity)}.`
+          : `${when} **${places}**\u00A0yer kaydettin.`,
+    savedNothing: (when) => `${when} yeni bir yer kaydetmedin.`,
+    busiest: (month, places) => `En hareketli ayın ${month} oldu: **${places}** yer.`,
+    months: ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'],
+    monthInitials: ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'],
+    perDot: (places) => `Her nokta ${places} yer`,
+    monthsLabel: (parts) => `Aylara göre yerler: ${parts.join(', ')}`,
+    cities: 'Şehirlerin',
+    categories: 'En çok kaydettiklerin',
+    places: 'Yılın yerleri',
+    mostVisited: (times) => `En çok buraya döndün: ${times} kez`,
+    firstPlace: (day) => `Yılın ilk yeri, ${day}`,
+    overTheYear: 'Yıl boyunca',
+    photos: (n) => `${n} fotoğraf ekledin`,
+    visits: (n) => `Yerlerine ${n} kez yine gittin`,
+    favorites: (n) => `${n} yeri favorilerine ekledin`,
+    favoritedByOthers: (n) => `Yerlerin ${n} kez başkalarının favorilerine girdi`,
+    newFollowers: (n) => `${n} kişi seni takip etmeye başladı`,
+    newFollowing: (n) => `${n} kişiyi takip etmeye başladın`,
+    share: 'Özetini paylaş',
+    shareText: (year, places, cities, onlyCity, mostVisited) =>
+      (cities > 1
+        ? `${year} yılında Haritaly’de ${places} yer kaydettim, ${cities} şehirde.`
+        : onlyCity
+          ? `${year} yılında Haritaly’de ${places} yer kaydettim, ${places === 1 ? '' : 'hepsi '}${locative(onlyCity)}.`
+          : `${year} yılında Haritaly’de ${places} yer kaydettim.`) +
+      (mostVisited ? ` En çok geri döndüğüm yer: ${mostVisited}.` : ''),
+    emptyTitle: 'Bu yıl henüz yer kaydetmedin',
+    emptyMessage: 'Sevdiğin bir yeri kaydet, yılın burada birikmeye başlasın.',
+    addPlace: 'Yer ekle',
+    loadError: 'Özetin yüklenemedi',
   },
 
   editProfile: {
