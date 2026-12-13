@@ -1,12 +1,11 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getToken } from '@/src/store/token';
 import { ApiResponse } from '@/src/types';
 import { localizeServerError, t } from '@/src/i18n';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 /** The backend also serves the website (privacy policy, terms, support) at its root. */
 export const WEB_URL = API_URL.replace(/\/api\/?$/, '');
-export const TOKEN_KEY = 'userToken';
 
 const http = axios.create({
   baseURL: API_URL,
@@ -15,7 +14,7 @@ const http = axios.create({
 });
 
 http.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem(TOKEN_KEY);
+  const token = await getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

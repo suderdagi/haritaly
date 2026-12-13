@@ -79,6 +79,12 @@
             "android": ["en", "tr"]
           }
         }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
       ]
     ],
     "locales": {

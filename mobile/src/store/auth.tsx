@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { setUnauthorizedHandler, TOKEN_KEY } from '@/src/api/client';
+import { setUnauthorizedHandler } from '@/src/api/client';
 import { usersAPI } from '@/src/api/users';
 import { User } from '@/src/types';
+import { clearToken, getToken, setToken } from './token';
 
 const USER_KEY = 'userData';
 
@@ -23,16 +24,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
 
   const signIn = useCallback(async (token: string, userData: User) => {
-    await AsyncStorage.multiSet([
-      [TOKEN_KEY, token],
-      [USER_KEY, JSON.stringify(userData)],
-    ]);
+    await setToken(token);
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(userData));
     setUserToken(token);
     setUser(userData);
   }, []);
 
   const signOut = useCallback(async () => {
-    await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
+    await Promise.all([clearToken(), AsyncStorage.removeItem(USER_KEY)]);
     setUserToken(null);
     setUser(null);
   }, []);
@@ -46,8 +45,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     (async () => {
       try {
-        const [[, token], [, userData]] = await AsyncStorage.multiGet([TOKEN_KEY, USER_KEY]);
-        if (!token || !userData) return;
+        const [token, userData] = await Promise.all([getToken(), AsyncStorage.getItem(USER_KEY)]);
+        if (!token || !userData) {
+          // The Keychain outlives the app on iOS: a token without a saved account is left from an earlier install
+          if (token) await clearToken();
+          return;
+        }
         // Read before anything is set, so damaged data leaves the app signed out rather than half signed in
         const stored: User = JSON.parse(userData);
         setUserToken(token);
@@ -59,7 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           .getProfile()
           .then(async (fresh) => {
             // Unless the user signed out or switched accounts in the meantime
-            if ((await AsyncStorage.getItem(TOKEN_KEY)) === token) await updateUser({ ...stored, ...fresh });
+            if ((await getToken()) === token) await updateUser({ ...stored, ...fresh });
           })
           .catch(() => undefined);
       } catch {
