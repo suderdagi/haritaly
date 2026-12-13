@@ -12,7 +12,10 @@ import { log } from './log';
  * A wrong password returns 403, not 401: the app logs the user out on 401.
  */
 export async function deleteAccount(userId: number, password: string) {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { password: true } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { password: true, profilePicture: true },
+  });
   if (!user) {
     throw new NotFoundError('User not found');
   }
@@ -30,6 +33,6 @@ export async function deleteAccount(userId: number, password: string) {
     prisma.aiSummary.deleteMany(),
   ]);
 
-  await deletePhotoFiles(photos.map((p) => p.url));
+  await deletePhotoFiles([...photos.map((p) => p.url), ...(user.profilePicture ? [user.profilePicture] : [])]);
   log.info('account_deleted', { userId, photos: photos.length });
 }

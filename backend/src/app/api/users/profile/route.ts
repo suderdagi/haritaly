@@ -2,17 +2,10 @@ import { NextRequest } from 'next/server';
 import { db } from '@/src/lib/db';
 import { AuthenticationError, ConflictError } from '@/src/lib/errors';
 import { DeleteAccountSchema, UpdateProfileSchema } from '@/src/lib/validators';
-import { accountSelect } from '@/src/lib/selects';
+import { profileSelect } from '@/src/lib/profile';
 import { isUsernameTaken } from '@/src/lib/usernames';
 import { deleteAccount } from '@/src/lib/account';
-import { followCounts } from '@/src/lib/follows';
 import { fail, ok, requireAuth } from '@/src/lib/http';
-
-const profileSelect = {
-  ...accountSelect,
-  createdAt: true,
-  _count: { select: { places: true, ...followCounts } },
-} as const;
 
 export async function GET(req: NextRequest) {
   try {

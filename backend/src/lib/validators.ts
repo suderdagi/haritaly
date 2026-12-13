@@ -17,6 +17,8 @@ export const LoginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+// A profile photo is uploaded to /api/users/profile/photo. A profilePicture link sent here is dropped,
+// like every field not listed.
 export const UpdateProfileSchema = z.object({
   // Typed with or without the @, in any case: "@Sude.E" is saved as "sude.e"
   username: z
@@ -28,7 +30,6 @@ export const UpdateProfileSchema = z.object({
   firstName: z.string().trim().max(50).optional(),
   lastName: z.string().trim().max(50).optional(),
   bio: z.string().trim().max(300).optional(),
-  profilePicture: z.string().url().optional(),
   // Public: anyone can follow without asking
   isPublic: z.boolean().optional(),
 });
