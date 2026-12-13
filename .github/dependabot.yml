@@ -1,0 +1,26 @@
+# Dependabot proposes dependency updates once a month. Minor and patch updates come together in one pull
+# request, which CI tests like any other. Major versions (Next.js, Prisma, Zod...) change how code is written
+# and are upgraded by hand.
+#
+# The app (mobile/) isn't listed: its packages move together with each Expo SDK (`npx expo install --fix`),
+# and a single package bumped on its own would fail CI's `expo install --check`.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: monthly
+    groups:
+      backend:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
