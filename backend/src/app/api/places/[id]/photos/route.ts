@@ -26,7 +26,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
 
     // Validate everything first so a bad file doesn't leave a half-finished upload
-    files.forEach(validatePhoto);
+    for (const file of files) await validatePhoto(file);
 
     const photos = [];
     for (const file of files) {
