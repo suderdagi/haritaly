@@ -66,8 +66,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Haritaly lets you pick photos to add to the places you save.",
-          "cameraPermission": "Haritaly uses the camera so you can take photos of the places you save.",
+          "photosPermission": "Haritaly lets you pick photos for the places you save and for your profile.",
+          "cameraPermission": "Haritaly uses the camera so you can take photos of the places you save and your profile photo.",
           "microphonePermission": false
         }
       ],

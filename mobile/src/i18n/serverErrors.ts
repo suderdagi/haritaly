@@ -25,6 +25,7 @@ const TURKISH: Record<string, string> = {
     'Yalnızca senin ya da takip ettiklerinin kaydettiği yerleri görebilirsin.',
   'You cannot report your own place': 'Kendi yerini şikâyet edemezsin.',
   'No photos provided': 'Fotoğraf seçilmedi.',
+  'No photo provided': 'Fotoğraf seçilmedi.',
   'Only JPEG, PNG, WEBP or HEIC images are allowed': 'Yalnızca JPEG, PNG, WEBP veya HEIC fotoğraf yükleyebilirsin.',
   'Each photo must be smaller than 5 MB': 'Her fotoğraf 5 MB’tan küçük olmalı.',
   'Search query must be at least 2 characters': 'Aramak için en az 2 karakter yaz.',

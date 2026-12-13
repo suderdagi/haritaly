@@ -70,9 +70,9 @@ export function getErrorMessage(error: unknown, fallback: string = t.errors.gene
 
 /**
  * Photo URLs are absolute in production (cloud storage) and relative paths like
- * `/uploads/abc.jpg` in local development.
+ * `/uploads/abc.jpg` in local development. A photo picked on the phone (`file://…`) is shown as it is.
  */
 export function assetUrl(path: string): string {
-  if (/^https?:\/\//.test(path)) return path;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return path;
   return WEB_URL + path;
 }

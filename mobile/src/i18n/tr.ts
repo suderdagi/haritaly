@@ -509,7 +509,13 @@ export const tr: Strings = {
 
   editProfile: {
     saveError: 'Profilin kaydedilemedi',
-    initialsNote: 'Baş harflerin profil resmin olur',
+    photoTitle: 'Profil fotoğrafı',
+    addPhoto: 'Fotoğraf ekle',
+    changePhoto: 'Fotoğrafı değiştir',
+    removePhoto: 'Fotoğrafı kaldır',
+    photoA11y: (hasPhoto) => (hasPhoto ? 'Profil fotoğrafını değiştir' : 'Profil fotoğrafı ekle'),
+    photoError: 'Bu fotoğraf kullanılamadı',
+    cameraOffMessage: 'Profil fotoğrafı çekebilmek için Ayarlar’dan kamera erişimine izin ver.',
     bio: 'Biyografi',
     bioPlaceholder: 'Kendini anlatan bir cümle',
     emailFixed: 'E-posta adresin değiştirilemez. Onu yalnızca sen görürsün.',

@@ -544,7 +544,13 @@ export const en = {
 
   editProfile: {
     saveError: 'Couldn’t save your profile',
-    initialsNote: 'Your initials are your picture',
+    photoTitle: 'Profile photo',
+    addPhoto: 'Add photo',
+    changePhoto: 'Change photo',
+    removePhoto: 'Remove Photo',
+    photoA11y: (hasPhoto: boolean): string => (hasPhoto ? 'Change profile photo' : 'Add a profile photo'),
+    photoError: 'Couldn’t use this photo',
+    cameraOffMessage: 'Allow camera access in Settings to take a profile photo.',
     bio: 'Bio',
     bioPlaceholder: 'A line about you',
     emailFixed: 'Your email can’t be changed. Only you see it.',
