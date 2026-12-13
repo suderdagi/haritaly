@@ -2,6 +2,7 @@ import { prisma } from './db';
 import { comparePasswords } from './auth';
 import { AuthorizationError, NotFoundError } from './errors';
 import { deletePhotoFiles } from './storage';
+import { log } from './log';
 
 /**
  * Permanently deletes a user and everything they created (App Store guideline 5.1.1(v)
@@ -30,4 +31,5 @@ export async function deleteAccount(userId: number, password: string) {
   ]);
 
   await deletePhotoFiles(photos.map((p) => p.url));
+  log.info('account_deleted', { userId, photos: photos.length });
 }

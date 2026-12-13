@@ -1,4 +1,5 @@
 import { AppError } from './errors';
+import { log } from './log';
 
 /**
  * Minimal OpenAI client built on fetch, so there is no SDK dependency.
@@ -68,13 +69,13 @@ export async function completeJson(req: JsonCompletionRequest): Promise<unknown>
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
-    console.error('LLM request failed', error);
+    log.error('llm_request_failed', { error });
     throw new LLMResponseError();
   }
 
   if (!response.ok) {
     // Log the status for debugging, but never forward the provider's error body to the client
-    console.error(`LLM request returned HTTP ${response.status}`);
+    log.error('llm_http_error', { status: response.status });
     throw new LLMResponseError();
   }
 

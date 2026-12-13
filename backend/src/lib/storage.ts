@@ -3,6 +3,7 @@ import { mkdir, unlink, writeFile } from 'fs/promises';
 import path from 'path';
 import { del, put } from '@vercel/blob';
 import { ValidationError } from './errors';
+import { log } from './log';
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
@@ -70,6 +71,6 @@ export async function deletePhotoFiles(urls: string[]): Promise<void> {
     }
     await Promise.all(localFiles.map((file) => unlink(file).catch(() => undefined)));
   } catch (error) {
-    console.error('Could not delete photo files', error);
+    log.error('photo_delete_failed', { error, files: urls.length });
   }
 }

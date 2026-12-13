@@ -4,6 +4,7 @@ import { ValidationError } from '@/src/lib/errors';
 import { ReportPlaceSchema } from '@/src/lib/validators';
 import { getVisiblePlace } from '@/src/lib/places';
 import { fail, ok, parseId, requireAuth } from '@/src/lib/http';
+import { log } from '@/src/lib/log';
 
 // POST /api/places/:id/report { reason, details? } — report the place of someone you follow as objectionable
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       data: { reporterId: userId, placeId, reason, details: details || null },
     });
 
+    // Reports are reviewed by hand; this line is how a new one gets noticed
+    log.info('place_reported', { reportId: report.id, placeId, reason });
     return ok({ id: report.id }, 201);
   } catch (error) {
     return fail(error);

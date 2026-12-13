@@ -4,6 +4,7 @@ import { prisma } from './db';
 import { getFollowingIds } from './follows';
 import { boundingBox, distanceInMeters } from './geo';
 import { completeJson, llmModel, LLMResponseError } from './llm';
+import { log } from './log';
 
 /**
  * "What friends say" summary for a place.
@@ -183,7 +184,7 @@ export async function getPlaceSummary(
 
   const parsed = SummarySchema.safeParse(raw);
   if (!parsed.success) {
-    console.error('LLM returned an invalid summary', parsed.error.issues);
+    log.error('llm_invalid_summary', { issues: parsed.error.issues });
     throw new LLMResponseError();
   }
 

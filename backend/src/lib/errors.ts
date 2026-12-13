@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
+import { log } from './log';
 
 export class AppError extends Error {
   constructor(
@@ -74,7 +75,7 @@ export function handleError(error: unknown): { statusCode: number; message: stri
     if (error.code === 'P2025') return { statusCode: 404, message: 'Resource not found' };
   }
 
-  // Never leak internal error details (DB errors, stack traces) to the client
-  console.error(error);
+  // Never leak internal error details (DB errors, stack traces) to the client; they go to the logs instead
+  log.error('unexpected_error', { error });
   return { statusCode: 500, message: 'Internal server error' };
 }

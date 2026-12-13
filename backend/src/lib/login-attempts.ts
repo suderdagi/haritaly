@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { db } from './db';
 import { TooManyRequestsError } from './errors';
+import { log } from './log';
 
 // Within this window, an email can be tried this many times with a wrong password, and one address
 // (a home or office network can have several people) a few times more across all emails
@@ -32,6 +33,8 @@ export async function ensureSignInAllowed(req: NextRequest, email: string): Prom
     keys.address ? db.loginAttempt.count({ where: { key: keys.address, createdAt: { gte: since } } }) : 0,
   ]);
   if (forEmail >= PER_EMAIL || fromAddress >= PER_ADDRESS) {
+    // Someone may be guessing passwords. The email is masked in the log and the address isn't written at all.
+    log.warn('sign_in_locked', { email, limit: forEmail >= PER_EMAIL ? 'email' : 'address' });
     throw new TooManyRequestsError('Too many sign-in attempts. Try again in 15 minutes.');
   }
 }
