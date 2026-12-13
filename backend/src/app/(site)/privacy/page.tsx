@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <h3>Account</h3>
         <p>
           Your email address, your password (we only store a one-way bcrypt hash, never the password itself), your
-          username, and the first name, last name and bio you choose to add.
+          username, and the first name, last name, bio and profile photo you choose to add.
         </p>
         <h3>Failed sign-ins</h3>
         <p>
@@ -58,7 +58,8 @@ export default function PrivacyPage() {
         <h3>Technical data</h3>
         <p>
           Like any web service, our hosting provider records standard request logs (such as IP address, time and
-          requested address) for security and debugging. They are kept for a short time.
+          requested address) for security and debugging. Our server also logs errors and security events, such as a
+          sign-in locked after too many wrong passwords, with email addresses masked. Both are kept for a short time.
         </p>
 
         <h2>How we use it</h2>
@@ -79,12 +80,14 @@ export default function PrivacyPage() {
           </li>
           <li>
             Other signed-in users can find you by name, by username, or by your email address if they type all of it, so
-            they can ask to follow you. Search results and your profile show your name, username and bio, how many places
-            you share, and how many followers and follows you have. Your email address is never shown to other users.
+            they can ask to follow you. Search results and your profile show your name, username, profile photo and bio,
+            how many places you share, and how many followers and follows you have. Your email address is never shown to
+            other users.
           </li>
           <li>
-            Photos are stored under random, hard-to-guess links. In the app they are shown only to you and your
-            followers, but anyone who is given the exact link can open it.
+            Photos are stored under random, hard-to-guess links. In the app the photos of your places are shown only to
+            you and your followers, and your profile photo wherever your name appears to other users. Anyone who is given
+            the exact link of a photo can open it.
           </li>
           <li>
             If you share one of your city maps, anyone who has its link can open it as a web page, without the app and
@@ -122,7 +125,8 @@ export default function PrivacyPage() {
 
         <h2>How long we keep data and how to delete it</h2>
         <p>
-          We keep your data until you delete it. Deleting a place also deletes its photos. You can delete your account at
+          We keep your data until you delete it. Deleting a place also deletes its photos, and removing your profile
+          photo deletes it. You can delete your account at
           any time in the app under <strong>Profile → Delete account</strong>. This permanently deletes your account,
           places, photos, follows, favorites, shared maps, blocks and reports right away. Database backups kept by our provider for
           disaster recovery are overwritten within a few days. You can also ask us to delete your data by email.
@@ -140,7 +144,8 @@ export default function PrivacyPage() {
 
         <h2>Security</h2>
         <p>
-          All traffic is encrypted with HTTPS, passwords are hashed with bcrypt, and every request is checked so that you
+          All traffic is encrypted with HTTPS, passwords are hashed with bcrypt, the app keeps your sign-in in your
+          phone’s secure storage (the iOS Keychain), and every request is checked so that you
           can only see your own places, the shared places of the people you follow and the city maps people shared as a
           link.
         </p>
@@ -161,7 +166,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Hesap:</strong> e-posta adresiniz, şifreniz (şifrenin kendisini değil, yalnızca tek yönlü bcrypt
-            özetini saklarız), kullanıcı adınız ve eklemeyi seçtiğiniz ad, soyad ve biyografi.
+            özetini saklarız), kullanıcı adınız ve eklemeyi seçtiğiniz ad, soyad, biyografi ve profil fotoğrafı.
           </li>
           <li>
             <strong>Başarısız girişler:</strong> bir giriş denemesi başarısız olduğunda denenen e-posta adresi ve
@@ -189,7 +194,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Teknik veriler:</strong> Barındırma sağlayıcımız güvenlik ve hata ayıklama için standart istek
-            kayıtları (IP adresi, zaman, istenen adres gibi) tutar. Bu kayıtlar kısa süre saklanır.
+            kayıtları (IP adresi, zaman, istenen adres gibi) tutar. Sunucumuz da hataları ve çok fazla yanlış şifre
+            nedeniyle kilitlenen girişler gibi güvenlik olaylarını, e-posta adreslerini maskeleyerek kaydeder. Bu
+            kayıtların hepsi kısa süre saklanır.
           </li>
         </ul>
 
@@ -213,13 +220,14 @@ export default function PrivacyPage() {
           </li>
           <li>
             Giriş yapmış diğer kullanıcılar sizi takip etmek isteyebilmek için adınızla, kullanıcı adınızla ya da e-posta
-            adresinizin tamamını yazarak bulabilir. Arama sonuçlarında ve profilinizde adınız, kullanıcı adınız,
-            biyografiniz, paylaştığınız yer sayısı ve takipçi ile takip sayılarınız görünür. E-posta adresiniz diğer
+            adresinizin tamamını yazarak bulabilir. Arama sonuçlarında ve profilinizde adınız, kullanıcı adınız, profil
+            fotoğrafınız, biyografiniz, paylaştığınız yer sayısı ve takipçi ile takip sayılarınız görünür. E-posta adresiniz diğer
             kullanıcılara hiçbir zaman gösterilmez.
           </li>
           <li>
-            Fotoğraflar rastgele, tahmin edilmesi zor bağlantılarla saklanır. Uygulamada yalnızca size ve
-            takipçilerinize gösterilir, ancak bağlantının tam adresi kendisine verilen biri onu açabilir.
+            Fotoğraflar rastgele, tahmin edilmesi zor bağlantılarla saklanır. Uygulamada yerlerinizin fotoğrafları
+            yalnızca size ve takipçilerinize, profil fotoğrafınız ise adınızın diğer kullanıcılara göründüğü her yerde
+            gösterilir. Bir fotoğrafın bağlantısının tam adresi kendisine verilen biri onu açabilir.
           </li>
           <li>
             Şehir haritalarınızdan birini paylaşırsanız, bağlantısına sahip olan herkes onu uygulama olmadan ve giriş
@@ -253,7 +261,8 @@ export default function PrivacyPage() {
 
         <h3>Saklama süresi ve silme</h3>
         <p>
-          Verilerinizi siz silene kadar saklarız. Bir yeri silmek fotoğraflarını da siler. Hesabınızı uygulamada istediğiniz
+          Verilerinizi siz silene kadar saklarız. Bir yeri silmek fotoğraflarını da siler; profil fotoğrafınızı
+          kaldırdığınızda o da silinir. Hesabınızı uygulamada istediğiniz
           zaman <strong>Profile → Delete account</strong> bölümünden silebilirsiniz. Bu işlem hesabınızı, yerlerinizi,
           fotoğraflarınızı, takiplerinizi, favorilerinizi, paylaşılan haritalarınızı, engellemelerinizi ve şikâyetlerinizi hemen ve kalıcı olarak
           siler. Sağlayıcımızın felaket kurtarma için tuttuğu veritabanı yedekleri birkaç gün içinde üzerine yazılır.
@@ -272,7 +281,8 @@ export default function PrivacyPage() {
 
         <h3>Güvenlik</h3>
         <p>
-          Tüm trafik HTTPS ile şifrelenir, şifreler bcrypt ile özetlenir ve her istekte yalnızca kendi yerlerinizi,
+          Tüm trafik HTTPS ile şifrelenir, şifreler bcrypt ile özetlenir, uygulama oturumunuzu telefonunuzun güvenli
+          deposunda (iOS Anahtar Zinciri) saklar ve her istekte yalnızca kendi yerlerinizi,
           takip ettiğiniz kişilerin paylaştığı yerleri ve bağlantıyla paylaşılmış şehir haritalarını görebildiğiniz kontrol
           edilir.
         </p>

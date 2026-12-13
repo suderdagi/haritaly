@@ -16,6 +16,7 @@ The repository has two parts:
 - Share a place with your followers or keep it private, visible only to you
 - Edit or delete your own places
 - **Usernames:** everyone has a @username, made from their name at sign-up and changeable in Edit Profile. Other people see names and usernames only; email addresses are never sent to them
+- **Profile photo:** take one with the front camera or choose one in Edit Profile, framed as a square and shrunk to 512 px. It shows wherever your avatar does: your profile, search, the feed and the map. Without one, your initials stand in
 - **Following:** find people by name, @username or full email address and follow them to see the places they share. Following is one-way and every account starts private, so a follow waits for approval unless the account is public; approve or decline requests, follow someone back and remove followers. Profiles show places, followers and follows, and stay locked until you follow
 - **The map:** Apple's muted map style with markers that tell your places (solid eucalyptus) from those of people you follow (lavender edge with their avatar) and show the category; a place saved by several people becomes one marker, and its sheet shows what each of them said; markers close together merge into clusters; search, an All / Yours / Following switch, category filters, and a floating sheet with the places around you
 - **Feed:** the places the people you follow saved lately, newest first. Someone's places from one day share a card ("Mert · Yesterday · saved 3 places") with each place's photo, note and what to order, and a heart to keep it in favorites. New places slide in on top when you come back to the tab, older ones load as you scroll
@@ -64,7 +65,9 @@ backend/
 │       ├── llm.ts           # OpenAI client (fetch, structured JSON output, timeout)
 │       ├── summaries.ts     # AI place summary: matching, prompt, validation, cache
 │       ├── validators.ts    # Zod schemas for every request body
-│       ├── storage.ts       # photo storage: Vercel Blob in production, local disk in development
+│       ├── storage.ts       # photo storage: checks the bytes are an image; Vercel Blob in production, local disk in development
+│       ├── profile.ts       # the profile and its photo
+│       ├── log.ts           # JSON log lines with email addresses masked
 │       ├── blocks.ts        # blocking rules
 │       ├── account.ts       # account deletion
 │       └── errors.ts        # typed errors mapped to HTTP status codes
@@ -122,6 +125,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 | POST | `/api/auth/register` | Create an account |
 | POST | `/api/auth/login` | Log in, returns a JWT; 429 after 10 wrong passwords for an email (or 50 from one address) in 15 minutes |
 | GET / PUT / DELETE | `/api/users/profile` | Current user's profile with place, follower and follow counts / edit (`username` must be free; `isPublic: true` lets anyone follow without asking) / delete the account (`{ password }`) |
+| POST / DELETE | `/api/users/profile/photo` | Upload a profile photo (multipart `photo`: a JPEG, PNG, WEBP or HEIC image up to 5 MB; the old one is deleted) / remove it. Both return the profile |
 | GET | `/api/users/search?q=` | Find people to follow by name, @username or full email address, with how you and they follow each other |
 | GET | `/api/users/:id` | Someone's profile: shared places, followers and follows, and how you follow each other |
 | GET | `/api/users/:id/places?city=` | The shared places of someone you follow (all of them for yourself), optionally only those in one city |
@@ -149,7 +153,7 @@ Responses have the shape `{ "success": true, "data": ... }` or `{ "success": fal
 
 ## Running locally
 
-**Requirements:** Node.js 20+, PostgreSQL 14+, and the Expo Go app or an iOS/Android simulator.
+**Requirements:** Node.js 22 (20.19 or later also works), PostgreSQL 14+, and the Expo Go app or an iOS/Android simulator.
 
 ### Backend
 
@@ -179,9 +183,9 @@ cd backend && npm test   # the API
 cd mobile && npm test    # the app's own logic
 ```
 
-- **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`), and calendar months in any time zone.
-- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, shared maps and what their page reveals, favorites, going back to a place, the year in review, the AI summary (with the model mocked), account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
-- **App tests** (Vitest) cover the Turkish grammar the interface writes after names (Mert’in, İstanbul’da, Paris’te) and the year in review's texts in both languages and its date logic.
+- **Unit tests** cover distance calculation, request validation, place name matching, the prompt and the LLM client (with a mocked `fetch`), calendar months in any time zone, recognizing images by their bytes, and the log format with its email masking.
+- **Integration tests** call the real route handlers against a PostgreSQL database and check the main flows: auth, place permissions, following and follow requests, nearby search, the feed and its paging, shared maps and what their page reveals, favorites, going back to a place, the year in review, the AI summary (with the model mocked), profile photos, account deletion, blocking and reporting. Point `DATABASE_URL` to a separate test database, because the tests clear the tables.
+- **App tests** (Vitest) cover the Turkish grammar the interface writes after names (Mert’in, İstanbul’da, Paris’te), the year in review's texts in both languages and its date logic, and how the sign-in token is kept in the Keychain and moved there from older versions.
 
 GitHub Actions runs type checks, tests and the production build of the backend, and for the app a type check, its tests, an Expo SDK version check and a JavaScript bundle build, on every push to `main`.
 
@@ -198,7 +202,7 @@ The backend is a standard Next.js app, deployed from the `backend/` folder:
 
 [`vercel.json`](backend/vercel.json) runs [`scripts/vercel-build.sh`](backend/scripts/vercel-build.sh), which applies pending migrations with `prisma migrate deploy` before `next build`, but only for production deployments, so a preview deployment of an unmerged branch never changes the real database. Functions run in `fra1` (Frankfurt), next to the database.
 
-Photos are stored in Vercel Blob because a serverless file system is read-only and reset on every deployment. Without a connected store (local development) they go to `public/uploads`. The app resizes photos to at most 1600 px and uploads them one per request, which keeps each request below Vercel's 4.5 MB body limit.
+Photos are stored in Vercel Blob because a serverless file system is read-only and reset on every deployment. Without a connected store (local development) they go to `public/uploads`. The app resizes photos to at most 1600 px (profile photos to a 512 px square) and uploads them one per request, which keeps each request below Vercel's 4.5 MB body limit. Profile photos go to the store's `avatars/` folder, place photos to `photos/`.
 
 Demo data for App Review and screenshots is created through the public API, so it needs no database access:
 
@@ -252,12 +256,18 @@ npm run submit:ios               # uploads the latest build to App Store Connect
 
 ## Security notes
 
+To report a security problem, see [SECURITY.md](SECURITY.md).
+
 - Passwords are hashed with bcrypt and never returned by the API
 - `JWT_SECRET` is required; the server refuses to sign tokens without it
+- The app keeps the sign-in token in the iOS Keychain (the Android Keystore) with `expo-secure-store`; a token saved by an older version in AsyncStorage is moved there on first launch
 - Every place endpoint checks ownership or an approved follow before returning data
 - Request bodies are validated with Zod; unexpected server errors return a generic message instead of internal details
-- Uploaded photos get random file names and are limited by type and size; deleting a place or an account deletes its photo files too
+- Uploaded photos are checked by their first bytes, so only real JPEG, PNG, WEBP and HEIC images are stored, and are served with the type their bytes show. They get random file names and are limited to 5 MB; deleting a place or an account deletes its photo files too
+- A profile picture can only be a photo uploaded to `/api/users/profile/photo`. The API ignores a link, which could point anywhere and tell another site who opened a profile
 - Deleting an account asks for the password again
+- Server logs are JSON lines ([`lib/log.ts`](backend/src/lib/log.ts)) with email addresses masked: unexpected errors, failed AI requests, locked sign-ins, account deletions and new reports
+- The backend's production dependencies pass `npm audit`. Dependabot proposes backend and GitHub Actions updates monthly; the app's packages move with each Expo SDK
 
 ## Possible next steps
 
